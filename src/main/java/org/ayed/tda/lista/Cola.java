@@ -35,12 +35,11 @@ public class Cola<T> {
          if (vacio()) {
              primero = nuevoNodo;
              ultimo = nuevoNodo;
-             cantidadDatos++;
          } else {
-             nuevoNodo.siguiente = ultimo;
+             ultimo.siguiente = nuevoNodo;
              ultimo = nuevoNodo;
-             cantidadDatos++;
          }
+         cantidadDatos++;
     }
 
     /**
