@@ -22,7 +22,26 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola es nula.
      */
     public Cola(Cola<T> cola) {
-        // Implementar.
+        if (cola == null) {
+            throw new ExcepcionLista("La cola a copiar no puede ser nula.");
+        }
+        if (cola.vacio()) {
+            this.primero = null;
+            this.ultimo = null;
+            this.cantidadDatos = 0;
+            return;
+        }
+        this.primero = new Nodo<>(cola.primero.dato);
+        this.ultimo = this.primero;
+        this.cantidadDatos = 1;
+        Nodo<T> actualOriginal = cola.primero.siguiente;
+        while (actualOriginal != null) {
+            Nodo<T> nuevoNodo = new Nodo<>(actualOriginal.dato);
+            this.ultimo.siguiente = nuevoNodo;
+            this.ultimo = nuevoNodo;
+            this.cantidadDatos++;
+            actualOriginal = actualOriginal.siguiente;
+        }
     }
 
     /**
