@@ -9,7 +9,9 @@ public class Cola<T> {
      * Constructor de Cola.
      */
     public Cola() {
-        // Implementar.
+        primero = null;
+        ultimo = null;
+        cantidadDatos = 0;
     }
 
     /**
@@ -29,7 +31,16 @@ public class Cola<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // Implementar.
+         Nodo<T> nuevoNodo = new Nodo<>(dato);
+         if (vacio()) {
+             primero = nuevoNodo;
+             ultimo = nuevoNodo;
+             cantidadDatos++;
+         } else {
+             nuevoNodo.siguiente = ultimo;
+             ultimo = nuevoNodo;
+             cantidadDatos++;
+         }
     }
 
     /**
@@ -39,8 +50,16 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola está vacía.
      */
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionLista("La cola esta vacia");
+        }
+        T datoEliminado = primero.dato;
+        primero = primero.siguiente;
+        if (primero == null) {
+            ultimo = null;
+        }
+        cantidadDatos--;
+        return datoEliminado;
     }
 
     /**
@@ -50,8 +69,10 @@ public class Cola<T> {
      * @throws ExcepcionLista si la cola está vacía.
      */
     public T siguiente() {
-        // Implementar.
-        return (T) new Object();
+        if (vacio()) {
+            throw new ExcepcionLista("La cola esta vacia");
+        }
+        return primero.dato;
     }
 
     /**
@@ -60,8 +81,7 @@ public class Cola<T> {
      * @return el tamaño de la cola.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -70,7 +90,6 @@ public class Cola<T> {
      * @return true si la cola está vacía.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return cantidadDatos == 0;
     }
 }
