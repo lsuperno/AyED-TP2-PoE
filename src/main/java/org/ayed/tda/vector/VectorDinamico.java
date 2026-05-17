@@ -24,7 +24,8 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico() {
-        // TODO: Completar.
+        datos = (T[]) new Object[CAPACIDAD_INICIAL];
+        cantidadElementos = 0;
     }
 
     /**
@@ -35,7 +36,23 @@ public class VectorDinamico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorDinamico(VectorDinamico<T> otro) {
-        // TODO: Completar.
+
+        if (otro == null) {
+            throw new IllegalArgumentException("El vector a copiar no puede ser nulo");
+        }
+        datos = (T[]) new Object[otro.capacidad()];
+        cantidadElementos = otro.tamanio();
+
+        System.arraycopy(otro.datos, 0, datos, 0, cantidadElementos);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void expandirCapacidad() {
+        T[] nuevoArray = (T[]) new Object[datos.length * 2];
+
+        System.arraycopy(datos, 0, nuevoArray, 0, cantidadElementos);
+
+        datos = nuevoArray;
     }
 
     /**
@@ -45,8 +62,23 @@ public class VectorDinamico<T> {
      *
      * @param dato Dato a agregar.
      */
+    @SuppressWarnings("unchecked")
     public void agregar(T dato) {
-        // TODO: Completar.
+        if (cantidadElementos == datos.length && datos.length > 0) {
+            expandirCapacidad();
+        } else if (datos.length == 0) {
+            T[] nuevoArray = (T[]) new Object[datos.length + 1];
+            System.arraycopy(datos, 0, nuevoArray, 0, cantidadElementos);
+            datos = nuevoArray;
+        }
+        datos[cantidadElementos] = dato;
+        cantidadElementos++;
+    }
+
+    private void validarIndice(int indice) {
+        if (indice < 0 || indice >= cantidadElementos) {
+            throw new IndiceFueraDeRangoException("Índice fuera de rango: " + indice);
+        }
     }
 
     /**
@@ -67,7 +99,18 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor que el tamaño lógico.
      */
     public void agregar(T dato, int indice) {
-        // TODO: Completar.
+        if (indice < 0 || indice > cantidadElementos) {
+            throw new IndiceFueraDeRangoException("Indice fuera de rango: " + indice + " (debe estar entre 0 y " + cantidadElementos);
+        }
+        if (cantidadElementos == datos.length) {
+            expandirCapacidad();
+        }
+        for (int i = cantidadElementos; i > indice; i--) {
+            datos[i] = datos[i - 1];
+        }
+
+        datos[indice] = dato;
+        cantidadElementos++;
     }
 
     /**
@@ -79,8 +122,32 @@ public class VectorDinamico<T> {
      * @throws VectorVacioException si el vector está vacío.
      */
     public T eliminar() {
-        // TODO: Completar.
-        return (T) new Object();
+        if (cantidadElementos == 0) {
+            throw new VectorVacioException("El vector no debe estar vacío para eliminar un elemento.");
+        }
+
+        T elementoEliminado = datos[cantidadElementos - 1];
+
+        datos[cantidadElementos - 1] = null;
+        cantidadElementos--;
+
+        if (cantidadElementos > 0 && cantidadElementos <= datos.length / 2) {
+            reducirCapacidad();
+        }
+
+        return elementoEliminado;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void reducirCapacidad() {
+        int nuevaCapacidad = datos.length / 2;
+
+        T[] nuevoArray = (T[]) new Object[nuevaCapacidad];
+
+        if (cantidadElementos >= 0) {
+            System.arraycopy(datos, 0, nuevoArray, 0, cantidadElementos);
+        }
+        datos = nuevoArray;
     }
 
     /**
@@ -101,8 +168,18 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public T eliminar(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        if (cantidadElementos == 0) {
+            throw new VectorVacioException("El Vector no puede estar vacío para eliminar un elemento.");
+        }
+
+        validarIndice(indice);
+
+        T datoEliminado = obtener(indice);
+        for (int i = indice; i < cantidadElementos - 1; i++) {
+            datos[i] = datos[i + 1];
+        }
+        cantidadElementos--;
+        return datoEliminado;
     }
 
     /**
@@ -114,8 +191,8 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public T obtener(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        validarIndice(indice);
+        return datos[indice];
     }
 
     /**
@@ -127,7 +204,8 @@ public class VectorDinamico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño lógico.
      */
     public void cambiar(int indice, T dato) {
-        // TODO: Completar.
+        validarIndice(indice);
+        datos[indice] = dato;
     }
 
     /**
@@ -136,8 +214,7 @@ public class VectorDinamico<T> {
      * @return el tamaño del vector.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+        return cantidadElementos;
     }
 
     /**
@@ -157,7 +234,6 @@ public class VectorDinamico<T> {
      * @return true si el vector está vacío.
      */
     public boolean vacio() {
-        // TODO: Completar.
-        return false;
+        return cantidadElementos == 0;
     }
 }

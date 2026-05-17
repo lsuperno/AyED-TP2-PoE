@@ -1,13 +1,26 @@
 package org.ayed.tda.matriz;
 
-import org.ayed.poe.Item;
-
 /**
  * Implementación de una matriz genérica de tamaño fijo.
  *
  * @param <T> Tipo de dato a almacenar en la matriz.
  */
 public class Matriz<T> {
+
+    private T[][] datos;
+
+    /**
+     * Método de validacion de tamanio
+     *
+     * @param tamanio entero a validar
+     * @throws IllegalArgumentException Si el tamaño es menor que 1.
+     */
+    private void validarTamanio(int tamanio) {
+        if (tamanio < 1) {
+            throw new IllegalArgumentException("La matriz debe tener al menos 2 filas y 2 columnas.");
+        }
+    }
+
     /**
      * Constructor para matriz cuadrada inicializada con un valor.
      *
@@ -17,7 +30,13 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int tamanio, T valor) {
-        // TODO: Completar.
+        validarTamanio(tamanio);
+        this.datos = (T[][]) new Object[tamanio][tamanio];
+        for (int i = 0; i < tamanio; i++) {
+            for (int j = 0; j < tamanio; j++) {
+                datos[i][j] = valor;
+            }
+        }
     }
 
     /**
@@ -28,7 +47,9 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int tamanio) {
-        // TODO: Completar.
+        validarTamanio(tamanio);
+        datos = (T[][]) new Object[tamanio][tamanio];
+
     }
 
     /**
@@ -41,7 +62,14 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int filas, int columnas, T valor) {
-        // TODO: Completar.
+        validarTamanio(filas);
+        validarTamanio(columnas);
+        this.datos = (T[][]) new Object[filas][columnas];
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                datos[i][j] = valor;
+            }
+        }
     }
 
     /**
@@ -53,7 +81,10 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(int filas, int columnas) {
-        // TODO: Completar.
+        validarTamanio(filas);
+        validarTamanio(columnas);
+        datos = (T[][]) new Object[filas][columnas];
+
     }
 
     /**
@@ -64,7 +95,28 @@ public class Matriz<T> {
      */
     @SuppressWarnings("unchecked")
     public Matriz(Matriz<T> otra) {
-        // TODO: Completar.
+        if (otra == null) {
+            throw new IllegalArgumentException("La matriz a copiar no puede ser nula");
+        }
+        this.datos = (T[][]) new Object[otra.filas()][otra.columnas()];
+        for (int i = 0; i < otra.filas(); i++) {
+            for (int j = 0; j < otra.columnas(); j++) {
+                datos[i][j] = otra.elemento(i, j);
+            }
+        }
+    }
+
+    /**
+     * Método de validación de índices
+     *
+     * @param i Índice de la fila.
+     * @param j Índice de la columna.
+     * @throws IndiceNoValidoException Si el índice está fuera de rango.
+     */
+    private void validarIndices(int i, int j) {
+        if (i < 0 || i >= filas() || j < 0 || j >= columnas()) {
+            throw new IndiceNoValidoException("Indice fuera de rango: " + i + ", " + j);
+        }
     }
 
     /**
@@ -78,8 +130,8 @@ public class Matriz<T> {
      * @throws IndiceNoValidoException Si el índice está fuera de rango.
      */
     public T elemento(int i, int j) {
-        // TODO: Completar.
-        return (T) new Object();
+        validarIndices(i, j);
+        return datos[i][j];
     }
 
     /**
@@ -93,7 +145,8 @@ public class Matriz<T> {
      * @throws IndiceNoValidoException Si el índice está fuera de rango.
      */
     public void asignar(int i, int j, T valor) {
-        // TODO: Completar.
+        validarIndices(i, j);
+        datos[i][j] = valor;
     }
 
     /**
@@ -102,8 +155,7 @@ public class Matriz<T> {
      * @return Cantidad de filas.
      */
     public int filas() {
-        // TODO: Completar.
-        return 0;
+        return datos.length;
     }
 
     /**
@@ -112,7 +164,6 @@ public class Matriz<T> {
      * @return Cantidad de columnas.
      */
     public int columnas() {
-        // TODO: Completar.
-        return 0;
+        return datos[0].length;
     }
 }

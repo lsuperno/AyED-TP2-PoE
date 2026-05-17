@@ -22,7 +22,10 @@ public class VectorEstatico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorEstatico(int tamanio) {
-        // TODO: Completar.
+        if (tamanio < 0) {
+            throw new TamanioInvalidoException("Tamaño del vector no puede ser negativo: " + tamanio);
+        }
+        datos = (T[]) new Object[tamanio];
     }
 
     /**
@@ -35,7 +38,26 @@ public class VectorEstatico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorEstatico(VectorEstatico<T> otro) {
-        // TODO: Completar.
+        if (otro == null) {
+            throw new IllegalArgumentException("El vector a copiar no puede ser nulo");
+        }
+        datos = (T[]) new Object[otro.tamanio()];
+        for (int i = 0; i < otro.tamanio(); i++) {
+            datos[i] = otro.obtener(i);
+        }
+
+    }
+
+    /**
+     * Valida que el índice esté dentro del rango válido del vector.
+     *
+     * @param indice Índice a validar.
+     * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
+     */
+    private void validarIndice(int indice) {
+        if (indice < 0 || indice >= tamanio()) {
+            throw new IndiceFueraDeRangoException("Índice fuera de rango: " + indice);
+        }
     }
 
     /**
@@ -47,8 +69,8 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public T obtener(int indice) {
-        // TODO: Completar.
-        return (T) new Object();
+        validarIndice(indice);
+        return datos[indice];
     }
 
     /**
@@ -60,7 +82,8 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public void asignar(int indice, T dato) {
-        // TODO: Completar.
+        validarIndice(indice);
+        datos[indice] = dato;
     }
 
     /**
@@ -73,7 +96,8 @@ public class VectorEstatico<T> {
      * @throws IndiceFueraDeRangoException si el índice es menor a 0 o mayor o igual al tamaño.
      */
     public void limpiar(int indice) {
-        // TODO: Completar.
+        validarIndice(indice);
+        datos[indice] = null;
     }
 
     /**
@@ -82,7 +106,7 @@ public class VectorEstatico<T> {
      * @return La capacidad total del vector.
      */
     public int tamanio() {
-        // TODO: Completar.
-        return 0;
+
+        return datos.length;
     }
 }

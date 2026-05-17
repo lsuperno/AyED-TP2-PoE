@@ -30,6 +30,21 @@ public class Item {
         this.alto = 0;
     }
 
+
+    public int getId() {
+        return id;
+    }
+
+
+    public int getAncho() {
+        return ancho;
+    }
+
+
+    public int getAlto() {
+        return alto;
+    }
+
     /**
      * Verifica la igualdad basándose en todos los atributos.
      * <p>
@@ -42,9 +57,7 @@ public class Item {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Item item = (Item) o;
-        return id == item.id &&
-                ancho == item.ancho &&
-                alto == item.alto;
+        return id == item.id && ancho == item.ancho && alto == item.alto;
     }
 
     @Override
