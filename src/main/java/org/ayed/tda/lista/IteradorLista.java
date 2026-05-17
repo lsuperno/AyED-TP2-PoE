@@ -76,7 +76,8 @@ class IteradorLista<T> implements Iterador<T> {
 
     @Override
     public void agregar(T dato) {
-        // Implementar.
+        lista.agregar(dato, this.indice);
+        this.indice++;
     }
 
     @Override
@@ -89,7 +90,10 @@ class IteradorLista<T> implements Iterador<T> {
 
     @Override
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+        if (this.cursor == null) {
+            throw new ExcepcionNoHayDato("No hay dato para eliminar (el iterador está al final).");
+        }
+        this.cursor = this.cursor.siguiente;
+        return lista.eliminar(this.indice);
     }
 }
