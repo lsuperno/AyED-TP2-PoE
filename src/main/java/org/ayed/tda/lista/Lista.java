@@ -24,7 +24,17 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista es nula.
      */
     public Lista(Lista<T> lista) {
-        // Implementar.
+        if (lista == null) {
+            throw new ExcepcionLista("La lista a copiar no puede ser nula.");
+        }
+        this.primero = null;
+        this.ultimo = null;
+        this.cantidadDatos = 0;
+        Nodo<T> actual = lista.primero;
+        while (actual != null) {
+            this.agregar(actual.dato);
+            actual = actual.siguiente;
+        }
     }
 
     /**
