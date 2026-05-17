@@ -1,5 +1,6 @@
 package org.ayed.tda.lista;
 
+import org.ayed.tda.iterador.ExcepcionNoHayDato;
 import org.ayed.tda.iterador.Iterador;
 
 class IteradorLista<T> implements Iterador<T> {
@@ -13,7 +14,9 @@ class IteradorLista<T> implements Iterador<T> {
      * @param lista Lista a iterar.
      */
     IteradorLista(Lista<T> lista) {
-        // Implementar.
+        this.lista = lista;
+        this.indice = 0;
+        this.cursor = lista.primero;
     }
 
     /**
@@ -23,35 +26,52 @@ class IteradorLista<T> implements Iterador<T> {
      * @param indice Índice inicial del iterador.
      */
     IteradorLista(Lista<T> lista, int indice) {
-        // Implementar.
+        this.lista = lista;
+        this.indice = 0;
+        this.cursor = lista.primero;
+        for (int i = 0; i < indice; i++) {
+            siguiente();
+        }
     }
 
     @Override
     public T dato() {
-        // Implementar.
-        return (T) new Object();
+        if (this.cursor == null) {
+            throw new ExcepcionNoHayDato("No hay datos en el iterador.");
+        }
+        return cursor.dato;
     }
 
     @Override
     public boolean haySiguiente() {
-        // Implementar.
-        return true;
+        return this.cursor != null;
     }
 
     @Override
     public void siguiente() {
-        // Implementar.
+        if (!haySiguiente()) {
+            throw new ExcepcionNoHayDato("No hay dato siguiente.");
+        }
+        this.cursor = this.cursor.siguiente;
+        this.indice++;
     }
 
     @Override
     public boolean hayAnterior() {
-        // Implementar.
-        return true;
+        return indice > 0;
     }
 
     @Override
     public void anterior() {
-        // Implementar.
+        if (!hayAnterior()) {
+            throw new ExcepcionNoHayDato("No hay dato anterior.");
+        }
+        if (cursor == null) {
+            this.cursor = lista.ultimo;
+        } else {
+            this.cursor = cursor.anterior;
+        }
+        this.indice--;
     }
 
     @Override
@@ -61,7 +81,10 @@ class IteradorLista<T> implements Iterador<T> {
 
     @Override
     public void modificarDato(T dato) {
-        // Implementar.
+        if (cursor == null) {
+            throw new ExcepcionNoHayDato("No hay dato para modificar.");
+        }
+        cursor.dato = dato;
     }
 
     @Override
