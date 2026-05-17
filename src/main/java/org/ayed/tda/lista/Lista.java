@@ -218,8 +218,7 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador() {
-        // Implementar.
-        return (Iterador<T>) new Object();
+        return new IteradorLista<>(this);
     }
 
     /**
@@ -234,8 +233,10 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador(int indice) {
-        // Implementar.
-        return (Iterador<T>) new Object();
+        if (indice < 0 || indice > cantidadDatos) {
+            throw new ExcepcionLista("Indice fuera de rango: " + indice);
+        }
+        return new IteradorLista<>(this, indice);
     }
 
 
