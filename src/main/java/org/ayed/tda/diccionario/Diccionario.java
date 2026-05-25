@@ -86,7 +86,7 @@ public class Diccionario<C, V> {
         }
         this.factorDeCarga = factorDeCarga;
         this.cantidadDatos = 0;
-        this.tamanioTabla = siguientePrimo(tamanio);
+        this.tamanioTabla = calcularTamanioTabla(tamanio);
         this.datos = new VectorEstatico<>(this.tamanioTabla);
         for (int i = 0; i < this.tamanioTabla; i++) {
             this.datos.asignar(i, new Lista<>());
