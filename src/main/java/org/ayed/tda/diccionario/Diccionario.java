@@ -22,7 +22,7 @@ import org.ayed.tda.vector.VectorEstatico;
 public class Diccionario<C, V> {
     private VectorEstatico<Lista<Tupla<C, V>>> datos;
     // Completar con un valor apropiado según la teoría.
-    private static final double FACTOR_DEFAULT = 0;
+    private static final double FACTOR_DEFAULT = 0.75;
     private double factorDeCarga;
     private int tamanioTabla;
     private int cantidadDatos;
@@ -62,8 +62,8 @@ public class Diccionario<C, V> {
      * @return el tamaño de la tabla.
      */
     private int calcularTamanioTabla(int tamanio) {
-        // Implementar.
-        return 0;
+        int capacidadMinima = (int) Math.ceil(tamanio / this.factorDeCarga);
+        return siguientePrimo(capacidadMinima);
     }
 
     /**
@@ -81,7 +81,16 @@ public class Diccionario<C, V> {
      *                              de carga no es válido.
      */
     public Diccionario(int tamanio, double factorDeCarga) {
-        // Implementar.
+        if (tamanio <= 0 || factorDeCarga <= 0 || factorDeCarga > 1) {
+            throw new ExcepcionDiccionario("Tamanio o factor de carga invalido");
+        }
+        this.factorDeCarga = factorDeCarga;
+        this.cantidadDatos = 0;
+        this.tamanioTabla = siguientePrimo(tamanio);
+        this.datos = new VectorEstatico<>(this.tamanioTabla);
+        for (int i = 0; i < this.tamanioTabla; i++) {
+            this.datos.asignar(i, new Lista<>());
+        }
     }
 
     /**
@@ -195,5 +204,37 @@ public class Diccionario<C, V> {
             }
         }
         return valores;
+    }
+
+    /**
+     * Devuelve el siguiente número primo mayor o igual a n.
+     *
+     * @param n número que se va a usar para buscar el primo mas cercano
+     * @return el número primo mas cercano
+     */
+    private int siguientePrimo(int n) {
+        if (n <= 2) return 2;
+        int p = n;
+        if (p % 2 == 0) p++; // Hacerlo impar para iterar menos números
+        while (!esPrimo(p)) {
+            p += 2;
+        }
+        return p;
+    }
+
+    /**
+     * Verifica si un número es primo.
+     *
+     * @param n numero a verificar si es primo
+     * @return True si es primo, false si no lo es
+     */
+    private boolean esPrimo(int n) {
+        if (n <= 1) return false;
+        if (n <= 3) return true;
+        if (n % 2 == 0 || n % 3 == 0) return false;
+        for (int i = 5; i * i <= n; i += 6) {
+            if (n % i == 0 || n % (i + 2) == 0) return false;
+        }
+        return true;
     }
 }
