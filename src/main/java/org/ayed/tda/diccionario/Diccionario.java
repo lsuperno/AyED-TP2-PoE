@@ -132,8 +132,18 @@ public class Diccionario<C, V> {
      * anterior, devuelve null.
      */
     public V agregar(C clave, V valor) {
-        // Implementar.
-        return (V) new Object();
+        int indice = obtenerIndice(clave);
+        Lista<Tupla<C, V>> lista = datos.obtener(indice);
+        int pos = buscarPosicion(clave, lista);
+        V resultado = null;
+        if (pos != -1) {
+            resultado = lista.dato(pos).valor();
+            lista.modificarDato(new Tupla<>(clave, valor), pos);
+        } else {
+            lista.agregar(new Tupla<>(clave, valor));
+            cantidadDatos++;
+        }
+        return resultado;
     }
 
     /**
@@ -149,8 +159,16 @@ public class Diccionario<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
-        // Implementar.
-        return (V) new Object();
+        int indice = obtenerIndice(clave);
+        Lista<Tupla<C, V>> lista = datos.obtener(indice);
+        int pos = buscarPosicion(clave, lista);
+        V resultado = null;
+        if (pos != -1) {
+            resultado = lista.dato(pos).valor();
+            lista.eliminar(pos);
+            cantidadDatos--;
+        }
+        return resultado;
     }
 
     /**
@@ -236,5 +254,40 @@ public class Diccionario<C, V> {
             if (n % i == 0 || n % (i + 2) == 0) return false;
         }
         return true;
+    }
+
+    /**
+     * Compara si dos claves son iguales.
+     * @param clave1
+     * @param clave2
+     * @return true si son iguales, false si no lo son
+     */
+    private boolean clavesIguales(C clave1, C clave2) {
+        if (clave1 == null && clave2 == null) return true;
+        if (clave1 == null || clave2 == null) return false;
+        return clave1.equals(clave2);
+    }
+
+    /**
+     * Busca la posicion de una clave en una lista, devuelve -1 si no existe
+     *
+     * @param clave clave a buscar
+     * @param lista lista donde buscar la clave
+     * @return la posicion de la clave en la lista, -1 si no existe
+     */
+    private int buscarPosicion(C clave, Lista<Tupla<C, V>> lista) {
+        Iterador<Tupla<C, V>> iterador = lista.iterador();
+        int posicion = 0;
+        int posicionEncontrada = -1;
+        while (iterador.haySiguiente() && posicionEncontrada == -1) {
+            Tupla<C, V> tuplaActual = iterador.dato();
+            if (clavesIguales(clave, tuplaActual.clave())) {
+                posicionEncontrada = posicion;
+            } else {
+                iterador.siguiente();
+                posicion++;
+            }
+        }
+        return posicionEncontrada;
     }
 }
