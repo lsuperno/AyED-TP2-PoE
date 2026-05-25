@@ -180,8 +180,14 @@ public class Diccionario<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
-        // Implementar.
-        return (V) new Object();
+        int indice = obtenerIndice(clave);
+        Lista<Tupla<C, V>> lista = datos.obtener(indice);
+        int pos = buscarPosicion(clave, lista);
+        V resultado = null;
+        if (pos != -1) {
+            resultado = lista.dato(pos).valor();
+        }
+        return resultado;
     }
 
     /**
@@ -190,8 +196,7 @@ public class Diccionario<C, V> {
      * @return el tamaño del diccionario.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -200,8 +205,7 @@ public class Diccionario<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return this.cantidadDatos == 0;
     }
 
     /**
