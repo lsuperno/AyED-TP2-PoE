@@ -1,6 +1,6 @@
 package org.ayed.tda.grafo;
 
-public class HeuristicaAlgorithm<T> implements Heuristica<T>{
+public class HeuristicaPosicionables<T> implements Heuristica<T>{
 	
 	public int calcularPuntaje(T origen, T destino)
 	{
