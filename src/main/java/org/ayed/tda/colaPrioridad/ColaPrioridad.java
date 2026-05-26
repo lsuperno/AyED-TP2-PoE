@@ -100,7 +100,8 @@ public class ColaPrioridad<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // Implementar.
+        datos.agregar(dato);
+        heapificarHaciaArriba();
     }
 
     /**
@@ -111,8 +112,14 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola está vacía.
      */
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+        if (datos.vacio()) {
+            throw new ExcepcionColaPrioridad("La cola está vacía");
+        }
+        T raiz = datos.obtener(0);
+        datos.cambiar(0, datos.obtener(datos.tamanio() - 1));
+        datos.eliminar();
+        heapificarHaciaAbajo();
+        return raiz;
     }
 
     /**
@@ -122,8 +129,10 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola está vacía.
      */
     public T siguiente() {
-        // Implementar.
-        return (T) new Object();
+        if (datos.vacio()) {
+            throw new ExcepcionColaPrioridad("La cola está vacía");
+        }
+        return datos.obtener(0);
     }
 
     /**
@@ -132,8 +141,7 @@ public class ColaPrioridad<T> {
      * @return el tamaño de la cola.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return datos.tamanio();
     }
 
     /**
