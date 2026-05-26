@@ -108,7 +108,6 @@ public class BuscadorCamino<T> {
 				{
 					pesosOpciones.agregar(opcion, costoAcumulado);
 					caminoInvertido.agregar(opcion, actual);
-					if(openSet.)
 					openSet.agregar(opcion);
 				}
 			}
