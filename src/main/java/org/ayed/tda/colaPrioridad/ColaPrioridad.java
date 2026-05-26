@@ -17,7 +17,7 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si el comparador es nulo.
      */
     public ColaPrioridad(Comparador<T> comparador) {
-        if(comparador == null){
+        if (comparador == null) {
             throw new ExcepcionColaPrioridad("El comparador no puede ser nulo");
         }
         this.datos = new VectorDinamico<>();
@@ -32,13 +32,26 @@ public class ColaPrioridad<T> {
      * @throws ExcepcionColaPrioridad si la cola es nula.
      */
     public ColaPrioridad(ColaPrioridad<T> colaPrioridad) {
-        if(colaPrioridad == null){
+        if (colaPrioridad == null) {
             throw new ExcepcionColaPrioridad("La cola no puede ser nula");
         }
         this.datos = new VectorDinamico<>(colaPrioridad.datos);
         this.comparador = colaPrioridad.comparador;
 
     }
+
+    /**
+     * Intercambia dos elementos de posición en el vector de datos.
+     *
+     * @param i Índice del primer elemento a intercambiar.
+     * @param j Índice del segundo elemento a intercambiar.
+     */
+    private void swapearElementos(int i, int j) {
+        T temp = datos.obtener(i);
+        datos.cambiar(i, datos.obtener(j));
+        datos.cambiar(j, temp);
+    }
+
 
     /**
      * Reordena el Heap para mantener el invariante.
@@ -51,10 +64,7 @@ public class ColaPrioridad<T> {
         int indicePadre = (indice - 1) / 2;
 
         while (indice > 0 && comparador.comparar(datos.obtener(indice), datos.obtener(indicePadre)) > 0) {
-            T hijo = datos.obtener(indice);
-            T padre = datos.obtener(indicePadre);
-            datos.cambiar(indice, padre);
-            datos.cambiar(indicePadre, hijo);
+            swapearElementos(indice, indicePadre);
             indice = indicePadre;
             indicePadre = (indice - 1) / 2;
         }
@@ -85,9 +95,7 @@ public class ColaPrioridad<T> {
 
             hayQueSwapear = indiceMayor != indice;
             if (hayQueSwapear) {
-                T temp = datos.obtener(indice);
-                datos.cambiar(indice, datos.obtener(indiceMayor));
-                datos.cambiar(indiceMayor, temp);
+                swapearElementos(indice, indiceMayor);
                 indice = indiceMayor;
             }
         }
@@ -115,9 +123,8 @@ public class ColaPrioridad<T> {
         if (datos.vacio()) {
             throw new ExcepcionColaPrioridad("La cola está vacía");
         }
-        T raiz = datos.obtener(0);
-        datos.cambiar(0, datos.obtener(datos.tamanio() - 1));
-        datos.eliminar();
+        swapearElementos(0, datos.tamanio() - 1);
+        T raiz = datos.eliminar();
         heapificarHaciaAbajo();
         return raiz;
     }
