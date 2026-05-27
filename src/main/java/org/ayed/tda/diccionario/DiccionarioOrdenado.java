@@ -31,7 +31,12 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el comparador es nulo.
      */
     public DiccionarioOrdenado(Comparador<C> comparador) {
-        // Implementar.
+        if (comparador == null) {
+            throw new ExcepcionDiccionario("El comparador no puede ser nulo.");
+        }
+        this.comparador = comparador;
+        this.raiz = null;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -44,7 +49,30 @@ public class DiccionarioOrdenado<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public DiccionarioOrdenado(DiccionarioOrdenado<C, V> diccionarioOrdenado) {
-        // Implementar.
+        if (diccionarioOrdenado == null) {
+            throw new ExcepcionDiccionario("El diccionario no puede ser nulo.");
+        }
+        this.comparador = diccionarioOrdenado.comparador;
+        this.cantidadDatos = diccionarioOrdenado.cantidadDatos;
+        this.raiz = clonarSubarbol(diccionarioOrdenado.raiz, null);
+    }
+
+    /**
+     * Clona un subárbol de forma recursiva a partir de un nodo origen, copiando también
+     * todos sus hijos.
+     *
+     * @param nodoActual El nodo raíz del subárbol que se quiere clonar
+     * @param nodoPadre  El nodo que será asignado como padre del primer nodo
+     * @return El nuevo nodo raíz del subárbol clonado con sus conexiones.
+     */
+    private Nodo<C, V> clonarSubarbol(Nodo<C, V> nodoActual, Nodo<C, V> nodoPadre) {
+        if (nodoActual == null) {
+            return null;
+        }
+        Nodo<C, V> nuevo = new Nodo<>(nodoActual.clave, nodoActual.valor, nodoPadre);
+        nuevo.hijoIzquierdo = clonarSubarbol(nodoActual.hijoIzquierdo, nuevo);
+        nuevo.hijoDerecho = clonarSubarbol(nodoActual.hijoDerecho, nuevo);
+        return nuevo;
     }
 
     /**
