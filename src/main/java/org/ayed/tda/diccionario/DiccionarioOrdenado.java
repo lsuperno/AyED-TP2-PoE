@@ -285,8 +285,24 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> preorder() {
-        // Implementar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> recorrido = new Lista<>();
+        preorderRecursivo(this.raiz, recorrido);
+        return recorrido;
+    }
+
+    /**
+     * Función recursiva auxiliar para el recorrido preorder.
+     *
+     * @param actual El nodo actual que se está visitando.
+     * @param lista La lista donde se guardan las tuplas.
+     */
+    private void preorderRecursivo(Nodo<C, V> actual, Lista<Tupla<C, V>> lista) {
+        if (actual == null) {
+            return;
+        }
+        lista.agregar(new Tupla<>(actual.clave, actual.valor));
+        preorderRecursivo(actual.hijoIzquierdo, lista);
+        preorderRecursivo(actual.hijoDerecho, lista);
     }
 
     /**
