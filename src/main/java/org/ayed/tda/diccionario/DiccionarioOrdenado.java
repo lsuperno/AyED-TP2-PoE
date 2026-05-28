@@ -165,8 +165,76 @@ public class DiccionarioOrdenado<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
-        // Implementar.
-        return (V) new Object();
+        Nodo<C, V> nodoAEliminar = buscarNodo(this.raiz, clave);
+        if (nodoAEliminar == null) {
+            return null;
+        }
+        V valorEliminado = nodoAEliminar.valor;
+        eliminarNodo(nodoAEliminar);
+        this.cantidadDatos--;
+        return valorEliminado;
+    }
+
+    /**
+     * Función recursiva que busca un nodo en el árbol a partir de una clave.
+     * @param actual nodo actual del arbol
+     * @param clave clave a buscar
+     * @return el nodo encontrado o null si no existe
+     */
+    private Nodo<C, V> buscarNodo(Nodo<C, V> actual, C clave) {
+        if (actual == null) {
+            return null;
+        }
+        int comparacion = this.comparador.comparar(clave, actual.clave);
+        if (comparacion == 0) {
+            return actual;
+        } else if (comparacion < 0) {
+            return buscarNodo(actual.hijoIzquierdo, clave);
+        } else {
+            return buscarNodo(actual.hijoDerecho, clave);
+        }
+    }
+
+    /**
+     * Elimina el nodo recibido del arbol
+     * @param nodo nodo a eliminar
+     */
+    private void eliminarNodo(Nodo<C, V> nodo) {
+        // si el nodo tiene dos hijos, se reemplaza por el sucesor inmediato
+        if (nodo.hijoIzquierdo != null && nodo.hijoDerecho != null) {
+            Nodo<C, V> sucesor = obtenerSucesorInmediato(nodo);
+            nodo.clave = sucesor.clave;
+            nodo.valor = sucesor.valor;
+            eliminarNodo(sucesor);
+        }
+        else if (nodo.hijoIzquierdo != null) {
+            reemplazarNodoEnPadre(nodo, nodo.hijoIzquierdo);
+        }
+        else {
+            reemplazarNodoEnPadre(nodo, nodo.hijoDerecho);
+        }
+    }
+
+    /**
+     * Modifica las conexiones dentro del arbol, eliminando el nodoAEliminar y reemplazarlo por el nodoNuevo.
+     * @param nodoAEliminar nodo que se quiere eliminar
+     * @param nodoNuevo nodo que se quiere reemplazar por el nodoAEliminar
+     */
+    private void reemplazarNodoEnPadre(Nodo<C, V> nodoAEliminar, Nodo<C, V> nodoNuevo) {
+        if (nodoAEliminar.padre == null) {
+            //el nodo a eliminar es el nodo raiz
+            this.raiz = nodoNuevo;
+        } else if (nodoAEliminar == nodoAEliminar.padre.hijoIzquierdo) {
+            //el nodo a eliminar es el hijo izquierdo de su padre
+            nodoAEliminar.padre.hijoIzquierdo = nodoNuevo;
+        } else {
+            //el nodo a eliminar es el hijo derecho de su padre
+            nodoAEliminar.padre.hijoDerecho = nodoNuevo;
+        }
+        // actualiza el padre del nodo nuevo
+        if (nodoNuevo != null) {
+            nodoNuevo.padre = nodoAEliminar.padre;
+        }
     }
 
     /**
