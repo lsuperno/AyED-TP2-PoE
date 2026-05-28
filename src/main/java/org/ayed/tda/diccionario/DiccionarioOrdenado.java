@@ -311,8 +311,23 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> postorder() {
-        // Implementar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> recorrido = new Lista<>();
+        postorderRecursivo(this.raiz, recorrido);
+        return recorrido;
+    }
+
+    /**
+     * Función recursiva auxiliar para el recorrido postorder.
+     * @param actual El nodo actual que se está visitando.
+     * @param lista La lista donde se guardan las tuplas.
+     */
+    private void postorderRecursivo(Nodo<C, V> actual, Lista<Tupla<C, V>> lista) {
+        if (actual == null) {
+            return;
+        }
+        postorderRecursivo(actual.hijoIzquierdo, lista);
+        postorderRecursivo(actual.hijoDerecho, lista);
+        lista.agregar(new Tupla<>(actual.clave, actual.valor));
     }
 
     /**
