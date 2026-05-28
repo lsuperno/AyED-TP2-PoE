@@ -82,8 +82,21 @@ public class DiccionarioOrdenado<C, V> {
      * @return el sucesor inmediato.
      */
     private Nodo<C, V> obtenerSucesorInmediato(Nodo<C, V> nodo) {
-        // Implementar.
-        return new Nodo<>((C) new Object(), (V) new Object());
+        Nodo <C, V> nodoDerecho = nodo.hijoDerecho;
+        return obtenerNodoSucesor(nodoDerecho);
+    }
+
+    /**
+     * Funcion recursiva que obtiene el nodo sucesor del nodo recibido.
+     * Pre: nodo!= null
+     * @param nodo Nodo inicial.
+     * @return el nodo sucesor.
+     */
+    private Nodo<C, V> obtenerNodoSucesor(Nodo<C, V> nodo) {
+        if (nodo.hijoIzquierdo == null) {
+            return nodo;
+        }
+        return obtenerNodoSucesor(nodo.hijoIzquierdo);
     }
 
     /**
