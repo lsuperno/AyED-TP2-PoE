@@ -3,6 +3,7 @@ package org.ayed.tda.diccionario;
 import org.ayed.tda.comparador.Comparador;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.tupla.Tupla;
+import org.ayed.tda.lista.Cola;
 
 /**
  * Diccionario asociativo (clave, valor) que mantiene
@@ -336,8 +337,23 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> ancho() {
-        // Implementar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> recorrido = new Lista<>();
+        if (this.raiz == null) {
+            return recorrido;
+        }
+        Cola<Nodo<C, V>> cola = new Cola<>();
+        cola.agregar(this.raiz);
+        while (!cola.vacio()) {
+            Nodo<C, V> actual = cola.eliminar();
+            recorrido.agregar(new Tupla<>(actual.clave, actual.valor));
+            if (actual.hijoIzquierdo != null) {
+                cola.agregar(actual.hijoIzquierdo);
+            }
+            if (actual.hijoDerecho != null) {
+                cola.agregar(actual.hijoDerecho);
+            }
+        }
+        return recorrido;
     }
 
     /**
