@@ -246,8 +246,11 @@ public class DiccionarioOrdenado<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
-        // Implementar.
-        return (V) new Object();
+        Nodo<C, V> nodoABuscar = buscarNodo(this.raiz, clave);
+        if (nodoABuscar == null) {
+            return null;
+        }
+        return nodoABuscar.valor;
     }
 
     /**
