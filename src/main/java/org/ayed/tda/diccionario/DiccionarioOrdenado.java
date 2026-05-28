@@ -346,8 +346,7 @@ public class DiccionarioOrdenado<C, V> {
      * @return el tamaño del diccionario.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return this.cantidadDatos;
     }
 
     /**
@@ -356,7 +355,6 @@ public class DiccionarioOrdenado<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return this.cantidadDatos == 0;
     }
 }
