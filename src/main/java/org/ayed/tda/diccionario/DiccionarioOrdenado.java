@@ -83,13 +83,13 @@ public class DiccionarioOrdenado<C, V> {
      * @return el sucesor inmediato.
      */
     private Nodo<C, V> obtenerSucesorInmediato(Nodo<C, V> nodo) {
-        Nodo <C, V> nodoDerecho = nodo.hijoDerecho;
-        return obtenerNodoSucesor(nodoDerecho);
+        return obtenerNodoSucesor(nodo.hijoDerecho);
     }
 
     /**
      * Funcion recursiva que obtiene el nodo sucesor del nodo recibido.
      * Pre: nodo!= null
+     *
      * @param nodo Nodo inicial.
      * @return el nodo sucesor.
      */
@@ -122,6 +122,7 @@ public class DiccionarioOrdenado<C, V> {
     /**
      * Inserta o actualiza un mapeo {clave, valor} en el diccionario.
      * Pre: el arbol debe tener un nodo raiz
+     *
      * @param nodo nodo raiz del arbol
      * @param clave clave del nodo a insertar
      * @param valor valor del nodo a insertar
@@ -144,7 +145,7 @@ public class DiccionarioOrdenado<C, V> {
             }
             return insertarOActualizar(nodo.hijoIzquierdo, clave, valor);
         }
-
+        //comparacion > 0
         if (nodo.hijoDerecho == null) {
             nodo.hijoDerecho = new Nodo<>(clave, valor, nodo);
             this.cantidadDatos++;
@@ -178,6 +179,7 @@ public class DiccionarioOrdenado<C, V> {
 
     /**
      * Función recursiva que busca un nodo en el árbol a partir de una clave.
+     *
      * @param actual nodo actual del arbol
      * @param clave clave a buscar
      * @return el nodo encontrado o null si no existe
@@ -198,6 +200,7 @@ public class DiccionarioOrdenado<C, V> {
 
     /**
      * Elimina el nodo recibido del arbol
+     *
      * @param nodo nodo a eliminar
      */
     private void eliminarNodo(Nodo<C, V> nodo) {
@@ -218,6 +221,7 @@ public class DiccionarioOrdenado<C, V> {
 
     /**
      * Modifica las conexiones dentro del arbol, eliminando el nodoAEliminar y reemplazarlo por el nodoNuevo.
+     *
      * @param nodoAEliminar nodo que se quiere eliminar
      * @param nodoNuevo nodo que se quiere reemplazar por el nodoAEliminar
      */
@@ -319,6 +323,7 @@ public class DiccionarioOrdenado<C, V> {
 
     /**
      * Función recursiva auxiliar para el recorrido postorder.
+     *
      * @param actual El nodo actual que se está visitando.
      * @param lista La lista donde se guardan las tuplas.
      */
