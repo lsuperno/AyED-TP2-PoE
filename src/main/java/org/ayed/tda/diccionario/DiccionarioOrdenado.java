@@ -110,8 +110,46 @@ public class DiccionarioOrdenado<C, V> {
      * anterior, devuelve null.
      */
     public V agregar(C clave, V valor) {
-        // Implementar.
-        return (V) new Object();
+        if (this.raiz == null) {
+            this.raiz = new Nodo<>(clave, valor);
+            this.cantidadDatos++;
+            return null;
+        }
+        return insertarOActualizar(this.raiz, clave, valor);
+    }
+
+    /**
+     * Inserta o actualiza un mapeo {clave, valor} en el diccionario.
+     * Pre: el arbol debe tener un nodo raiz
+     * @param nodo nodo raiz del arbol
+     * @param clave clave del nodo a insertar
+     * @param valor valor del nodo a insertar
+     * @return el valor anterior asociado a la clave o null si es nuevo.
+     */
+    private V insertarOActualizar(Nodo<C, V> nodo, C clave, V valor) {
+        int comparacion = this.comparador.comparar(clave, nodo.clave);
+
+        if (comparacion == 0) {
+            V valorViejo = nodo.valor;
+            nodo.valor = valor;
+            return valorViejo;
+        }
+
+        if (comparacion < 0) {
+            if (nodo.hijoIzquierdo == null) {
+                nodo.hijoIzquierdo = new Nodo<>(clave, valor, nodo);
+                this.cantidadDatos++;
+                return null;
+            }
+            return insertarOActualizar(nodo.hijoIzquierdo, clave, valor);
+        }
+
+        if (nodo.hijoDerecho == null) {
+            nodo.hijoDerecho = new Nodo<>(clave, valor, nodo);
+            this.cantidadDatos++;
+            return null;
+        }
+        return insertarOActualizar(nodo.hijoDerecho, clave, valor);
     }
 
     /**
