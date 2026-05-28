@@ -259,8 +259,24 @@ public class DiccionarioOrdenado<C, V> {
      * @return el recorrido.
      */
     public Lista<Tupla<C, V>> inorder() {
-        // Implementar.
-        return new Lista<>();
+        Lista<Tupla<C, V>> recorrido = new Lista<>();
+        inorderRecursivo(this.raiz, recorrido);
+        return recorrido;
+    }
+
+    /**
+     * Función recursiva auxiliar para el recorrido inorder.
+     *
+     * @param actual El nodo actual que se está visitando.
+     * @param lista La lista donde se guardan las tuplas.
+     */
+    private void inorderRecursivo(Nodo<C, V> actual, Lista<Tupla<C, V>> lista) {
+        if (actual == null) {
+            return;
+        }
+        inorderRecursivo(actual.hijoIzquierdo, lista);
+        lista.agregar(new Tupla<>(actual.clave, actual.valor));
+        inorderRecursivo(actual.hijoDerecho, lista);
     }
 
     /**
