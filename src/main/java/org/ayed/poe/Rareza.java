@@ -4,7 +4,7 @@ public enum Rareza {
     NORMAL(0),
     MAGICO(1),
     RARO(2),
-    UNICO(5);
+    UNICO(3);
 
     private final int valor;
 
