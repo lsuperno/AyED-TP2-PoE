@@ -103,9 +103,9 @@ public class ColaPrioridad<T> {
     private void ordenarManteniendoInvariante(){
         if(datos.tamanio() <= 1){
             heapificarHaciaArriba();
-        }else if (comparador.comparar(datos.obtener(0) , datos.obtener(1)) > 0 && datos.tamanio() > 1) {
+        }else if (comparador.comparar(datos.obtener(0) , datos.obtener(1)) > 0) {
             heapificarHaciaArriba();
-        } else if (comparador.comparar(datos.obtener(0), datos.obtener(1)) < 0 && datos.tamanio() > 1) {
+        } else if (comparador.comparar(datos.obtener(0), datos.obtener(1)) < 0) {
             heapificarHaciaAbajo();
         }
     }
@@ -116,7 +116,7 @@ public class ColaPrioridad<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        datos.agregar(dato);
+       datos.agregar(dato);
         ordenarManteniendoInvariante();
     }
 
