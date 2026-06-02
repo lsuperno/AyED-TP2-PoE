@@ -100,15 +100,16 @@ public class ColaPrioridad<T> {
             }
         }
     }
-    private void ordenarManteniendoInvariante(){
-        if(datos.tamanio() <= 1){
-            heapificarHaciaArriba();
-        }else if (comparador.comparar(datos.obtener(0) , datos.obtener(1)) > 0) {
-            heapificarHaciaArriba();
-        } else if (comparador.comparar(datos.obtener(0), datos.obtener(1)) < 0) {
-            heapificarHaciaAbajo();
+
+
+
+
+    public void MostrarCola() {
+        for (int i = 0; i < datos.tamanio(); i++) {
+            System.out.println(datos.obtener(i));
         }
     }
+
     /**
      * Agrega el dato a la cola, manteniendo el invariante
      * del Heap.
@@ -116,8 +117,8 @@ public class ColaPrioridad<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-       datos.agregar(dato);
-        ordenarManteniendoInvariante();
+        datos.agregar(dato);
+        heapificarHaciaArriba();
     }
 
     /**
@@ -133,7 +134,7 @@ public class ColaPrioridad<T> {
         }
         swapearElementos(0, datos.tamanio() - 1);
         T raiz = datos.eliminar();
-        ordenarManteniendoInvariante();
+        heapificarHaciaAbajo();
         return raiz;
     }
 
