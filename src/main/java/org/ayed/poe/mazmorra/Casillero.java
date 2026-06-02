@@ -91,7 +91,7 @@ public class Casillero {
      * @throws IllegalStateException si se intenta aplicar un efecto elemental a una celda no caminable.
      */
     public void setEfecto(EfectoElemental nuevoEfecto) {
-        if (!esCaminable()) {
+        if (nuevoEfecto != EfectoElemental.NINGUNO && !esCaminable()) {
             throw new IllegalStateException("No se puede aplicar un efecto elemental a una celda no caminable.");
         }
         this.efecto = nuevoEfecto;
@@ -123,6 +123,19 @@ public class Casillero {
 
     public Object getOcupante() {
         return this.ocupante;
+    }
+
+    public String toString() {
+        if (this.terreno == TipoTerreno.PARED) {
+            return "🧱";
+        }
+        return switch (this.efecto) {
+            case ELECTRIFICADA -> "⚡";
+            case CONGELADA -> "🧊";
+            case INCENDIADA -> "🔥";
+            case NINGUNO -> "👣";
+            default -> "👣";
+        };
     }
 
 }
