@@ -1,0 +1,128 @@
+package org.ayed.poe.mazmorra;
+
+public class Casillero {
+
+    private final int fila;
+    private final int columna;
+    private final TipoTerreno terreno;
+    private EfectoElemental efecto;
+    private Object ocupante; // cambiar después por clase entidad o la que se use para enemigo y jugador
+    // private Item loot;  para poner después el item dropeado por un mob
+
+
+    /**
+     * Constructor del Casillero.
+     * Por defecto, no tiene ocupante.
+     *
+     * @param fila La fila del casillero en la grilla.
+     * @param columna La columna del casillero en la grilla.
+     * @param terreno El tipo de terreno del casillero.
+     * @param efecto El efecto elemental aplicado al casillero.
+     */
+    public Casillero(int fila, int columna, TipoTerreno terreno, EfectoElemental efecto) {
+        this.fila = fila;
+        this.columna = columna;
+        this.terreno = terreno;
+        this.setEfecto(efecto);
+        this.ocupante = null;
+    }
+
+
+    /**
+     * Constructor del Casillero.
+     * Por defecto, no tiene efecto elemental ni ocupante.
+     *
+     * @param fila La fila del casillero en la grilla.
+     * @param columna La columna del casillero en la grilla.
+     * @param terreno El tipo de terreno del casillero.
+     */
+    public Casillero(int fila, int columna, TipoTerreno terreno) {
+        this(fila, columna, terreno, EfectoElemental.NINGUNO);
+    }
+
+
+    /**
+     * Coloca una entidad en el casillero. Lanza excepciones si la celda es inválida.
+     *
+     * @throws IllegalStateException si se intenta colocar una entidad en una pared o si ya hay una entidad en el casillero.
+     * @param nuevoOcupante La entidad a colocar.
+     */
+    public void colocarOcupante(Object nuevoOcupante) {
+        if (!esCaminable()) {
+            throw new IllegalStateException("No se puede colocar una entidad en una pared.");
+        }
+        if (estaOcupado()) {
+            throw new IllegalStateException("El casillero ya está ocupado");
+        }
+        this.ocupante = nuevoOcupante;
+    }
+
+
+    /**
+     * Libera el casillero cuando la entidad se mueve o muere.
+     */
+    public void removerOcupante() {
+        this.ocupante = null;
+    }
+
+
+    /**
+     * Determina si un casillero es caminable
+     * @return true si el terreno es piso, false en caso contrario
+     */
+    public boolean esCaminable() {
+        return this.terreno == TipoTerreno.PISO;
+    }
+
+
+    /**
+     * Determina si la celda está ocupada
+     * @return True si esta ocupada, false en caso contrario
+     */
+    public boolean estaOcupado() {
+        return this.ocupante != null;
+    }
+
+
+    /**
+     * Asigna un efecto elemental.
+     *
+     * @param nuevoEfecto El efecto elemental a aplicar.
+     * @throws IllegalStateException si se intenta aplicar un efecto elemental a una celda no caminable.
+     */
+    public void setEfecto(EfectoElemental nuevoEfecto) {
+        if (!esCaminable()) {
+            throw new IllegalStateException("No se puede aplicar un efecto elemental a una celda no caminable.");
+        }
+        this.efecto = nuevoEfecto;
+    }
+
+
+    //despues agregar los metodos para lo relacionado al loot
+
+
+    public int getFila() {
+        return this.fila;
+    }
+
+
+    public int getColumna() {
+        return this.columna;
+    }
+
+
+    public TipoTerreno getTerreno() {
+        return this.terreno;
+    }
+
+
+    public EfectoElemental getEfecto() {
+        return this.efecto;
+    }
+
+
+    public Object getOcupante() {
+        return this.ocupante;
+    }
+
+}
