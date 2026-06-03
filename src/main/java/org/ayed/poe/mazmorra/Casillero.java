@@ -5,6 +5,8 @@ public class Casillero {
     private final int fila;
     private final int columna;
     private final TipoTerreno terreno;
+    private boolean esEntrada;
+    private boolean esSalida;
     private EfectoElemental efecto;
     private Object ocupante; // cambiar después por clase entidad o la que se use para enemigo y jugador
     // private Item loot;  para poner después el item dropeado por un mob
@@ -25,6 +27,8 @@ public class Casillero {
         this.terreno = terreno;
         this.setEfecto(efecto);
         this.ocupante = null;
+        this.esEntrada = false;
+        this.esSalida = false;
     }
 
 
@@ -121,11 +125,34 @@ public class Casillero {
     }
 
 
+    public boolean isEsEntrada() {
+        return esEntrada;
+    }
+
+    public void setEsEntrada(boolean esEntrada) {
+        this.esEntrada = esEntrada;
+    }
+
+    public boolean isEsSalida() {
+        return esSalida;
+    }
+
+    public void setEsSalida(boolean esSalida) {
+        this.esSalida = esSalida;
+    }
+
+
     public Object getOcupante() {
         return this.ocupante;
     }
 
     public String toString() {
+        if (this.esEntrada) {
+            return "🚪";
+        }
+        if (this.esSalida) {
+            return "🏁";
+        }
         if (this.terreno == TipoTerreno.PARED) {
             return "🧱";
         }
