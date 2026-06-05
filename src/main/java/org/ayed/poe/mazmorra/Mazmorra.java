@@ -7,8 +7,6 @@ import java.util.Random;
 public class Mazmorra {
 
     private final Matriz<Casillero> mapa;
-    private Casillero entrada;
-    private Casillero salida;
     private final Random rand;
     private final Casillero[] entradas;
     private final Casillero[] salidas;
