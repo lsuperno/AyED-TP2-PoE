@@ -7,6 +7,9 @@ import org.ayed.poe.objetos.Arma;
 
 public class Personaje extends Entidad {
     private int nivel;
+    private int experienciaActual;
+    private int experienciaProximoNivel;
+    private int puntosHabilidad;
     private int proteccion;
     private int manaMaximo;
     private int manaActual;
@@ -25,14 +28,20 @@ public class Personaje extends Entidad {
 
     /**
      * Constructor de Personaje.
-     * @param nivel
-     * @param vidaMaxima
-     * @param manaMaximo
-     * @param casilleroInicial
+     * @param nivel nivel del personaje.
+     * @param vidaMaxima vida maxima del personaje.
+     * @param manaMaximo mana maxima del personaje.
+     * @param casilleroInicial casillero inicial del personaje.
+     * @param experienciaActual experiencia actual del personaje.
+     * @param experienciaProximoNivel experiencia necesaria para subir de nivel.
+     * @param puntosHabilidad puntos de habilidad del personaje.
      */
-    public Personaje(int nivel, int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
+    public Personaje(int nivel, int vidaMaxima, int manaMaximo, Casillero casilleroInicial, int experienciaActual, int experienciaProximoNivel, int puntosHabilidad) {
         super(vidaMaxima, casilleroInicial);
         this.nivel = nivel;
+        this.experienciaActual = experienciaActual;
+        this.experienciaProximoNivel = experienciaProximoNivel;
+        this.puntosHabilidad = puntosHabilidad;
         this.proteccion = 0;
         this.manaMaximo = manaMaximo;
         this.manaActual = manaMaximo;
@@ -45,8 +54,45 @@ public class Personaje extends Entidad {
         this.guantes = null;
         this.pantalones = null;
         this.botas = null;
+    }
 
 
+    /**
+     * Constructor de Personaje con nivel 1.
+     * @param vidaMaxima vida maxima del personaje.
+     * @param manaMaximo mana maximo del personaje.
+     * @param casilleroInicial casillero inicial del personaje.
+     */
+    public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
+        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 50, 0);
+    }
+
+
+    /**
+     * Aumenta la experiencia del personaje y sube de nivel si es necesario.
+     * @param cantidadXP cantidad de experiencia a aumentar
+     */
+    public void ganarExperiencia(int cantidadXP) {
+        this.experienciaActual += cantidadXP;
+        while (this.experienciaActual >= this.experienciaProximoNivel) {
+            subirNivel();
+        }
+    }
+
+
+    /**
+     * Sube de nivel el personaje y aumenta sus atributos (vida, mana, puntos de habilidad).
+     * También restablece vida y mana
+     */
+    private void subirNivel() {
+        this.experienciaActual -= this.experienciaProximoNivel;
+        this.nivel++;
+        this.puntosHabilidad++;
+        this.setVidaMaxima(this.getVidaMaxima() + 10);
+        this.manaMaximo += 5;
+        this.setVidaActual(this.getVidaMaxima());
+        this.manaActual = this.manaMaximo;
+        this.experienciaProximoNivel = (int) (this.experienciaProximoNivel * 1.2);
     }
 
 
