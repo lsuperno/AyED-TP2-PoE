@@ -166,4 +166,14 @@ public class Matriz<T> {
     public int columnas() {
         return datos[0].length;
     }
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < this.datos.length; i++) {
+            for (int j = 0; j < this.datos[i].length; j++) {
+                sb.append(this.datos[i][j]).append("\t");
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
 }
