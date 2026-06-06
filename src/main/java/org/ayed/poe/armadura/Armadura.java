@@ -27,11 +27,11 @@ public class Armadura extends Item {
         return tipoArmadura;
     }
 
-    private TipoArmadura generarTipoRandom(){
+    private static TipoArmadura generarTipoRandom(){
         return TipoArmadura.values()[new java.util.Random().nextInt(TipoArmadura.values().length)];
     }
 
-    private Armadura crearArmaduraConDimensiones(int id, int defensa, Rareza rareza) {
+    private static Armadura crearArmaduraConDimensiones(int id, int defensa, Rareza rareza) {
         TipoArmadura tipo = generarTipoRandom();
         int ancho = 1;
         int alto = 1;
@@ -61,16 +61,16 @@ public class Armadura extends Item {
         return new Armadura(id, ancho, alto, defensa, rareza, tipo);
     }
 
-    public Armadura generarArmaduraNormal(int id){
+    public static Armadura generarArmaduraNormal(int id){
         return crearArmaduraConDimensiones(id, 1, Rareza.NORMAL);
     }
 
-    public Armadura generarArmaduraMagica(int id){
+    public static Armadura generarArmaduraMagica(int id){
         int defensaRandom = new java.util.Random().nextInt(4) + 2;
         return crearArmaduraConDimensiones(id, defensaRandom, Rareza.MAGICO);
     }
 
-    public Armadura generarArmaduraRara(int id){
+    public static Armadura generarArmaduraRara(int id){
         int defensaRandom = new java.util.Random().nextInt(5) + 6;
         return crearArmaduraConDimensiones(id, defensaRandom, Rareza.RARO);
     }
