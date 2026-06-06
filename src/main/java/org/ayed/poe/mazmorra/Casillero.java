@@ -1,5 +1,7 @@
 package org.ayed.poe.mazmorra;
 
+import org.ayed.poe.entidad.Entidad;
+
 public class Casillero {
 
     private final int fila;
@@ -8,7 +10,7 @@ public class Casillero {
     private boolean esEntrada;
     private boolean esSalida;
     private EfectoElemental efecto;
-    private Object ocupante; // cambiar después por clase entidad o la que se use para enemigo y jugador
+    private Entidad ocupante;
     // private Item loot;  para poner después el item dropeado por un mob
 
 
@@ -51,7 +53,7 @@ public class Casillero {
      * @throws IllegalStateException si se intenta colocar una entidad en una pared o si ya hay una entidad en el casillero.
      * @param nuevoOcupante La entidad a colocar.
      */
-    public void colocarOcupante(Object nuevoOcupante) {
+    public void colocarOcupante(Entidad nuevoOcupante) {
         if (!esCaminable()) {
             throw new IllegalStateException("No se puede colocar una entidad en una pared.");
         }
