@@ -335,7 +335,7 @@ public class Inventario {
                 int altoItem = Integer.parseInt(parts[2]);
                 int x = Integer.parseInt(parts[3]);
                 int y = Integer.parseInt(parts[4]);
-                Item item = new Item(id, anchoItem, altoItem);
+                Item item = new Item(id, anchoItem, altoItem, Rareza.NORMAL);
                 colocarItem(x, y, item);
             }
         } catch (Exception e) {
