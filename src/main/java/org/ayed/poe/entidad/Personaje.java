@@ -1,12 +1,12 @@
-package org.ayed.poe;
+package org.ayed.poe.entidad;
 
+import org.ayed.poe.Inventario;
 import org.ayed.poe.armadura.Armadura;
+import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.objetos.Arma;
 
-public class Personaje {
+public class Personaje extends Entidad {
     private int nivel;
-    private int vidaMaxima;
-    private int vidaActual;
     private int proteccion;
     private int manaMaximo;
     private int manaActual;
@@ -22,10 +22,17 @@ public class Personaje {
     //yo incluiría cuando esté implementado el árbol de habilidades, un árbol con las pasivas ya adquiridas
     //más un entero que sea para los puntos disponibles
 
-    public Personaje(int nivel, int vidaMaxima, int manaMaximo) {
+
+    /**
+     * Constructor de Personaje.
+     * @param nivel
+     * @param vidaMaxima
+     * @param manaMaximo
+     * @param casilleroInicial
+     */
+    public Personaje(int nivel, int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
+        super(vidaMaxima, casilleroInicial);
         this.nivel = nivel;
-        this.vidaMaxima = vidaMaxima;
-        this.vidaActual = vidaMaxima;
         this.proteccion = 0;
         this.manaMaximo = manaMaximo;
         this.manaActual = manaMaximo;
@@ -42,28 +49,19 @@ public class Personaje {
 
     }
 
+
+    @Override
+    public void atacar(Entidad objetivo) {
+        //implementar.
+    }
+
+
     public int getNivel() {
         return nivel;
     }
 
     public void setNivel(int nivel) {
         this.nivel = nivel;
-    }
-
-    public int getVidaMaxima() {
-        return vidaMaxima;
-    }
-
-    public void setVidaMaxima(int vidaMaxima) {
-        this.vidaMaxima = vidaMaxima;
-    }
-
-    public int getVidaActual() {
-        return vidaActual;
-    }
-
-    public void setVidaActual(int vidaActual) {
-        this.vidaActual = vidaActual;
     }
 
     public int getProteccion() {
@@ -77,6 +75,7 @@ public class Personaje {
     public int getManaMaximo() {
         return manaMaximo;
     }
+
     public void setManaMaximo(int manaMaximo) {
         this.manaMaximo = manaMaximo;
     }
@@ -88,7 +87,6 @@ public class Personaje {
     public void setManaActual(int manaActual) {
         this.manaActual = manaActual;
     }
-
 
     public Arma getArmaEquipada() {
         return armaEquipada;
