@@ -10,6 +10,7 @@ public class Personaje {
     private int proteccion;
     private int manaMaximo;
     private int manaActual;
+    private Inventario inventario;
 
     private Arma armaEquipada;
     private Armadura casco;
@@ -17,6 +18,9 @@ public class Personaje {
     private Armadura guantes;
     private Armadura pantalones;
     private Armadura botas;
+
+    //yo incluiría cuando esté implementado el árbol de habilidades, un árbol con las pasivas ya adquiridas
+    //más un entero que sea para los puntos disponibles
 
     public Personaje(int nivel, int vidaMaxima, int manaMaximo) {
         this.nivel = nivel;
@@ -26,6 +30,8 @@ public class Personaje {
         this.manaMaximo = manaMaximo;
         this.manaActual = manaMaximo;
 
+        this.inventario = new Inventario(12, 12);
+
         this.armaEquipada = null;
         this.casco = null;
         this.peto = null;
@@ -33,8 +39,7 @@ public class Personaje {
         this.pantalones = null;
         this.botas = null;
 
-        //yo incluiría cuando esté implementado el árbol de habilidades, un árbol con las pasivas ya adquiridas
-        //más un entero que sea para los puntos disponibles
+
     }
 
     public int getNivel() {

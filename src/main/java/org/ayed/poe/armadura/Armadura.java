@@ -13,6 +13,12 @@ public class Armadura extends Item {
         this.tipoArmadura = tipoArmadura;
     }
 
+    public Armadura(int id, int ancho, int alto, int defensa, Rareza rareza, TipoArmadura tipoArmadura) {
+        super(id, ancho, alto, rareza);
+        this.defensa = defensa;
+        this.tipoArmadura = tipoArmadura;
+    }
+
     public int getDefensa() {
         return defensa;
     }
@@ -25,22 +31,47 @@ public class Armadura extends Item {
         return TipoArmadura.values()[new java.util.Random().nextInt(TipoArmadura.values().length)];
     }
 
+    private Armadura crearArmaduraConDimensiones(int id, int defensa, Rareza rareza) {
+        TipoArmadura tipo = generarTipoRandom();
+        int ancho = 1;
+        int alto = 1;
+
+        switch (tipo) {
+            case CASCO:
+                ancho = 1;
+                alto = 2;
+                break;
+            case PETO:
+                ancho = 2;
+                alto = 2;
+                break;
+            case GUANTES:
+                ancho = 2;
+                alto = 1;
+                break;
+            case PANTALONES:
+                ancho = 2;
+                alto = 4;
+                break;
+            case BOTAS:
+                ancho = 1;
+                alto = 2;
+                break;
+        }
+        return new Armadura(id, ancho, alto, defensa, rareza, tipo);
+    }
+
     public Armadura generarArmaduraNormal(int id){
-        return new Armadura(id, 1,Rareza.NORMAL, generarTipoRandom());
+        return crearArmaduraConDimensiones(id, 1, Rareza.NORMAL);
     }
 
     public Armadura generarArmaduraMagica(int id){
         int defensaRandom = new java.util.Random().nextInt(4) + 2;
-        return new Armadura(id, defensaRandom, Rareza.MAGICO, generarTipoRandom());
+        return crearArmaduraConDimensiones(id, defensaRandom, Rareza.MAGICO);
     }
 
     public Armadura generarArmaduraRara(int id){
         int defensaRandom = new java.util.Random().nextInt(5) + 6;
-        return new Armadura(id, defensaRandom, Rareza.RARO, generarTipoRandom());
+        return crearArmaduraConDimensiones(id, defensaRandom, Rareza.RARO);
     }
-
-
-
-
-
 }

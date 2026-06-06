@@ -9,8 +9,8 @@ public class Arma extends Item {
     private int danio;
     private TipoArma tipoArma;
 
-    public Arma(int id, int ancho, int alto, Rareza rareza, TipoArma tipoArma, int danio) {
-        super(id, ancho, alto, rareza);
+    public Arma(int id, Rareza rareza, TipoArma tipoArma, int danio) {
+        super(id, 1,2, rareza);
         this.danio = danio;
         this.tipoArma = tipoArma;
     }
@@ -41,7 +41,7 @@ public class Arma extends Item {
     public static Arma generarArmaNormal(int id) {
         int danioRandom = new Random().nextInt(10) + 1;
         TipoArma tipoArmaRandom = TipoArma.values()[new Random().nextInt(TipoArma.values().length)];
-        return new Arma(id, 1, 1, Rareza.NORMAL, tipoArmaRandom, danioRandom);
+        return new Arma(id, Rareza.NORMAL, tipoArmaRandom, danioRandom);
     }
 
     /**
@@ -55,9 +55,7 @@ public class Arma extends Item {
         Random random = new Random();
         int danioRandom = random.nextInt(25 - 10 + 1) + 10;
         TipoArma tipoArmaRandom = TipoArma.values()[random.nextInt(TipoArma.values().length)];
-        int anchoRandom = random.nextInt(2) + 1;
-        int altoRandom = random.nextInt(2) + 1;
-        return new Arma(id, anchoRandom, altoRandom, Rareza.MAGICO, tipoArmaRandom, danioRandom);
+        return new Arma(id, Rareza.MAGICO, tipoArmaRandom, danioRandom);
     }
 
     /**
@@ -73,6 +71,6 @@ public class Arma extends Item {
         TipoArma tipoArmaRandom = TipoArma.values()[random.nextInt(TipoArma.values().length)];
         int anchoRandom = random.nextInt(4) + 1;
         int altoRandom = random.nextInt(4) + 1;
-        return new Arma(id, anchoRandom, altoRandom, Rareza.RARO, tipoArmaRandom, danioRandom);
+        return new Arma(id, Rareza.RARO, tipoArmaRandom, danioRandom);
     }
 }
