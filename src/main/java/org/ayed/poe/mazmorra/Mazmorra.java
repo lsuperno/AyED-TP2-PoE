@@ -1,5 +1,7 @@
 package org.ayed.poe.mazmorra;
 
+import org.ayed.poe.entidad.Monstruo;
+import org.ayed.poe.entidad.Personaje;
 import org.ayed.tda.matriz.Matriz;
 import org.ayed.tda.lista.Lista;
 import java.util.Random;
@@ -10,10 +12,11 @@ public class Mazmorra {
     private final Random rand;
     private final Casillero[] entradas;
     private final Casillero[] salidas;
-    //private final Lista<Monstruo> monstruosVivos; despues se va a usar para tema de turnos
+    private Personaje jugador;
+    private final Lista<Monstruo> monstruosVivos;
 
-    public Mazmorra() {
-        this(null);
+    public Mazmorra(Personaje jugador) {
+        this(null, jugador);
     }
 
 
@@ -23,11 +26,12 @@ public class Mazmorra {
      * @param salidasAnteriores casilleros de las salidas anteriores, si es null, la mazmorra se genera desde el sur.
      *                          Se usa para generar la entrada de la mazmorra del lado opuesto a la salida anterior
      */
-    public Mazmorra(Casillero[] salidasAnteriores) {
+    public Mazmorra(Casillero[] salidasAnteriores, Personaje jugador) {
         this.mapa = new Matriz<>(20, 20);
         this.rand = new Random();
         this.entradas = new Casillero[2];
         this.salidas = new Casillero[2];
+        this.monstruosVivos = new Lista<>();
         generarNivel();
         if (salidasAnteriores == null) {
             asignarPuertas(this.entradas, Direccion.SUR, true);
@@ -35,6 +39,7 @@ public class Mazmorra {
             conectarConHabitacionAnterior(salidasAnteriores);
         }
         generarSalidaAleatoria();
+        generarEntidades(jugador);
     }
 
 
@@ -63,7 +68,6 @@ public class Mazmorra {
         colocarChunk(1, 11, obtenerChunkAleatorio(plantillas));  // Arriba - Derecha
         colocarChunk(11, 1, obtenerChunkAleatorio(plantillas));  // Abajo - Izquierda
         colocarChunk(11, 11, obtenerChunkAleatorio(plantillas)); // Abajo - Derecha
-        //falta monstruos y personaje
     }
 
 
@@ -91,6 +95,63 @@ public class Mazmorra {
                 );
             }
         }
+    }
+
+
+    /**
+     * Genera de 1 a 3 monstruos en posiciones seguras del mapa.
+     */
+    private void generarMonstruos() {
+        int cantidadMonstruos = rand.nextInt(3) + 1;
+        int monstruosCreados = 0;
+        int filaJugador = this.jugador.getCasilleroActual().getFila();
+        int columnaJugador = this.jugador.getCasilleroActual().getColumna();
+
+        while (monstruosCreados < cantidadMonstruos) {
+            int filaRandom = rand.nextInt(18) + 1;
+            int columnaRandom = rand.nextInt(18) + 1;
+            Casillero candidato = mapa.elemento(filaRandom, columnaRandom);
+
+            if (candidato.esCaminable() && !candidato.estaOcupado() && candidato.getEfecto() == EfectoElemental.NINGUNO) {
+                // nos fijamos que la distancia al jugador sea mayor que 8 para que no estén pegados
+                int distancia = Math.abs(filaRandom - filaJugador) + Math.abs(columnaRandom - columnaJugador);
+                if (distancia >= 8) {
+                    Monstruo enemigo = Monstruo.generarMonstruoPorNivel(this.jugador.getNivel(), candidato);
+                    this.monstruosVivos.agregar(enemigo);
+                    monstruosCreados++;
+                }
+            }
+        }
+    }
+
+    /**
+     * Prepara las entidades ubicando al jugador y generando los enemigos.
+     * @param jugador El personaje principal.
+     */
+    private void generarEntidades(Personaje jugador) {
+        this.jugador = jugador;
+        Casillero inicio = obtenerCasilleroInicio();
+        jugador.moverseACasillero(inicio);
+        generarMonstruos();
+    }
+
+    /**
+     * Calcula la posición inicial del jugador, un paso hacia adentro desde la puerta de entrada
+     * @return casillero inicial del jugador.
+     */
+    private Casillero obtenerCasilleroInicio() {
+        Casillero entrada = this.entradas[0];
+        int fila = entrada.getFila();
+        int columna = entrada.getColumna();
+        // vamos una casilla adelante
+        Direccion direccion = obtenerDireccion(entrada);
+        switch (direccion) {
+            case SUR ->   fila--;
+            case NORTE -> fila++;
+            case ESTE ->  columna--;
+            case OESTE -> columna++;
+        }
+        return mapa.elemento(fila, columna);
     }
 
 
@@ -186,6 +247,18 @@ public class Mazmorra {
         if (casillero.getFila() == 18) return Direccion.SUR;
         if (casillero.getColumna() == 18) return Direccion.ESTE;
         return Direccion.OESTE;
+    }
+
+
+    /**
+     * Devuelve el casillero en la coordenada recibida.
+     * @return el casillero si esta en rango null si no
+     */
+    public Casillero obtenerCasillero(int fila, int columna) {
+        if (fila >= 0 && fila < 20 && columna >= 0 && columna < 20) {
+            return this.mapa.elemento(fila, columna);
+        }
+        return null;
     }
 
 
