@@ -49,22 +49,19 @@ public class Monstruo extends Entidad {
      * @param idBotin El ID que se le asignará al nuevo ítem.
      * @return El Item generado.
      */
-    public Item soltarBotin(int idBotin) {
+    public Item generarLoot(int idBotin) {
         Random rand = new Random();
         boolean soltarArma = rand.nextBoolean();
         switch (this.dificultad) {
             case FACIL:
-                if (soltarArma) {
-                    Arma.generarArmaNormal(idBotin);
-                } else {Armadura.generarArmaduraNormal(idBotin);}
+                if (soltarArma) { return Arma.generarArmaNormal(idBotin);
+                } else { return Armadura.generarArmaduraNormal(idBotin);}
             case MEDIO:
-                if (soltarArma) {
-                    Arma.generarArmaMagica(idBotin);
-                } else {Armadura.generarArmaduraMagica(idBotin);}
+                if (soltarArma) { return Arma.generarArmaMagica(idBotin);
+                } else {return Armadura.generarArmaduraMagica(idBotin);}
             case DIFICIL:
-                if (soltarArma) {
-                    Arma.generarArmaRara(idBotin);
-                } else {Armadura.generarArmaduraRara(idBotin);}
+                if (soltarArma) { return Arma.generarArmaRara(idBotin);
+                } else { return Armadura.generarArmaduraRara(idBotin);}
             default:
                 return null;
         }
