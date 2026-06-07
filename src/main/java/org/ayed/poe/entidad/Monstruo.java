@@ -1,6 +1,8 @@
 package org.ayed.poe.entidad;
 
 import org.ayed.poe.mazmorra.Casillero;
+import org.ayed.poe.mazmorra.Direccion;
+import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.objetos.Arma;
 import org.ayed.poe.armadura.Armadura;
 import org.ayed.poe.Item;
@@ -74,7 +76,22 @@ public class Monstruo extends Entidad {
         objetivo.recibirDanio(this.danioBase);
     }
 
-    public boolean AlertarMonstruo(Personaje jugador) {
+
+    /**
+     *Cambia el estado de alerta del monstruo si el jugador esta en rango de detección
+     * @param jugador jugador
+     */
+    public void alertarMonstruo(Personaje jugador) {
+        this.alertado = detectarJugador(jugador);
+    }
+
+
+    /**
+     * Define si el jugador está dentro del rango de detección del monstruo para alertarlo
+     * @param jugador jugador
+     * @return True si está en rango, False si no
+     */
+    public boolean detectarJugador(Personaje jugador) {
         if (jugador.getCasilleroActual() == null || this.getCasilleroActual() == null) {
             return false;
         }
@@ -83,6 +100,39 @@ public class Monstruo extends Entidad {
         int distanciaTotal = distanciaFila + distanciaCol;
         return distanciaTotal <= this.rangoVision;
     }
+
+
+    /**
+     * Mueve a una direccion aleatoria al monstruo, si no se puede mover a la direccion se mantiene en el mismo lugar
+     * @param nivel mazmorra actual
+     */
+    public void deambular(Mazmorra nivel) {
+        if (this.getCasilleroActual() == null) return;
+        int nuevaFila = this.getCasilleroActual().getFila();
+        int nuevaCol = this.getCasilleroActual().getColumna();
+        // obtenemos una direccion random
+        Direccion[] direcciones = Direccion.values();
+        Direccion dirElegida = direcciones[new java.util.Random().nextInt(direcciones.length)];
+        switch (dirElegida) {
+            case NORTE: nuevaFila--; break;
+            case SUR:   nuevaFila++; break;
+            case ESTE:  nuevaCol++; break;
+            case OESTE: nuevaCol--; break;
+        }
+        Casillero destino = nivel.obtenerCasillero(nuevaFila, nuevaCol);
+        if (destino != null && destino.esCaminable() && !destino.estaOcupado()) {
+            this.moverseACasillero(destino);
+        }
+    }
+
+
+    /**
+     * HACER TURNO DE MONSTRUO
+     * SI NOTALERTADO DEAMBULAR
+     * SI ALERTADO PERO NO EN RANGO ATAQUE PATHFINDING
+     * SI ESTA EN RANGO DE ATACAR ATACA
+     */
+
 
     public int getDanioBase() { return danioBase; }
 
