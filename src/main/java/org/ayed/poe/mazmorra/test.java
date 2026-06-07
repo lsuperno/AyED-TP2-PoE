@@ -1,28 +1,25 @@
 package org.ayed.poe.mazmorra;
 
+import org.ayed.poe.entidad.Personaje;
+
 public class test {
     public static void main(String[] args) {
-        Mazmorra mazmorra = new Mazmorra();
-        System.out.println(mazmorra);
-        Mazmorra mazmorra2 = new Mazmorra();
-        System.out.println(mazmorra2);
-        Mazmorra mazmorra3 = new Mazmorra();
-        System.out.println(mazmorra3);
 
+        Personaje oso = new Personaje(12, 12, null);
         System.out.println("///////////////////////////////////////////////////////////////");
-        System.out.println("MAZMORRA 4");
-        Mazmorra mazmorra4 = new Mazmorra();
-        System.out.println(mazmorra4);
-        Casillero[] salidasM1 = mazmorra4.getSalidas();
+        System.out.println("MAZMORRA 1");
+        Mazmorra mazmorra1 = Mazmorra.generarMazmorraInicial(oso);
+        System.out.println(mazmorra1);
+        Casillero[] salidasM1 = mazmorra1.getSalidas();
         System.out.println("///////////////////////////////////////////////////////////////");
-        System.out.println("MAZMORRA 5 (CONECRADA CON LA DE ARRIBA)");
-        Mazmorra mazmorra5 = new Mazmorra(salidasM1);
-        System.out.println(mazmorra5);
-        Casillero[] salidasM4 = mazmorra5.getSalidas();
+        System.out.println("MAZMORRA 2 (CONECTADA CON LA DE ARRIBA)");
+        Mazmorra mazmorra2 =Mazmorra.generarMazmorraSiguiente(salidasM1, oso);
+        System.out.println(mazmorra2);
+        Casillero[] salidasM2 = mazmorra2.getSalidas();
         System.out.println("///////////////////////////////////////////////////////////////");
-        System.out.println("MAZMORRA 6 (CONECRADA CON LA DE ARRIBA)");
-        Mazmorra mazmorra6 = new Mazmorra(salidasM4);
-        System.out.println(mazmorra6);
+        System.out.println("MAZMORRA 3 (CONECTADA CON LA DE ARRIBA)");
+        Mazmorra mazmorra3 = Mazmorra.generarMazmorraSiguiente(salidasM2, oso);
+        System.out.println(mazmorra3);
     }
     }
 

@@ -1,5 +1,7 @@
 package org.ayed.poe.mazmorra;
 
+import org.ayed.poe.entidad.Monstruo;
+import org.ayed.poe.entidad.Personaje;
 import org.ayed.tda.matriz.Matriz;
 import org.ayed.tda.lista.Lista;
 import java.util.Random;
@@ -10,31 +12,49 @@ public class Mazmorra {
     private final Random rand;
     private final Casillero[] entradas;
     private final Casillero[] salidas;
-    //private final Lista<Monstruo> monstruosVivos; despues se va a usar para tema de turnos
-
-    public Mazmorra() {
-        this(null);
-    }
+    private Personaje jugador;
+    private final Lista<Monstruo> monstruosVivos;
 
 
     /**
      * Constructor de la mazmorra.
      * La mazmorra se genera con una matriz de 20x20 casilleros.
-     * @param salidasAnteriores casilleros de las salidas anteriores, si es null, la mazmorra se genera desde el sur.
-     *                          Se usa para generar la entrada de la mazmorra del lado opuesto a la salida anterior
      */
-    public Mazmorra(Casillero[] salidasAnteriores) {
+    private Mazmorra() {
         this.mapa = new Matriz<>(20, 20);
         this.rand = new Random();
         this.entradas = new Casillero[2];
         this.salidas = new Casillero[2];
-        generarNivel();
-        if (salidasAnteriores == null) {
-            asignarPuertas(this.entradas, Direccion.SUR, true);
-        } else {
-            conectarConHabitacionAnterior(salidasAnteriores);
-        }
-        generarSalidaAleatoria();
+        this.monstruosVivos = new Lista<>();
+    }
+
+
+    /**
+     * Generador para el nivel inicial. Con las puertas de entrada al sur y salida aleatoria.
+     * @param jugador personaje a poner en la mazmorra
+     */
+    public static Mazmorra generarMazmorraInicial(Personaje jugador) {
+        Mazmorra nueva = new Mazmorra();
+        nueva.generarNivel();
+        nueva.asignarPuertas(nueva.entradas, Direccion.SUR, true);
+        nueva.generarSalidaAleatoria();
+        nueva.generarEntidades(jugador);
+        return nueva;
+    }
+
+
+    /**
+     * Generador para los siguientes niveles.
+     * @param salidasAnteriores salidas de la mazmorra anterior (utilizadas para la generación de puertas de entrada)
+     * @param jugador personaje a poner en la mazmorra
+     */
+    public static Mazmorra generarMazmorraSiguiente(Casillero[] salidasAnteriores, Personaje jugador) {
+        Mazmorra nueva = new Mazmorra();
+        nueva.generarNivel();
+        nueva.conectarConHabitacionAnterior(salidasAnteriores);
+        nueva.generarSalidaAleatoria();
+        nueva.generarEntidades(jugador);
+        return nueva;
     }
 
 
@@ -58,12 +78,11 @@ public class Mazmorra {
             mapa.asignar(9, i, new Casillero(9, i, TipoTerreno.PISO));
             mapa.asignar(10, i, new Casillero(10, i, TipoTerreno.PISO));
         }
-        Lista<int[][]> plantillas = obtenerPlantillas();
+        Lista<int[][]> plantillas = PlantillasMazmorra.obtenerPlantillas();
         colocarChunk(1, 1, obtenerChunkAleatorio(plantillas));   // Arriba - Izquierda
         colocarChunk(1, 11, obtenerChunkAleatorio(plantillas));  // Arriba - Derecha
         colocarChunk(11, 1, obtenerChunkAleatorio(plantillas));  // Abajo - Izquierda
         colocarChunk(11, 11, obtenerChunkAleatorio(plantillas)); // Abajo - Derecha
-        //falta monstruos y personaje
     }
 
 
@@ -91,6 +110,63 @@ public class Mazmorra {
                 );
             }
         }
+    }
+
+
+    /**
+     * Genera de 1 a 3 monstruos en posiciones seguras del mapa.
+     */
+    private void generarMonstruos() {
+        int cantidadMonstruos = rand.nextInt(3) + 1;
+        int monstruosCreados = 0;
+        int filaJugador = this.jugador.getCasilleroActual().getFila();
+        int columnaJugador = this.jugador.getCasilleroActual().getColumna();
+
+        while (monstruosCreados < cantidadMonstruos) {
+            int filaRandom = rand.nextInt(18) + 1;
+            int columnaRandom = rand.nextInt(18) + 1;
+            Casillero candidato = mapa.elemento(filaRandom, columnaRandom);
+
+            if (candidato.esCaminable() && !candidato.estaOcupado() && candidato.getEfecto() == EfectoElemental.NINGUNO) {
+                // nos fijamos que la distancia al jugador sea mayor que 8 para que no estén pegados
+                int distancia = Math.abs(filaRandom - filaJugador) + Math.abs(columnaRandom - columnaJugador);
+                if (distancia >= 8) {
+                    Monstruo enemigo = Monstruo.generarMonstruoPorNivel(this.jugador.getNivel(), candidato);
+                    this.monstruosVivos.agregar(enemigo);
+                    monstruosCreados++;
+                }
+            }
+        }
+    }
+
+    /**
+     * Prepara las entidades ubicando al jugador y generando los enemigos.
+     * @param jugador El personaje principal.
+     */
+    private void generarEntidades(Personaje jugador) {
+        this.jugador = jugador;
+        Casillero inicio = obtenerCasilleroInicio();
+        jugador.moverseACasillero(inicio);
+        generarMonstruos();
+    }
+
+    /**
+     * Calcula la posición inicial del jugador, un paso hacia adentro desde la puerta de entrada
+     * @return casillero inicial del jugador.
+     */
+    private Casillero obtenerCasilleroInicio() {
+        Casillero entrada = this.entradas[0];
+        int fila = entrada.getFila();
+        int columna = entrada.getColumna();
+        // vamos una casilla adelante
+        Direccion direccion = obtenerDireccion(entrada);
+        switch (direccion) {
+            case SUR ->   fila--;
+            case NORTE -> fila++;
+            case ESTE ->  columna--;
+            case OESTE -> columna++;
+        }
+        return mapa.elemento(fila, columna);
     }
 
 
@@ -189,153 +265,20 @@ public class Mazmorra {
     }
 
 
-    public Casillero[] getSalidas() {
-        return this.salidas;
+    /**
+     * Devuelve el casillero en la coordenada recibida.
+     * @return el casillero si esta en rango null si no
+     */
+    public Casillero obtenerCasillero(int fila, int columna) {
+        if (fila >= 0 && fila < 20 && columna >= 0 && columna < 20) {
+            return this.mapa.elemento(fila, columna);
+        }
+        return null;
     }
 
 
-    /**
-     * Lista de posibles plantillas para el nivel.
-     * 0 significa piso, 1 significa pared y 2 significa elemental.
-     *
-     * @return Lista de posibles plantillas.
-     */
-    private Lista<int[][]> obtenerPlantillas() {
-        Lista<int[][]> plantillas = new Lista<>();
-
-        int[][] chunk1 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 1, 1, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 2, 2, 2, 2, 0, 0},
-                {0, 0, 2, 2, 2, 2, 0, 0},
-                {0, 0, 1, 1, 1, 1, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk1);
-        int[][] chunk2 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 1, 2, 2, 0, 0, 0},
-                {0, 0, 1, 2, 2, 0, 0, 0},
-                {0, 0, 1, 2, 2, 0, 0, 0},
-                {0, 0, 1, 2, 2, 0, 1, 0},
-                {0, 0, 1, 2, 2, 0, 1, 0},
-                {0, 0, 1, 2, 2, 0, 1, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk2);
-        int[][] chunk3 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 1, 1, 1, 1, 1, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 2, 1, 0},
-                {0, 0, 0, 0, 0, 2, 1, 0},
-                {0, 2, 2, 0, 0, 2, 1, 0},
-                {0, 2, 2, 0, 0, 2, 1, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk3);
-        int[][] chunk4 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 2, 1, 1, 1, 1, 0, 0},
-                {0, 2, 1, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 2, 1, 0, 0, 0, 0, 0},
-                {0, 2, 1, 1, 1, 1, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk4);
-        int[][] chunk5 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 1, 1, 0, 0, 0, 0, 0},
-                {0, 1, 1, 0, 0, 1, 1, 0},
-                {0, 1, 1, 0, 0, 0, 0, 0},
-                {0, 1, 1, 0, 0, 2, 2, 0},
-                {0, 1, 1, 0, 0, 2, 2, 0},
-                {0, 1, 1, 0, 0, 2, 2, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk5);
-        int[][] chunk6 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 1, 1, 1, 1, 1, 0, 0},
-                {0, 1, 0, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 2, 2, 2, 2, 2, 2, 0},
-                {0, 1, 1, 1, 1, 1, 1, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk6);
-        int[][] chunk7 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 1, 1, 0},
-                {0, 0, 0, 0, 0, 1, 1, 0},
-                {0, 2, 2, 0, 0, 2, 2, 0},
-                {0, 2, 2, 0, 0, 2, 2, 0},
-                {0, 1, 1, 0, 0, 0, 0, 0},
-                {0, 1, 1, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk7);
-        int[][] chunk8 = {
-                {1, 1, 0, 0, 0, 1, 1, 0},
-                {1, 1, 0, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 2, 2, 0, 0, 0, 0},
-                {0, 0, 2, 2, 0, 1, 1, 0},
-                {0, 1, 2, 2, 0, 1, 1, 0},
-                {0, 1, 2, 2, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk8);
-        int[][] chunk9 = {
-                {2, 2, 0, 0, 0, 0, 2, 2},
-                {0, 0, 0, 1, 1, 0, 0, 0},
-                {0, 0, 0, 1, 1, 0, 0, 0},
-                {0, 1, 1, 1, 1, 1, 1, 0},
-                {0, 1, 1, 1, 1, 1, 1, 0},
-                {0, 0, 0, 1, 1, 0, 0, 0},
-                {0, 0, 0, 1, 1, 0, 0, 0},
-                {2, 2, 0, 0, 0, 0, 2, 2}
-        };
-        plantillas.agregar(chunk9);
-        int[][] chunk10 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 1, 1, 0, 0, 2, 2, 0},
-                {0, 1, 1, 0, 0, 0, 0, 0},
-                {0, 1, 1, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 2, 2, 0, 0, 1, 1, 0},
-                {0, 2, 2, 0, 0, 1, 1, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk10);
-        int[][] chunk11 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 1, 0, 0, 1, 2, 0},
-                {0, 0, 1, 0, 0, 1, 2, 0},
-                {0, 0, 1, 0, 0, 1, 2, 0},
-                {0, 0, 1, 0, 0, 1, 2, 0},
-                {0, 0, 1, 0, 0, 1, 2, 0},
-                {0, 0, 1, 0, 0, 1, 2, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk11);
-        int[][] chunk12 = {
-                {0, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 1, 0, 0, 0, 0, 0},
-                {0, 0, 1, 0, 0, 0, 0, 0},
-                {0, 1, 1, 1, 1, 1, 1, 0},
-                {0, 0, 1, 2, 0, 0, 0, 0},
-                {0, 0, 1, 2, 0, 0, 0, 0},
-                {0, 0, 1, 2, 0, 1, 1, 0},
-                {0, 0, 0, 0, 0, 0, 0, 0}
-        };
-        plantillas.agregar(chunk12);
-        return plantillas;
+    public Casillero[] getSalidas() {
+        return this.salidas;
     }
 
     public String toString() {
