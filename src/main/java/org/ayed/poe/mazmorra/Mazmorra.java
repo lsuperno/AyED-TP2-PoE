@@ -15,31 +15,46 @@ public class Mazmorra {
     private Personaje jugador;
     private final Lista<Monstruo> monstruosVivos;
 
-    public Mazmorra(Personaje jugador) {
-        this(null, jugador);
-    }
-
 
     /**
      * Constructor de la mazmorra.
      * La mazmorra se genera con una matriz de 20x20 casilleros.
-     * @param salidasAnteriores casilleros de las salidas anteriores, si es null, la mazmorra se genera desde el sur.
-     *                          Se usa para generar la entrada de la mazmorra del lado opuesto a la salida anterior
      */
-    public Mazmorra(Casillero[] salidasAnteriores, Personaje jugador) {
+    private Mazmorra() {
         this.mapa = new Matriz<>(20, 20);
         this.rand = new Random();
         this.entradas = new Casillero[2];
         this.salidas = new Casillero[2];
         this.monstruosVivos = new Lista<>();
-        generarNivel();
-        if (salidasAnteriores == null) {
-            asignarPuertas(this.entradas, Direccion.SUR, true);
-        } else {
-            conectarConHabitacionAnterior(salidasAnteriores);
-        }
-        generarSalidaAleatoria();
-        generarEntidades(jugador);
+    }
+
+
+    /**
+     * Generador para el nivel inicial. Con las puertas de entrada al sur y salida aleatoria.
+     * @param jugador personaje a poner en la mazmorra
+     */
+    public static Mazmorra generarMazmorraInicial(Personaje jugador) {
+        Mazmorra nueva = new Mazmorra();
+        nueva.generarNivel();
+        nueva.asignarPuertas(nueva.entradas, Direccion.SUR, true);
+        nueva.generarSalidaAleatoria();
+        nueva.generarEntidades(jugador);
+        return nueva;
+    }
+
+
+    /**
+     * Generador para los siguientes niveles.
+     * @param salidasAnteriores salidas de la mazmorra anterior (utilizadas para la generación de puertas de entrada)
+     * @param jugador personaje a poner en la mazmorra
+     */
+    public static Mazmorra generarMazmorraSiguiente(Casillero[] salidasAnteriores, Personaje jugador) {
+        Mazmorra nueva = new Mazmorra();
+        nueva.generarNivel();
+        nueva.conectarConHabitacionAnterior(salidasAnteriores);
+        nueva.generarSalidaAleatoria();
+        nueva.generarEntidades(jugador);
+        return nueva;
     }
 
 
