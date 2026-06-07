@@ -79,7 +79,9 @@ public class Monstruo extends Entidad {
      * @param jugador jugador
      */
     public void alertarMonstruo(Personaje jugador) {
-        this.alertado = detectarJugador(jugador);
+        if (detectarJugador(jugador)) {
+            this.alertado = true;
+        }
     }
 
 
