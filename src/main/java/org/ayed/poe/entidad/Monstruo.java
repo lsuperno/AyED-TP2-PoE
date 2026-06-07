@@ -71,6 +71,7 @@ public class Monstruo extends Entidad {
     @Override
     public void atacar(Entidad objetivo) {
         objetivo.recibirDanio(this.danioBase);
+        //IMPLEMENTAR
     }
 
 
