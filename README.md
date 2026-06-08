@@ -7,7 +7,7 @@
 
 ## Integrantes:
 
-1. APELLIDO, NOMBRE - PADRÓN (Delegado)
+1. Joaquín Eduardo Spallanzani - 113001 (Delegado)
 2. APELLIDO, NOMBRE - PADRÓN
 3. APELLIDO, NOMBRE - PADRÓN
 4. APELLIDO, NOMBRE - PADRÓN
@@ -40,11 +40,17 @@ mvn package
 ```
 mvn test
 ```
-
+### Ejecución
+```
+mvn javafx:run
+```
 ## Aclaraciones para el corrector
 
 Si necesitan aclarar o justificar alguna decisión de implementación,
 lo pueden hacer escribiendo en esta sección del README.
+
+El proyecto está realizado en [Java 21](https://www.oracle.com/java/technologies/downloads/#java21)
+, por lo que es necesario para su ejecución.
 
 ---
 

@@ -153,26 +153,28 @@ public class Casillero {
     public String toString() {
         if (this.estaOcupado()) {
             if (this.ocupante instanceof Personaje) {
-                return "🧙";
+                return "P";
             } else if (this.ocupante instanceof Monstruo) {
-                return "🧟";
+                return "M";
             }
         }
         if (this.esEntrada) {
-            return "🚪";
+            return "P";
         }
         if (this.esSalida) {
-            return "🏁";
+            return "S";
         }
         if (this.terreno == TipoTerreno.PARED) {
-            return "🧱";
+            return "P";
         }
         return switch (this.efecto) {
-            case ELECTRIFICADA -> "⚡";
-            case CONGELADA -> "🧊";
-            case INCENDIADA -> "🔥";
-            case NINGUNO -> "👣";
+            case ELECTRIFICADA -> "E";
+            case CONGELADA -> "C";
+            case INCENDIADA -> "I";
+            case NINGUNO -> " ";
         };
     }
+    public void setEsPuerta(boolean esEntrada) {
 
+    }
 }
