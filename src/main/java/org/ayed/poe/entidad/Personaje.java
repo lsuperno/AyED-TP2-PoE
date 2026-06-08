@@ -3,6 +3,7 @@ package org.ayed.poe.entidad;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.armadura.Armadura;
 import org.ayed.poe.mazmorra.Casillero;
+import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.objetos.Arma;
 
 public class Personaje extends Entidad {
@@ -181,4 +182,30 @@ public class Personaje extends Entidad {
     public void setBotas(Armadura botas) {
         this.botas = botas;
     }
+    
+    /**
+     * Mueve el personaje en la direccion de la letra recibida por parametro.
+     * @param letra letra ingresada por el jugador('w' norte, 'a' oeste, 's' sur, 'd' este).
+     * @param mazmorra mazmorra actual donde está ubicado el personaje.
+     * @return true si el movimiento fue valido, false en caso contrario.
+     */
+    public boolean moverPersonaje(char letra, Mazmorra mazmorra) {
+    	int fila = this.getCasilleroActual().getFila();
+    	int columna = this.getCasilleroActual().getColumna();
+    	
+    	switch (Character.toLowerCase(letra)) {
+    		case 'w' -> fila--;
+    		case 's' -> fila++;
+    		case 'd' -> columna++;
+    		case 'a' -> columna--;
+    	}
+    	Casillero baldosa = mazmorra.obtenerCasillero(fila, columna);
+    	boolean movimientoValido = false;
+    	if (baldosa != null && baldosa.esCaminable() && !baldosa.estaOcupado()) {
+    		movimientoValido = true;
+    		this.moverseACasillero(baldosa);
+    	}
+    	return movimientoValido;
+    }
+    
 }
