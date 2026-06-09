@@ -1,0 +1,233 @@
+package org.ayed.poe.ui;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.stage.Stage;
+import org.ayed.poe.Juego;
+import org.ayed.poe.mazmorra.Casillero;
+import org.ayed.poe.mazmorra.Direccion;
+import org.ayed.poe.mazmorra.Mazmorra;
+import org.ayed.poe.mazmorra.TipoTerreno;
+import org.ayed.poe.entidad.Personaje;
+import org.ayed.poe.entidad.Monstruo;
+import org.ayed.tda.lista.Lista;
+import org.ayed.tda.iterador.Iterador;
+
+public class MazmorraView {
+
+    private Juego juego;
+    private Stage stage;
+    private GridPane gridPane;
+    private final int TILE_SIZE = 32;
+    private Lista<Casillero> areaDeAtaque;
+    private BorderPane root;
+    private HBox statusBar;
+
+    public MazmorraView(Stage stage, Juego juego) {
+        this.stage = stage;
+        this.juego = juego;
+        this.gridPane = new GridPane();
+        this.gridPane.setAlignment(Pos.CENTER);
+        this.areaDeAtaque = new Lista<>();
+        this.root = new BorderPane();
+        this.statusBar = createStatusBar();
+        root.setTop(statusBar);
+
+        HBox centerContainer = new HBox(20);
+        centerContainer.setAlignment(Pos.CENTER);
+        centerContainer.setBackground(new Background(new BackgroundFill(Color.DARKSLATEGRAY, CornerRadii.EMPTY, Insets.EMPTY)));
+        VBox glossary = createGlossary();
+        centerContainer.getChildren().addAll(glossary, gridPane);
+        root.setCenter(centerContainer);
+
+        actualizarAreaDeAtaque();
+        actualizarVista();
+    }
+
+    public Scene createScene() {
+        Scene scene = new Scene(root);
+        scene.setOnKeyPressed(event -> {
+            Personaje jugador = juego.getJugador();
+            switch (event.getCode()) {
+                case UP:
+                    jugador.setDireccion(Direccion.NORTE);
+                    break;
+                case DOWN:
+                    jugador.setDireccion(Direccion.SUR);
+                    break;
+                case LEFT:
+                    jugador.setDireccion(Direccion.OESTE);
+                    break;
+                case RIGHT:
+                    jugador.setDireccion(Direccion.ESTE);
+                    break;
+                case SPACE:
+                    juego.procesarAtaqueDelJugador();
+                    //juego.procesarTurnoDeMonstruos();
+                    break;
+                default:
+                    break;
+            }
+            actualizarAreaDeAtaque();
+            actualizarVista();
+        });
+
+        return scene;
+    }
+
+    private HBox createStatusBar() {
+        HBox statusBar = new HBox(20);
+        statusBar.setPadding(new Insets(10));
+        statusBar.setAlignment(Pos.CENTER);
+        statusBar.setBackground(new Background(new BackgroundFill(Color.rgb(20, 20, 20), CornerRadii.EMPTY, Insets.EMPTY)));
+        return statusBar;
+    }
+
+    private void actualizarStatusBar() {
+        statusBar.getChildren().clear();
+        Personaje jugador = juego.getJugador();
+
+        // Level
+        Label levelLabel = new Label("Nivel: " + jugador.getNivel());
+        levelLabel.setFont(new Font("Arial", 18));
+        levelLabel.setTextFill(Color.WHITE);
+
+        // Health Bar
+        VBox healthBox = createStatBar("Vida", jugador.getVidaActual(), jugador.getVidaMaxima(), Color.RED);
+
+        // Mana Bar
+        VBox manaBox = createStatBar("Maná", jugador.getManaActual(), jugador.getManaMaximo(), Color.BLUE);
+
+        statusBar.getChildren().addAll(levelLabel, healthBox, manaBox);
+    }
+
+    private VBox createStatBar(String name, int currentValue, int maxValue, Color color) {
+        VBox statBox = new VBox(5);
+        statBox.setAlignment(Pos.CENTER_LEFT);
+
+        Label label = new Label(name + ": " + currentValue + " / " + maxValue);
+        label.setFont(new Font("Arial", 16));
+        label.setTextFill(Color.WHITE);
+
+        ProgressBar progressBar = new ProgressBar((double) currentValue / maxValue);
+        progressBar.setStyle("-fx-accent: " + toHex(color) + ";");
+        progressBar.setPrefWidth(200);
+
+        statBox.getChildren().addAll(label, progressBar);
+        return statBox;
+    }
+
+    private String toHex(Color color) {
+        return String.format("#%02X%02X%02X",
+                (int) (color.getRed() * 255),
+                (int) (color.getGreen() * 255),
+                (int) (color.getBlue() * 255));
+    }
+
+    private VBox createGlossary() {
+        VBox glossary = new VBox(10);
+        glossary.setAlignment(Pos.CENTER_LEFT);
+        glossary.setPadding(new Insets(20));
+
+        glossary.getChildren().add(createGlossaryEntry("P", "Personaje", Color.BLUE));
+        glossary.getChildren().add(createGlossaryEntry("M", "Monstruo", Color.PURPLE));
+        glossary.getChildren().add(createGlossaryEntry(" ", "Pared", Color.BLACK));
+        glossary.getChildren().add(createGlossaryEntry("C", "Congelado", Color.LIGHTBLUE));
+        glossary.getChildren().add(createGlossaryEntry("E", "Eléctrico", Color.YELLOW));
+        glossary.getChildren().add(createGlossaryEntry("I", "Incendiado", Color.ORANGE));
+        glossary.getChildren().add(createGlossaryEntry("P", "Entrada", Color.WHITE));
+        glossary.getChildren().add(createGlossaryEntry("S", "Salida", Color.GREEN));
+        glossary.getChildren().add(createGlossaryEntry(" ", "Ataque", Color.RED.interpolate(Color.GRAY, 0.5)));
+
+
+        return glossary;
+    }
+
+    private HBox createGlossaryEntry(String symbol, String description, Color color) {
+        HBox entry = new HBox(10);
+        entry.setAlignment(Pos.CENTER_LEFT);
+
+        Label symbolLabel = new Label(symbol);
+        symbolLabel.setPrefSize(TILE_SIZE, TILE_SIZE);
+        symbolLabel.setAlignment(Pos.CENTER);
+        symbolLabel.setFont(new Font("Arial", TILE_SIZE / 1.5));
+        symbolLabel.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
+        symbolLabel.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
+        symbolLabel.setTextFill(Color.BLACK);
+
+        Label descriptionLabel = new Label(description);
+        descriptionLabel.setFont(new Font("Arial", 16));
+        descriptionLabel.setTextFill(Color.WHITE);
+
+        entry.getChildren().addAll(symbolLabel, descriptionLabel);
+        return entry;
+    }
+
+    private void actualizarAreaDeAtaque() {
+        Personaje jugador = juego.getJugador();
+        if (jugador.getArmaEquipada() != null) {
+            this.areaDeAtaque = juego.getMazmorraActual().obtenerCasillerosAfectados(
+                    jugador.getCasilleroActual(),
+                    jugador.getDireccion(),
+                    jugador.getArmaEquipada().getTipoArma()
+            );
+        }
+    }
+
+    private void actualizarVista() {
+        actualizarStatusBar();
+        gridPane.getChildren().clear();
+        Mazmorra mazmorra = juego.getMazmorraActual();
+        for (int i = 0; i < 20; i++) {
+            for (int j = 0; j < 20; j++) {
+                Casillero casillero = mazmorra.obtenerCasillero(i, j);
+                Color color;
+
+                if (casillero.getTerreno() == TipoTerreno.PARED) {
+                    color = Color.BLACK;
+                } else {
+                    color = switch (casillero.getEfecto()) {
+                        case CONGELADA -> Color.LIGHTBLUE;
+                        case ELECTRIFICADA -> Color.YELLOW;
+                        case INCENDIADA -> Color.ORANGE;
+                        default -> Color.GRAY;
+                    };
+                }
+
+                if (casillero.estaOcupado()) {
+                     if (casillero.getOcupante() instanceof Monstruo) {
+                        color = Color.PURPLE;
+                    } else if (casillero.getOcupante() instanceof Personaje) {
+                         color = Color.BLUE;
+                     }
+                } else if (casillero.isEsEntrada()) {
+                    color = Color.WHITE;
+                } else if (casillero.isEsSalida()) {
+                    color = Color.GREEN;
+                }
+
+                for (Iterador<Casillero> it = areaDeAtaque.iterador(); it.haySiguiente(); it.siguiente()) {
+                    if (it.dato() == casillero && casillero.getTerreno() != TipoTerreno.PARED) {
+                        color = color.interpolate(Color.RED, 0.5);
+                    }
+                }
+
+                Label tileLabel = new Label(casillero.toString());
+                tileLabel.setPrefSize(TILE_SIZE, TILE_SIZE);
+                tileLabel.setAlignment(Pos.CENTER);
+                tileLabel.setFont(new Font("Arial", TILE_SIZE / 1.5));
+                tileLabel.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
+                tileLabel.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
+                tileLabel.setTextFill(Color.BLACK);
+
+                gridPane.add(tileLabel, j, i);
+            }
+        }
+    }
+}
