@@ -1,6 +1,7 @@
 package org.ayed.tda.conjunto;
 
 import org.ayed.tda.diccionario.Diccionario;
+import org.ayed.tda.iterador.Iterador;
 
 public class Conjunto<T> {
     private final Diccionario<T, Object> datos;
@@ -82,5 +83,10 @@ public class Conjunto<T> {
      */
     public boolean vacio() {
         return datos.vacio();
+    }
+    
+    public Iterador<T> iterador()
+    {
+    	return new IteradorConjunto<>(this.datos);
     }
 }
