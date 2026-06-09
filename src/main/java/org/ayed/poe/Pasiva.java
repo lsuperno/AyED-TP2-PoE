@@ -13,4 +13,9 @@ public class Pasiva {
 		this.atributo = atributo;
 		this.valor = valor;
 	}
+	
+	public int getId()
+	{
+		return id;
+	}
 }

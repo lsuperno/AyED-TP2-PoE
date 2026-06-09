@@ -2,29 +2,86 @@ package org.ayed.poe;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.Map;
 import java.util.Scanner;
 
 import org.ayed.tda.conjunto.Conjunto;
+import org.ayed.tda.diccionario.Diccionario;
+import org.ayed.tda.grafo.BuscadorCamino;
 import org.ayed.tda.grafo.Grafo;
+import org.ayed.tda.grafo.HeuristicaArbol;
+import org.ayed.tda.iterador.Iterador;
+import org.ayed.tda.lista.Cola;
+import org.ayed.tda.lista.Lista;
 
 public class ArbolDeHabilidades {
 	private Grafo<Pasiva> grafo;
 	private Conjunto<Pasiva> adquiridas;
+	private Pasiva primera;
 	private int puntosDisponibles;
 	private int cantidadPasivas = 0;
 	
+	/**
+	 * Constructor de arbol de habilidades para el jugador
+	 */
 	public ArbolDeHabilidades()
 	{
 		this.grafo = new Grafo<>();
-		/*this.cargarArbolBase();*/
+		this.primera = null;
+		this.cargarArbolBase();
 		this.adquiridas = new Conjunto<>(cantidadPasivas);
+		this.adquiridas.agregar(this.primera);
 	}
 	
-	/*private void cargarArbolBase()
+	/**
+	 * Asigna la pasiva escogida, siempre y cuando cuente con los puntos disponibles. En caso de querer asignar
+	 * una pasiva que no se encuentre conectada con las pasivas adquiridas, se adquirirán también aquellas pasivas
+	 * necesarias para lograr el camino más corto hacia la pasiva solicitada.
+	 * 
+	 * @param pasiva Pasiva a asignar
+	 */
+	public void asignarPasiva(Pasiva pasiva)
+	{
+		if(!this.adquiridas.contiene(pasiva))
+		{
+			Lista<Pasiva> camino = this.encontrarCaminoCorto(pasiva);
+			if((camino != null) && (camino.tamanio() - 2 <= this.puntosDisponibles))
+			{
+				for(int i = 2; i < camino.tamanio(); i++)
+				{
+					this.adquiridas.agregar(camino.dato(i));
+					this.puntosDisponibles -= 1;
+				}
+			}
+		}
+	}
+	
+	/**
+	 * Desasigna la pasiva escogida. En caso de tener pasivas que dependan de esta, serán desasignadas también
+	 * y los puntos serán devueltos.
+	 * 
+	 * @param pasiva
+	 */
+	public void desasignarPasiva(Pasiva pasiva)
+	{
+		if(!pasiva.equals(this.primera))
+		{
+			this.adquiridas.eliminar(pasiva);
+			Conjunto<Pasiva> nuevoConjunto = encontrarPasivasConectadas();
+			this.puntosDisponibles += 1 + (this.adquiridas.tamanio() - nuevoConjunto.tamanio());
+			this.adquiridas = nuevoConjunto;
+		}
+	}
+	
+	/**
+	 * Carga el arbol base al grafo de la clase a partir de un archivo de texto.
+	 */
+	private void cargarArbolBase()
 	{
 		File arbolBase = new File("src/resources/arbolbase.csv");
 		try
 		{
+			Diccionario<Integer, Pasiva> temp = new Diccionario<>(50);
 			Scanner scanner = new Scanner(arbolBase);
 			
 			if (scanner.hasNextLine()) {
@@ -42,32 +99,129 @@ public class ArbolDeHabilidades {
 					String nombre = datos[1].trim();
 					String atributo = datos[2].trim();
 					int valor = Integer.parseInt(datos[3].trim());
+					
 					Pasiva pasiva = new Pasiva(id, nombre, atributo, valor);
 					this.grafo.agregarVertice(pasiva);
+					temp.agregar(pasiva.getId(), pasiva);
 					this.cantidadPasivas += 1;
+					
+					if(primera == null)
+					{
+						primera = pasiva;
+					}
 				}
 			}
 			
+			this.cargarAristasBase(temp);
 			scanner.close();
+			
 		}
 		catch(FileNotFoundException e)
 		{
 			System.out.println(e.getMessage());		
 		}
-	}*/
+	}
 	
-	/*public void asignarPasiva()
+	/**
+	 * Conecta las pasivas del grafo, creando aristas entre pares descritos en un archivo de texto.
+	 * 
+	 * @param pasivasCargadas Diccionario que contiene todas las pasivas cargadas en cargarArbolBase.
+	 */
+	private void cargarAristasBase(Diccionario<Integer, Pasiva> pasivasCargadas)
 	{
-		Pasiva aux = new Pasiva(-1, "aux", "aux", 0);
-		this.grafo.agregarVertice(aux);
-		for(Pasiva p : this.adquiridas)
+		File aristasBase = new File("src/resources/aristasarbolbase.csv");
+		try
 		{
+			Scanner scanner = new Scanner(aristasBase);
+			
+			if (scanner.hasNextLine()) {
+	            scanner.nextLine(); 
+	        }
+			
+			while(scanner.hasNextLine())
+			{
+				String linea = scanner.nextLine().trim();
+				
+				if(!linea.isEmpty())
+				{
+					String[] datos = linea.split(",");
+					int idUno = Integer.parseInt(datos[0]);
+					int idDos = Integer.parseInt(datos[1]);
+					
+				    Pasiva uno = pasivasCargadas.obtenerValor(idUno);
+				    Pasiva dos = pasivasCargadas.obtenerValor(idDos);
+					if(uno != null && dos != null)
+					{
+						this.grafo.agregarArista(uno, dos, 1);
+					}
+				}
+			}
+			
+			scanner.close();
 			
 		}
-	}*/
-	
-	public void desasignarPasiva()
+		catch(FileNotFoundException e)
+		{
+			System.out.println(e.getMessage());		
+		}
+	}
+
+	/**
+	 * Encuentra el camino más eficiente para llegar hasta una pasiva, utilizando una pasiva auxiliar
+	 * que se conecta con todas las pasivas ya adquiridas, por lo que la lista será algo como:
+	 * [AUX, ADQUIRIDO, NO ADQUIRIDO, NO ADQUIRIDO...., DESTINO]
+	 * 
+	 * @param pasiva Destino de la busqueda
+	 * @return Lista con el camino más eficiente
+	 */
+	private Lista<Pasiva> encontrarCaminoCorto(Pasiva pasiva)
 	{
+		Pasiva aux = new Pasiva(-1, "aux", "aux", 0);	
+		this.grafo.agregarVertice(aux);
 		
+		Iterador<Pasiva> iteradorAdquiridas = this.adquiridas.iterador();
+		while(iteradorAdquiridas.haySiguiente())
+		{
+			Pasiva procesada = iteradorAdquiridas.dato();
+			this.grafo.agregarArista(aux, procesada, 0);
+			iteradorAdquiridas.siguiente();
+		}
+
+		HeuristicaArbol<Pasiva> h = new HeuristicaArbol<>();
+		BuscadorCamino<Pasiva> buscador = new BuscadorCamino<>(h);
+		Lista<Pasiva> camino = buscador.buscarCamino(aux, pasiva, grafo);
+		this.grafo.eliminarVertice(aux);
+		return camino;
+	}
+	
+	/**
+	 * Busqueda BFS para ver que pasivas se encuentran conectadas entre sí.
+	 * 
+	 * @return Conjunto con todas las pasivas conectadas
+	 */
+	private Conjunto<Pasiva> encontrarPasivasConectadas()
+	{
+		Conjunto<Pasiva> nuevoConjunto = new Conjunto<>(cantidadPasivas);
+		Cola<Pasiva> cola = new Cola<>();
+		
+		cola.agregar(primera);
+		nuevoConjunto.agregar(primera);
+		
+		while(!cola.vacio())
+		{
+			Pasiva aux = cola.eliminar();
+			Map<Pasiva, Integer> vecinos = this.grafo.obtenerAdyacentes(aux);
+			for(Pasiva p : vecinos.keySet())
+			{
+				if(this.adquiridas.contiene(p) && !nuevoConjunto.contiene(p))
+				{
+					cola.agregar(p);
+					nuevoConjunto.agregar(p);
+				}
+			}
+		}
+		
+		return nuevoConjunto;
 	}
 }
+
