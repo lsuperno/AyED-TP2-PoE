@@ -11,8 +11,9 @@ public class Escondite {
     private Inventario pestaniaActual;
     private int invsComprados;
     
-    private static int ANCHO = 12;
-    private static int ALTO = 12;
+    private static final int ANCHO = 12;
+    private static final int ALTO = 12;
+    private static final int ORO_COMPRA = 5;
     
     public Escondite(){
         this.invs = new Lista();
@@ -28,12 +29,26 @@ public class Escondite {
     }
     
     /**
+     * Transfiere automaticamente un item a la pestania 
+     * actual del escondite (si hay espacio).
      * 
-     * @param invJugador 
-     * @param item 
+     * @param invJugador No debe ser nulo.
+     * @param item A transferir. Debe existir y pertenecer a invJugador.
      */
-    public void transferirRapidoDesdeInventario(Inventario invJugador, Item item){
+    public void transferirRapidoDesdeInv(Inventario invJugador, Item item){
         pestaniaActual.colocarItem(item);
+        invJugador.eliminarItem(item.getId());
+    }
+    
+    /**
+     * 
+     * @param invJugador No debe ser nulo.
+     * @param item A transferir. Debe existir y pertenecer a invJugador.
+     * @param x Coordenada x destino del item.
+     * @param y Coordenada y destino del item.
+     */
+    public void transferirCoordDesdeInv(Inventario invJugador, Item item, int x, int y){
+        pestaniaActual.colocarItem(x, y, item);
         invJugador.eliminarItem(item.getId());
     }
     
