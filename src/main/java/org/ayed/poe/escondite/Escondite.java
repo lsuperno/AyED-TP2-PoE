@@ -33,6 +33,10 @@ public class Escondite {
         return this.pestaniaActual;
     }
     
+    public int getPestaniasCompradas(){
+        return this.pestaniasCompradas;
+    }
+    
     /**
      * Transfiere automaticamente un item a la pestania 
      * actual del escondite (si hay espacio).
@@ -73,6 +77,16 @@ public class Escondite {
         
         this.invs.agregar(new Inventario(ANCHO, ALTO));
         this.pestaniasCompradas++;
+    }
+    
+    /**
+     * Cambia la pestania actual si es valida y existente.
+     * 
+     * @param indice de la pestania a seleccionar.
+     */
+    public void cambiarPestania(int indice){
+        if(indice < 0 || indice >= this.pestaniasCompradas) return;
+        this.pestaniaActual = this.invs.dato(indice);
     }
     
 }
