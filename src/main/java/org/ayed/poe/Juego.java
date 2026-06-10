@@ -72,7 +72,13 @@ public class Juego {
      * (Este método será llamado después de cada acción del jugador).
      */
     public void procesarTurnoDeMonstruos() {
-        // TODO: Implementar la lógica de la IA de los monstruos.
+        Iterador<Monstruo> iterador = this.monstruosVivos.iterador();
+        while(iterador.haySiguiente())
+        {
+        	Monstruo monstruo = iterador.dato();
+        	monstruo.accionMonstruo(mazmorraActual, jugador);
+        	iterador.siguiente();
+        }
     }
 
     // --- Getters (para que la interfaz pueda "leer" el estado del juego y renderizarlo) ---

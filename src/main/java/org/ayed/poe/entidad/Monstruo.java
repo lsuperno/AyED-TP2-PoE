@@ -81,9 +81,10 @@ public class Monstruo extends Entidad {
      */
     public void accionMonstruo(Mazmorra nivel, Personaje jugador)
     {
+    	this.alertarMonstruo(jugador);
     	if(this.isAlertado())
     	{
-    		if(this.estaEnRangoDeAtaque(jugador))
+    		if(this.estaEnRangoDeAtaque(nivel.getVisitables(), jugador))
     		{
     			this.atacar(jugador);
     		}
@@ -102,7 +103,7 @@ public class Monstruo extends Entidad {
      *Cambia el estado de alerta del monstruo si el jugador esta en rango de detección
      * @param jugador jugador
      */
-    public void alertarMonstruo(Personaje jugador) {
+    private void alertarMonstruo(Personaje jugador) {
         if (detectarJugador(jugador)) {
             this.alertado = true;
         }
@@ -114,7 +115,7 @@ public class Monstruo extends Entidad {
      * @param jugador jugador
      * @return True si está en rango, False si no
      */
-    public boolean detectarJugador(Personaje jugador) {
+    private boolean detectarJugador(Personaje jugador) {
         if (jugador.getCasilleroActual() == null || this.getCasilleroActual() == null) {
             return false;
         }
@@ -126,14 +127,15 @@ public class Monstruo extends Entidad {
     
     /**
      * Define si el monstruo está en rango de ataque
-     * (implementar)
+     * (implementar, 2 casilleros para atacar)
      * 
      * @param jugador Jugador
      * @return True si está en rango para atacar, false si no lo está.
      */
-    private boolean estaEnRangoDeAtaque(Personaje jugador)
+    private boolean estaEnRangoDeAtaque(Grafo<Casillero> visitables, Personaje jugador)
     {
-    	return false;
+    	Lista<Casillero> caminoOptimo = this.calcularDistanciaJugador(visitables, jugador);
+    	return caminoOptimo.tamanio() <= 3;
     }
 
     
@@ -141,7 +143,7 @@ public class Monstruo extends Entidad {
      * Mueve a una direccion aleatoria al monstruo, si no se puede mover a la direccion se mantiene en el mismo lugar
      * @param nivel mazmorra actual
      */
-    public void deambular(Mazmorra nivel) {
+    private void deambular(Mazmorra nivel) {
         if (this.getCasilleroActual() == null) return;
         int nuevaFila = this.getCasilleroActual().getFila();
         int nuevaCol = this.getCasilleroActual().getColumna();
@@ -169,9 +171,7 @@ public class Monstruo extends Entidad {
      */
     private void buscandoJugador(Grafo<Casillero> visitables, Personaje jugador)
     {
-    	Heuristica<Casillero> h = new HeuristicaPosicionables();
-    	BuscadorCamino<Casillero> buscador = new BuscadorCamino<>(h);
-    	Lista<Casillero> caminoOptimo = buscador.buscarCamino(this.getCasilleroActual(), jugador.getCasilleroActual(), visitables);
+    	Lista<Casillero> caminoOptimo = this.calcularDistanciaJugador(visitables, jugador);
     	if(!caminoOptimo.dato(1).estaOcupado())
     	{
     		this.moverseACasillero(caminoOptimo.dato(1));
@@ -188,6 +188,12 @@ public class Monstruo extends Entidad {
     	jugador.recibirDanio(this.getDanioBase());
     }
     
+    private Lista<Casillero> calcularDistanciaJugador(Grafo<Casillero> visitables, Personaje jugador)
+    {
+    	Heuristica<Casillero> h = new HeuristicaPosicionables();
+    	BuscadorCamino<Casillero> buscador = new BuscadorCamino<>(h);
+    	return buscador.buscarCamino(this.getCasilleroActual(), jugador.getCasilleroActual(), visitables);
+    }
 
     public int getDanioBase() { return danioBase; }
     

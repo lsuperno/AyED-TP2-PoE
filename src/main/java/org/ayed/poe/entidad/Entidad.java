@@ -59,12 +59,6 @@ public abstract class Entidad {
             nuevoCasillero.colocarOcupante(this);
         }
     }
-
-    /**
-     * Ataca a un objetivo. Después ver bien
-     * @param objetivo
-    public abstract void atacar(Mazmorra nivel, Direccion direccion);
-    */
     
     public int getVidaMaxima() { return vidaMaxima; }
 

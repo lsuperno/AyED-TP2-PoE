@@ -50,6 +50,7 @@ public class Mazmorra implements ContextoDeAtaque {
         nueva.generarNivel();
         nueva.conectarConHabitacionAnterior(salidasAnteriores);
         nueva.generarSalidaAleatoria();
+        nueva.cargarVisitables();
         return nueva;
     }
 
