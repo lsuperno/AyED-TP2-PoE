@@ -7,53 +7,60 @@ import org.ayed.poe.Item;
 
 
 public class Escondite {
-    private Lista<Inventario> invs;
-    private Inventario pestaniaActual;
-    private int pestaniasComprados;
-    
     private static final int ANCHO = 12;
     private static final int ALTO = 12;
     private static final int ORO_COMPRA = 5;
     private static final int MAX_PESTANIAS = 3;
     
+    private Lista<Inventario> invs;
+    private Inventario pestaniaActual;
+    private int pestaniasCompradas;
+    
     public Escondite(){
         this.invs = new Lista();
         this.invs.agregar(new Inventario(ANCHO, ALTO));
-        this.pestaniasComprados = 1;
+        this.pestaniasCompradas = 1;
         this.pestaniaActual = invs.dato(0);
     }
     
     public Escondite(Escondite copia){
         this.invs = copia.invs;
-        this.pestaniasComprados = copia.pestaniasComprados;
+        this.pestaniasCompradas = copia.pestaniasCompradas;
         this.pestaniaActual = invs.dato(0);
+    }
+    
+    public Inventario getPestaniaActual(){
+        return this.pestaniaActual;
     }
     
     /**
      * Transfiere automaticamente un item a la pestania 
      * actual del escondite (si hay espacio).
      * 
-     * @param invJugador No debe ser nulo.
+     * @param invOrigen No debe ser nulo.
+     * @param invDestino No debe ser nulo.
      * @param item A transferir. Debe existir y pertenecer a invJugador.
      */
-    public void transferirRapidoDesdeInv(Inventario invJugador, Item item){
-        pestaniaActual.colocarItem(item);
-        invJugador.eliminarItem(item.getId());
+    public void transferirRapidoDesdeInv(Inventario invOrigen, Inventario invDestino, Item item){
+        invDestino.colocarItem(item);
+        invOrigen.eliminarItem(item.getId());
     }
     
     /**
      * Transfiere un item a las coordenadas especificas 
      * en la pestania actual del escondite (si hay espacio).
      * 
-     * @param invJugador No debe ser nulo.
+     * @param invOrigen No debe ser nulo.
+     * @param invDestino No debe ser nulo.
      * @param item A transferir. Debe existir y pertenecer a invJugador.
      * @param x Coordenada x destino del item.
      * @param y Coordenada y destino del item.
      */
-    public void transferirCoordDesdeInv(Inventario invJugador, Item item, int x, int y){
-        pestaniaActual.colocarItem(x, y, item);
-        invJugador.eliminarItem(item.getId());
+    public void transferirCoordDesdeInv(Inventario invOrigen, Inventario invDestino, Item item, int x, int y){
+        invDestino.colocarItem(x, y, item);
+        invOrigen.eliminarItem(item.getId());
     }
+    
     
     /**
      * Agrega una nueva pestania al inventario.
@@ -62,10 +69,10 @@ public class Escondite {
      */
     public void comprarPestania(int oro){
         if(oro < ORO_COMPRA) return; // AGREGAR EXCEPCIONES
-        if(this.pestaniasComprados >= MAX_PESTANIAS) return;
+        if(this.pestaniasCompradas >= MAX_PESTANIAS) return;
         
         this.invs.agregar(new Inventario(ANCHO, ALTO));
-        this.pestaniasComprados++;
+        this.pestaniasCompradas++;
     }
     
 }
