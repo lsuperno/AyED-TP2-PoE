@@ -4,6 +4,11 @@ import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.objetos.Arma;
+import org.ayed.tda.grafo.BuscadorCamino;
+import org.ayed.tda.grafo.Grafo;
+import org.ayed.tda.grafo.Heuristica;
+import org.ayed.tda.grafo.HeuristicaPosicionables;
+import org.ayed.tda.lista.Lista;
 import org.ayed.poe.armadura.Armadura;
 import org.ayed.poe.Item;
 import java.util.Random;
@@ -67,11 +72,31 @@ public class Monstruo extends Entidad {
         }
     }
 
-
-    @Override
-    public void atacar() {
+    /**
+     * Maquina de estados del monstruo. Si está alertado, tiene 2 opciones para tomar: si está lo suficientemente
+     * cerca del jugador, lo atacará. Sino, solo se irá acercando a el. Si no está alertado, deambulará.
+     * 
+     * @param nivel Nivel en el que se encuentra el jugador
+     * @param jugador Jugador
+     */
+    public void accionMonstruo(Mazmorra nivel, Personaje jugador)
+    {
+    	if(this.isAlertado())
+    	{
+    		if(this.estaEnRangoDeAtaque(jugador))
+    		{
+    			this.atacar(jugador);
+    		}
+    		else
+    		{
+    			this.buscandoJugador(nivel.getVisitables(), jugador);
+    		}
+    	}
+    	else
+    	{
+    		this.deambular(nivel);
+    	}
     }
-
 
     /**
      *Cambia el estado de alerta del monstruo si el jugador esta en rango de detección
@@ -98,8 +123,20 @@ public class Monstruo extends Entidad {
         int distanciaTotal = distanciaFila + distanciaCol;
         return distanciaTotal <= this.rangoVision;
     }
+    
+    /**
+     * Define si el monstruo está en rango de ataque
+     * (implementar)
+     * 
+     * @param jugador Jugador
+     * @return True si está en rango para atacar, false si no lo está.
+     */
+    private boolean estaEnRangoDeAtaque(Personaje jugador)
+    {
+    	return false;
+    }
 
-
+    
     /**
      * Mueve a una direccion aleatoria al monstruo, si no se puede mover a la direccion se mantiene en el mismo lugar
      * @param nivel mazmorra actual
@@ -122,18 +159,38 @@ public class Monstruo extends Entidad {
             this.moverseACasillero(destino);
         }
     }
-
-
+    
     /**
-     * HACER TURNO DE MONSTRUO
-     * SI NOTALERTADO DEAMBULAR
-     * SI ALERTADO PERO NO EN RANGO ATAQUE PATHFINDING
-     * SI ESTA EN RANGO DE ATACAR ATACA
+     * Busca el camino más óptimo hacia el jugador, y se mueve un casillero si no hay ningún monstruo bloqueando
+     * el paso.
+     * 
+     * @param visitables Grafo que contiene los casilleros caminables
+     * @param jugador Jugador
      */
-
+    private void buscandoJugador(Grafo<Casillero> visitables, Personaje jugador)
+    {
+    	Heuristica<Casillero> h = new HeuristicaPosicionables();
+    	BuscadorCamino<Casillero> buscador = new BuscadorCamino<>(h);
+    	Lista<Casillero> caminoOptimo = buscador.buscarCamino(this.getCasilleroActual(), jugador.getCasilleroActual(), visitables);
+    	if(!caminoOptimo.dato(1).estaOcupado())
+    	{
+    		this.moverseACasillero(caminoOptimo.dato(1));
+    	}
+    }
+    
+    /**
+     * Ataca al jugador
+     * 
+     * @param jugador Jugador
+     */
+    private void atacar(Personaje jugador)
+    {
+    	jugador.recibirDanio(this.getDanioBase());
+    }
+    
 
     public int getDanioBase() { return danioBase; }
-
+    
     public int getRangoVision() { return rangoVision; }
 
     public DificultadMonstruo getDificultad() { return dificultad; }
