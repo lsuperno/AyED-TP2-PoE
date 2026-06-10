@@ -42,6 +42,8 @@ public class Escondite {
     }
     
     /**
+     * Transfiere un item a las coordenadas especificas 
+     * en la pestania actual del escondite (si hay espacio).
      * 
      * @param invJugador No debe ser nulo.
      * @param item A transferir. Debe existir y pertenecer a invJugador.
@@ -54,6 +56,7 @@ public class Escondite {
     }
     
     /**
+     * Agrega una nueva pestania al inventario.
      * 
      * @param oro Obtenido por el jugador. No puede ser menor a 0.
      */
