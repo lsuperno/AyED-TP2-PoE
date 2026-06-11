@@ -7,12 +7,16 @@ public class Armadura extends Item {
     private int defensa;
     private TipoArmadura tipoArmadura;
 
-    public Armadura(int id, int defensa, Rareza rareza, TipoArmadura tipoArmadura) {
-        super(id, 1,1, rareza);
-        this.defensa = defensa;
-        this.tipoArmadura = tipoArmadura;
-    }
-
+    /**
+     * Constructor de una Armadura.
+     *
+     * @param id           El identificador único de la armadura.
+     * @param ancho        El ancho de la armadura (en celdas).
+     * @param alto         La altura de la armadura (en celdas).
+     * @param defensa      El valor de defensa que proporciona la armadura.
+     * @param rareza       La rareza de la armadura.
+     * @param tipoArmadura El tipo de armadura (CASCO, PETO, GUANTES, PANTALONES, BOTAS).
+     */
     public Armadura(int id, int ancho, int alto, int defensa, Rareza rareza, TipoArmadura tipoArmadura) {
         super(id, ancho, alto, rareza);
         this.defensa = defensa;
@@ -31,6 +35,14 @@ public class Armadura extends Item {
         return TipoArmadura.values()[new java.util.Random().nextInt(TipoArmadura.values().length)];
     }
 
+    /**
+     * Crea una armadura con dimensiones específicas según el tipo generado aleatoriamente.
+     *
+     * @param id      El identificador único de la armadura.
+     * @param defensa El valor de defensa que proporciona la armadura.
+     * @param rareza  La rareza de la armadura.
+     * @return Una nueva instancia de Armadura con las dimensiones correspondientes a su tipo.
+     */
     private static Armadura crearArmaduraConDimensiones(int id, int defensa, Rareza rareza) {
         TipoArmadura tipo = generarTipoRandom();
         int ancho = 1;
@@ -61,15 +73,37 @@ public class Armadura extends Item {
         return new Armadura(id, ancho, alto, defensa, rareza, tipo);
     }
 
+
+    /**
+     * Genera una armadura de rareza normal con defensa base de 1.
+     * El tipo de armadura y sus dimensiones se generan aleatoriamente.
+     *
+     * @param id El identificador único de la armadura.
+     * @return Una nueva instancia de Armadura con rareza NORMAL.
+     */
     public static Armadura generarArmaduraNormal(int id){
         return crearArmaduraConDimensiones(id, 1, Rareza.NORMAL);
     }
 
+    /**
+     * Genera una armadura de rareza mágica con defensa aleatoria entre 2 y 5.
+     * El tipo de armadura y sus dimensiones se generan aleatoriamente.
+     *
+     * @param id El identificador único de la armadura.
+     * @return Una nueva instancia de Armadura con rareza MAGICO y defensa entre 2 y 5.
+     */
     public static Armadura generarArmaduraMagica(int id){
         int defensaRandom = new java.util.Random().nextInt(4) + 2;
         return crearArmaduraConDimensiones(id, defensaRandom, Rareza.MAGICO);
     }
 
+    /**
+     * Genera una armadura de rareza rara con defensa aleatoria entre 6 y 10.
+     * El tipo de armadura y sus dimensiones se generan aleatoriamente.
+     *
+     * @param id El identificador único de la armadura.
+     * @return Una nueva instancia de Armadura con rareza RARO y defensa entre 6 y 10.
+     */
     public static Armadura generarArmaduraRara(int id){
         int defensaRandom = new java.util.Random().nextInt(5) + 6;
         return crearArmaduraConDimensiones(id, defensaRandom, Rareza.RARO);

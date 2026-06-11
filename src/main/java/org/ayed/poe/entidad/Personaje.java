@@ -1,10 +1,14 @@
 package org.ayed.poe.entidad;
 
+import org.ayed.poe.ContextoDeAtaque;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.armadura.Armadura;
 import org.ayed.poe.mazmorra.Casillero;
-import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.objetos.Arma;
+import org.ayed.poe.mazmorra.Direccion;
+import org.ayed.tda.iterador.Iterador;
+import org.ayed.tda.lista.Lista;
+
 
 public class Personaje extends Entidad {
     private int nivel;
@@ -14,7 +18,10 @@ public class Personaje extends Entidad {
     private int proteccion;
     private int manaMaximo;
     private int manaActual;
+    private Direccion direccion;
     private Inventario inventario;
+    private ContextoDeAtaque contexto;
+
 
     private Arma armaEquipada;
     private Armadura casco;
@@ -22,10 +29,6 @@ public class Personaje extends Entidad {
     private Armadura guantes;
     private Armadura pantalones;
     private Armadura botas;
-
-    //yo incluiría cuando esté implementado el árbol de habilidades, un árbol con las pasivas ya adquiridas
-    //más un entero que sea para los puntos disponibles
-
 
     /**
      * Constructor de Personaje.
@@ -46,10 +49,13 @@ public class Personaje extends Entidad {
         this.proteccion = 0;
         this.manaMaximo = manaMaximo;
         this.manaActual = manaMaximo;
+        this.contexto = null; // Se asignará después con setContexto()
+
+        this.direccion = Direccion.ESTE;
 
         this.inventario = new Inventario(12, 12);
 
-        this.armaEquipada = null;
+        this.armaEquipada = Arma.generarArmaNormal(1);
         this.casco = null;
         this.peto = null;
         this.guantes = null;
@@ -98,10 +104,33 @@ public class Personaje extends Entidad {
 
 
     @Override
-    public void atacar(Entidad objetivo) {
-        //implementar.
+    public void atacar() {
+        if (this.armaEquipada == null || this.contexto == null) {
+            return;
+        }
+
+        Lista<Casillero> casillerosAfectados = this.contexto.obtenerCasillerosAfectados(
+                this.getCasilleroActual(),
+                this.direccion,
+                this.armaEquipada.getTipoArma()
+        );
+
+
+        for (Iterador<Casillero> it = casillerosAfectados.iterador(); it.haySiguiente(); it.siguiente()) {
+            Casillero c = it.dato();
+
+            if (c != null && c.estaOcupado()) {
+                Entidad ocupante = (Entidad) c.getOcupante();
+                if (ocupante instanceof Monstruo) {
+                    ocupante.recibirDanio(this.armaEquipada.getDanio());
+                }
+            }
+        }
     }
 
+    public void gastarMana(int manaGastado){
+        this.manaActual -= manaGastado;
+    }
 
     public int getNivel() {
         return nivel;
@@ -183,4 +212,16 @@ public class Personaje extends Entidad {
         this.botas = botas;
     }
     
+    public void setContexto(ContextoDeAtaque contexto) {
+        this.contexto = contexto;
+    }
+
+    public Direccion getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(Direccion direccion) {
+        this.direccion = direccion;
+
+    }
 }

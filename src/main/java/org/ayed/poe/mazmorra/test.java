@@ -8,17 +8,17 @@ public class test {
         Personaje oso = new Personaje(12, 12, null);
         System.out.println("///////////////////////////////////////////////////////////////");
         System.out.println("MAZMORRA 1");
-        Mazmorra mazmorra1 = Mazmorra.generarMazmorraInicial(oso);
+        Mazmorra mazmorra1 = Mazmorra.generarMazmorraInicial();
         System.out.println(mazmorra1);
         Casillero[] salidasM1 = mazmorra1.getSalidas();
         System.out.println("///////////////////////////////////////////////////////////////");
         System.out.println("MAZMORRA 2 (CONECTADA CON LA DE ARRIBA)");
-        Mazmorra mazmorra2 =Mazmorra.generarMazmorraSiguiente(salidasM1, oso);
+        Mazmorra mazmorra2 =Mazmorra.generarMazmorraSiguiente(salidasM1);
         System.out.println(mazmorra2);
         Casillero[] salidasM2 = mazmorra2.getSalidas();
         System.out.println("///////////////////////////////////////////////////////////////");
         System.out.println("MAZMORRA 3 (CONECTADA CON LA DE ARRIBA)");
-        Mazmorra mazmorra3 = Mazmorra.generarMazmorraSiguiente(salidasM2, oso);
+        Mazmorra mazmorra3 = Mazmorra.generarMazmorraSiguiente(salidasM2);
         System.out.println(mazmorra3);
         
         

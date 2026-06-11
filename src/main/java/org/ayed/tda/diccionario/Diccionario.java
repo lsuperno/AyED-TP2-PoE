@@ -210,6 +210,23 @@ public class Diccionario<C, V> {
     public boolean vacio() {
         return this.cantidadDatos == 0;
     }
+    
+    /**
+     * Constructor del iterador del diccionario.
+     * @return El iterador para el diccionario.
+     */
+    public Iterador<Tupla<C, V>> iterador()
+    {
+    	return new IteradorDiccionario<>(this, this.datos);
+    }
+    
+    /**
+     * Resta uno a la cantida de datos. Solo se utiliza para IteradorDiccionario.
+     */
+    protected void decrementarCantidadDatos() {
+        this.cantidadDatos--;
+    }
+    
 
     /**
      * Obtiene una lista de todos los valores.
