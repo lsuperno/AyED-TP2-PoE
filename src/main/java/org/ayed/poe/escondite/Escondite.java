@@ -70,9 +70,18 @@ public class Escondite {
         invOrigen.eliminarItem(item.getId());
     }
     
-    public void transferirRapidoDesdeEquipados(Personaje jugador, Inventario invDestino, Item item){
-        
+    /**
+     * Transfiere automaticamente el item en slot, al inventario destino.
+     * 
+     * @param jugador Personaje jugable, no debe ser nulo.
+     * @param invDestino Donde se transfiere el item seleccionado.
+     * @param slot Lugar que ocupa el item equipado en el personaje.
+     */
+    public void transferirRapidoDesdeEquipados(Personaje jugador, Inventario invDestino, Personaje.Slot slot){
+        jugador.desequiparItem(slot, invDestino);
     }
+    
+    
     
     /**
      * Agrega una nueva pestania al inventario.
