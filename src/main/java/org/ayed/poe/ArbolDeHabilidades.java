@@ -5,6 +5,8 @@ import java.io.FileNotFoundException;
 import java.util.Map;
 import java.util.Scanner;
 
+import org.ayed.poe.pasivas.TipoAtributo;
+import org.ayed.poe.pasivas.TipoModificador;
 import org.ayed.tda.conjunto.Conjunto;
 import org.ayed.tda.diccionario.Diccionario;
 import org.ayed.tda.grafo.BuscadorCamino;
@@ -17,6 +19,7 @@ import org.ayed.tda.lista.Lista;
 public class ArbolDeHabilidades {
 	private Grafo<Pasiva> grafo;
 	private Conjunto<Pasiva> adquiridas;
+	private Diccionario<Integer, Pasiva> pasivasPorId;
 	private Pasiva primera;
 	private int puntosDisponibles;
 	private int cantidadPasivas = 0;
@@ -27,21 +30,26 @@ public class ArbolDeHabilidades {
 	public ArbolDeHabilidades()
 	{
 		this.grafo = new Grafo<>();
+		this.pasivasPorId = new Diccionario<>(50);
 		this.primera = null;
 		this.cargarArbolBase();
 		this.adquiridas = new Conjunto<>(cantidadPasivas);
 		this.adquiridas.agregar(this.primera);
 	}
+
 	
 	/**
 	 * Asigna la pasiva escogida, siempre y cuando cuente con los puntos disponibles. En caso de querer asignar
 	 * una pasiva que no se encuentre conectada con las pasivas adquiridas, se adquirirán también aquellas pasivas
 	 * necesarias para lograr el camino más corto hacia la pasiva solicitada.
 	 * 
-	 * @param pasiva Pasiva a asignar
+	 * @param pasivaId ID de la Pasiva a asignar
 	 */
-	public void asignarPasiva(Pasiva pasiva)
+	public void asignarPasiva(int pasivaId)
 	{
+		Pasiva pasiva = pasivasPorId.obtenerValor(pasivaId);
+		if (pasiva == null) return;
+
 		if(!this.adquiridas.contiene(pasiva))
 		{
 			Lista<Pasiva> camino = this.encontrarCaminoCorto(pasiva);
@@ -81,7 +89,6 @@ public class ArbolDeHabilidades {
 		File arbolBase = new File("src/resources/arbolbase.csv");
 		try
 		{
-			Diccionario<Integer, Pasiva> temp = new Diccionario<>(50);
 			Scanner scanner = new Scanner(arbolBase);
 			
 			if (scanner.hasNextLine()) {
@@ -97,12 +104,13 @@ public class ArbolDeHabilidades {
 					String[] datos = linea.split(",");
 					int id = Integer.parseInt(datos[0].trim());
 					String nombre = datos[1].trim();
-					String atributo = datos[2].trim();
-					int valor = Integer.parseInt(datos[3].trim());
-					
-					Pasiva pasiva = new Pasiva(id, nombre, atributo, valor);
+					TipoAtributo atributo = TipoAtributo.valueOf(datos[2].trim().toUpperCase());
+					TipoModificador tipoModificador = TipoModificador.valueOf(datos[3].trim().toUpperCase());
+					float valor = Float.parseFloat(datos[4].trim());
+					String descripcion = datos[5].trim();
+					Pasiva pasiva = new Pasiva(id, nombre, atributo, tipoModificador, valor, descripcion);
 					this.grafo.agregarVertice(pasiva);
-					temp.agregar(pasiva.getId(), pasiva);
+					this.pasivasPorId.agregar(pasiva.getId(), pasiva);
 					this.cantidadPasivas += 1;
 					
 					if(primera == null)
@@ -112,7 +120,7 @@ public class ArbolDeHabilidades {
 				}
 			}
 			
-			this.cargarAristasBase(temp);
+			this.cargarAristasBase(this.pasivasPorId);
 			scanner.close();
 			
 		}
@@ -176,7 +184,7 @@ public class ArbolDeHabilidades {
 	 */
 	private Lista<Pasiva> encontrarCaminoCorto(Pasiva pasiva)
 	{
-		Pasiva aux = new Pasiva(-1, "aux", "aux", 0);	
+		Pasiva aux = new Pasiva(-1, "aux", null, null, 0, "");
 		this.grafo.agregarVertice(aux);
 		
 		Iterador<Pasiva> iteradorAdquiridas = this.adquiridas.iterador();
@@ -223,5 +231,21 @@ public class ArbolDeHabilidades {
 		
 		return nuevoConjunto;
 	}
-}
 
+	public Pasiva getPasivaPorId(int id) {
+		return pasivasPorId.obtenerValor(id);
+	}
+
+	public int getPuntosDisponibles()
+	{
+		return puntosDisponibles;
+	}
+	public void setPuntosDisponibles(int puntosDisponibles)
+	{
+		this.puntosDisponibles = puntosDisponibles;
+	}
+
+	public Conjunto<Pasiva> getPasivasAdquiridas() {
+		return adquiridas;
+	}
+}
