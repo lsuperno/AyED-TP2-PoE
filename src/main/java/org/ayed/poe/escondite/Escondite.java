@@ -1,6 +1,9 @@
 package org.ayed.poe.escondite;
 
 import org.ayed.tda.lista.Lista;
+import org.ayed.poe.entidad.Personaje;
+import org.ayed.poe.armadura.Armadura;
+import org.ayed.poe.objetos.Arma;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
 
@@ -67,6 +70,9 @@ public class Escondite {
         invOrigen.eliminarItem(item.getId());
     }
     
+    public void transferirRapidoDesdeEquipados(Personaje jugador, Inventario invDestino, Item item){
+        
+    }
     
     /**
      * Agrega una nueva pestania al inventario.

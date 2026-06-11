@@ -8,6 +8,7 @@ import org.ayed.poe.objetos.Arma;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;
+import org.ayed.poe.Item;
 
 
 public class Personaje extends Entidad {
@@ -29,6 +30,10 @@ public class Personaje extends Entidad {
     private Armadura guantes;
     private Armadura pantalones;
     private Armadura botas;
+    
+    public enum Slot {
+        ARMA, CASCO, PETO, GUANTES, PANTALONES, BOTAS
+    }
 
     /**
      * Constructor de Personaje.
@@ -125,6 +130,34 @@ public class Personaje extends Entidad {
                     ocupante.recibirDanio(this.armaEquipada.getDanio());
                 }
             }
+        }
+    }
+    
+    /**
+     * Quita un item equipado y lo coloca en el inventario destino.
+     * 
+     * @param slot Pieza equipada que se quiera remover.
+     * @param destino inventario donde va a ser movido el item si hay lugar.
+     */
+    public void desequiparItem(Slot slot, Inventario destino){
+        Item item = null;
+        switch(slot){
+            case ARMA: item = this.armaEquipada; break;
+            case CASCO: item = this.casco; break;
+            case PETO: item = this.peto; break;
+            case GUANTES: item = this.guantes; break;
+            case PANTALONES: item = this.pantalones; break;
+            case BOTAS: item = this.botas; break;
+        }
+        if(item == null) return;
+        destino.colocarItem(item);
+        switch(slot){
+            case ARMA: this.armaEquipada = null; break;
+            case CASCO: this.casco = null; break;
+            case PETO: this.peto = null; break;
+            case GUANTES: this.guantes = null; break;
+            case PANTALONES: this.pantalones = null; break;
+            case BOTAS: this.botas = null; break;
         }
     }
 
