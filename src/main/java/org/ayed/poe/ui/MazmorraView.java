@@ -56,16 +56,24 @@ public class MazmorraView {
             Personaje jugador = juego.getJugador();
             switch (event.getCode()) {
                 case UP:
-                    jugador.setDireccion(Direccion.NORTE);
+                case W:
+                	juego.procesarMovimientoDelJugador('w');
+                    //jugador.setDireccion(Direccion.NORTE);
                     break;
                 case DOWN:
-                    jugador.setDireccion(Direccion.SUR);
+                case S:
+                	juego.procesarMovimientoDelJugador('s');
+                    //jugador.setDireccion(Direccion.SUR);
                     break;
                 case LEFT:
-                    jugador.setDireccion(Direccion.OESTE);
+                case A:
+                	juego.procesarMovimientoDelJugador('a');
+                    //jugador.setDireccion(Direccion.OESTE);
                     break;
                 case RIGHT:
-                    jugador.setDireccion(Direccion.ESTE);
+                case D:
+                	juego.procesarMovimientoDelJugador('d');
+                    //jugador.setDireccion(Direccion.ESTE);
                     break;
                 case SPACE:
                     juego.procesarAtaqueDelJugador();
