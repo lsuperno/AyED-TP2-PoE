@@ -5,6 +5,8 @@ import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
 
 
+// AGREGAR TRANSFERENCIA DESDE ITEMS EQUIPADOS
+// CAMBIAR GUARDADO Y CARGA PARA USAR JSON
 
 public class Escondite {
     private static final int ANCHO = 12;
@@ -80,7 +82,7 @@ public class Escondite {
     }
     
     /**
-     * Cambia la pestania actual si es valida y existente.
+     * Cambia la pestania actual si es valida.
      * 
      * @param indice de la pestania a seleccionar.
      */
