@@ -82,6 +82,7 @@ public class Escondite {
     }
     
     /**
+     * Equipa un item. En caso de que la ranura este ocupada, los intercambia.
      * 
      * @param jugador Personaje jugable. No puede ser nulo.
      * @param invOrigen Inventario desde el que se equipa el item.
