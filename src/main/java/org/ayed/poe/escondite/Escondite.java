@@ -81,7 +81,24 @@ public class Escondite {
         jugador.desequiparItem(slot, invDestino);
     }
     
-    
+    /**
+     * 
+     * @param jugador Personaje jugable. No puede ser nulo.
+     * @param invOrigen Inventario desde el que se equipa el item.
+     * @param slot Ranura en la que va equipada el item.
+     * @param item Item a equipar, no puede ser nulo.
+     */
+    public void equiparItemDesdeInv(Personaje jugador, Inventario invOrigen, Personaje.Slot slot, Item item){
+        Item itemViejo = jugador.equiparItem(slot, item);
+        invOrigen.eliminarItem(item.getId());
+        if (itemViejo != null) {
+            try {
+                invOrigen.colocarItem(itemViejo);
+            } catch (Exception e) {
+                jugador.getInventario().colocarItem(itemViejo);
+            }
+        }
+    }
     
     /**
      * Agrega una nueva pestania al inventario.

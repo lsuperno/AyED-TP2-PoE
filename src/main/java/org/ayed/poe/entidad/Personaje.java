@@ -307,6 +307,10 @@ public class Personaje extends Entidad {
     public Direccion getDireccion() {
         return direccion;
     }
+    
+    public Inventario getInventario(){
+        return inventario;
+    }
 
     public void setDireccion(Direccion direccion) {
         this.direccion = direccion;
