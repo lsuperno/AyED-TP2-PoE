@@ -17,30 +17,24 @@ public class Escondite {
     private static final int ORO_COMPRA = 5;
     private static final int MAX_PESTANIAS = 3;
     
-    private Lista<Inventario> invs;
+    private Lista<Inventario> alijo;
     private Inventario pestaniaActual;
     private int pestaniasCompradas;
     
     public Escondite(){
-        this.invs = new Lista();
-        this.invs.agregar(new Inventario(ANCHO, ALTO));
+        this.alijo = new Lista();
+        this.alijo.agregar(new Inventario(ANCHO, ALTO));
         this.pestaniasCompradas = 1;
-        this.pestaniaActual = invs.dato(0);
+        this.pestaniaActual = alijo.dato(0);
     }
     
     public Escondite(Escondite copia){
-        this.invs = copia.invs;
+        this.alijo = copia.alijo;
         this.pestaniasCompradas = copia.pestaniasCompradas;
-        this.pestaniaActual = invs.dato(0);
+        this.pestaniaActual = alijo.dato(0);
     }
     
-    public Inventario getPestaniaActual(){
-        return this.pestaniaActual;
-    }
-    
-    public int getPestaniasCompradas(){
-        return this.pestaniasCompradas;
-    }
+    //MANEJO INVENTARIO
     
     /**
      * Transfiere automaticamente un item a la pestania 
@@ -101,6 +95,8 @@ public class Escondite {
         }
     }
     
+    //MANEJO PESTANIAS
+    
     /**
      * Agrega una nueva pestania al inventario.
      * 
@@ -110,7 +106,7 @@ public class Escondite {
         if(oro < ORO_COMPRA) return; // AGREGAR EXCEPCIONES
         if(this.pestaniasCompradas >= MAX_PESTANIAS) return;
         
-        this.invs.agregar(new Inventario(ANCHO, ALTO));
+        this.alijo.agregar(new Inventario(ANCHO, ALTO));
         this.pestaniasCompradas++;
     }
     
@@ -121,7 +117,17 @@ public class Escondite {
      */
     public void cambiarPestania(int indice){
         if(indice < 0 || indice >= this.pestaniasCompradas) return;
-        this.pestaniaActual = this.invs.dato(indice);
+        this.pestaniaActual = this.alijo.dato(indice);
+    }
+    
+    //getters
+    
+    public Inventario getPestaniaActual(){
+        return this.pestaniaActual;
+    }
+    
+    public int getPestaniasCompradas(){
+        return this.pestaniasCompradas;
     }
     
 }
