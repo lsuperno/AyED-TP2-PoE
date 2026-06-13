@@ -20,6 +20,8 @@ public class test {
         System.out.println("MAZMORRA 3 (CONECTADA CON LA DE ARRIBA)");
         Mazmorra mazmorra3 = Mazmorra.generarMazmorraSiguiente(salidasM2);
         System.out.println(mazmorra3);
+        
+        
     }
     }
 
