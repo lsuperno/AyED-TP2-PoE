@@ -1,0 +1,89 @@
+{
+  "jugador": {
+    "invJugador": {
+      "items": [
+        {
+          "id": 2,
+          "x": 0,
+          "y": 0,
+          "rareza": 1,
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "ARCO",
+            "danio": 35
+          }
+        },
+        {
+          "id": 4,
+          "x": 2,
+          "y": 1,
+          "rareza": 1,
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 15,
+            "tipoArmadura": "BOTAS"
+          }
+        }
+      ]
+    },
+    "equipados": {
+      "armaEquipada": {
+        "id": 1,
+        "x": -1,
+        "y": -1,
+        "rareza": 3,
+        "esArma": true,
+        "datosArma": {
+          "tipoArma": "ESPADA_LARGA",
+          "danio": 50
+        }
+      },
+      "peto": {
+        "id": 3,
+        "x": -1,
+        "y": -1,
+        "rareza": 2,
+        "esArma": false,
+        "datosArmadura": {
+          "defensa": 80,
+          "tipoArmadura": "PETO"
+        }
+      }
+    }
+  },
+  "escondite": {
+    "alijo": [
+      {
+        "items": [
+          {
+            "id": 2,
+            "x": 0,
+            "y": 0,
+            "rareza": 1,
+            "esArma": true,
+            "datosArma": {
+              "tipoArma": "ARCO",
+              "danio": 35
+            }
+          }
+        ]
+      },
+      {
+        "items": [
+          {
+            "id": 5,
+            "x": 0,
+            "y": 0,
+            "rareza": 2,
+            "esArma": false,
+            "datosArmadura": {
+              "defensa": 30,
+              "tipoArmadura": "CASCO"
+            }
+          }
+        ]
+      }
+    ],
+    "pestaniasCompradas": 2
+  }
+}

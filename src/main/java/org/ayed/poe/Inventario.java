@@ -270,7 +270,7 @@ public class Inventario {
      * @param id  El ID a verificar.
      * @return true si el ID ya fue guardado, false en caso contrario.
      */
-    private boolean idYaGuardado(VectorDinamico<Integer> ids, int id) {
+    public boolean idYaGuardado(VectorDinamico<Integer> ids, int id) {
         for (int i = 0; i < ids.tamanio(); i++) {
             if (ids.obtener(i) == id) {
                 return true;
