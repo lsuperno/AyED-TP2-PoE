@@ -4,6 +4,7 @@ import org.ayed.poe.entidad.Monstruo;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
+import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.objetos.TipoArma;
 import org.ayed.tda.iterador.Iterador;
@@ -18,6 +19,7 @@ public class Juego {
     private Personaje jugador;
     private Lista<Monstruo> monstruosVivos;
     private int turnos;
+    private int idItems = 0;
 
     /**
      * Constructor del juego. Inicializa la mazmorra, el personaje y los monstruos.
@@ -57,6 +59,10 @@ public class Juego {
 
                 jugador.ganarExperiencia(monstruo.getXpOtorgada());
                 System.out.println("¡Has derrotado a un monstruo! Ganas " + monstruo.getXpOtorgada() + " de experiencia.");
+                System.out.println(monstruo.getDificultad() + " dificultad");
+                this.idItems++;
+                Item loot = monstruo.generarLoot(idItems);
+                monstruo.getCasilleroActual().setLoot(loot);
 
                 if (monstruo.getCasilleroActual() != null) {
                     monstruo.getCasilleroActual().removerOcupante();
@@ -85,6 +91,12 @@ public class Juego {
     		
     		if (nuevo != null && nuevo.esCaminable() && !nuevo.estaOcupado()) {
     			jugador.moverseACasillero(nuevo);
+                if (nuevo.isEsSalida()) {
+                    Casillero[] salidas = mazmorraActual.getSalidas();
+                    this.mazmorraActual = Mazmorra.generarMazmorraSiguiente(salidas);
+                    this.jugador.setContexto(this.mazmorraActual);
+                    this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
+                }
     			turnos++;
     		}
     	}
