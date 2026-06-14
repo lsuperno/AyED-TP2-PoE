@@ -98,11 +98,16 @@ public class GestorPartida {
         }
     }
 
+    /**
+     * 
+     * @param ruta
+     * @return
+     */
     public GestorPartida cargarPartida(String ruta){
         EstadoPartidaT estado = cargarPartidaSerializada(ruta);
-        reconstruirEscondite(estado.escondite);
-        reconstruirPersonaje(estado.personaje);
-        return new GestorPartida(escondite, personaje);
+        Escondite esc = reconstruirEscondite(estado.escondite);
+        Personaje personaje = reconstruirPersonaje(estado.personaje);
+        return new GestorPartida(esc, personaje);
     }
 
     /**
@@ -125,6 +130,7 @@ public class GestorPartida {
         Inventario inv = reconstruirInventario(personajeT.invJugador.items, ANCHO_INV_PJ, ALTO_INV_PJ);
         Personaje personaje = new Personaje(personajeT.nivel, personajeT.vidaMax, personajeT.manaMax, null, personajeT.exp, personajeT.expProxNivel, personajeT.puntosHabilidad);
         equiparPersonaje(personajeT.equipados, personaje);
+        personaje.setInventario(inv);
         return personaje;
     }
 
@@ -176,6 +182,7 @@ public class GestorPartida {
      */
     private Item reconstruirItem(ItemT item){
         Item itemFinal;
+        if(item == null) return null;
         if(item.esArma){
             Arma arma = new Arma(item.id, item.rareza, item.datosArma.tipoArma, item.datosArma.danio);
             itemFinal = arma;

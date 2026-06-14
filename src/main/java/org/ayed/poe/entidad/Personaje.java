@@ -324,6 +324,10 @@ public class Personaje extends Entidad {
         return inventario;
     }
 
+    public void setInventario(Inventario inv){
+        this.inventario = inv;
+    }
+
     public void setDireccion(Direccion direccion) {
         this.direccion = direccion;
 
