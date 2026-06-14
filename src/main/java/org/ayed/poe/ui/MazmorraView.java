@@ -83,6 +83,16 @@ public class MazmorraView {
                     juego.procesarAtaqueDelJugador();
                     //juego.procesarTurnoDeMonstruos();
                     break;
+                case E:
+                    if (jugador.getCasilleroActual().tieneLoot()) {
+                        try {
+                            jugador.getInventario().colocarItem(jugador.getCasilleroActual().getLoot());
+                            jugador.getCasilleroActual().setLoot(null);
+                            System.out.println(jugador.getInventario());
+                        } catch (Exception e) {
+                            System.out.println("No hay espacio disponible en el inventario");
+                        }
+                    }
                 default:
                     break;
             }
