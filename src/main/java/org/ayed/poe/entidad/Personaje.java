@@ -224,6 +224,18 @@ public class Personaje extends Entidad {
         return nivel;
     }
 
+    public int getExperienciaActual(){
+        return this.experienciaActual;
+    }
+
+    public int getExperienciaProximoNivel(){
+        return this.experienciaProximoNivel;
+    }
+
+    public int getPuntosHabilidad(){
+        return this.puntosHabilidad;
+    }
+
     public void setNivel(int nivel) {
         this.nivel = nivel;
     }

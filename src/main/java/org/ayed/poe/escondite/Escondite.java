@@ -25,7 +25,13 @@ public class Escondite {
         this.pestaniasCompradas = 1;
         this.pestaniaActual = alijo.dato(0);
     }
-    
+
+    public Escondite(Lista<Inventario> alijo, int pestaniasCompradas){
+        this.alijo = alijo;
+        this.pestaniasCompradas = pestaniasCompradas;
+        this.pestaniaActual = alijo.dato(0);
+    }
+
     public Escondite(Escondite copia){
         this.alijo = copia.alijo;
         this.pestaniasCompradas = copia.pestaniasCompradas;
