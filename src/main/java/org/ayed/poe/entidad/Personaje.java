@@ -105,8 +105,6 @@ public class Personaje extends Entidad {
         this.experienciaProximoNivel = (int) (this.experienciaProximoNivel * 1.2);
     }
 
-
-    @Override
     public void atacar() {
         if (this.armaEquipada == null || this.contexto == null) {
             return;

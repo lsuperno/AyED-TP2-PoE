@@ -2,7 +2,9 @@ package org.ayed.poe.entidad;
 
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
+import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.mazmorra.EfectoElemental;
+
 
 public abstract class Entidad {
     private int vidaMaxima;
@@ -67,13 +69,7 @@ public abstract class Entidad {
             }
         }
     }
-
-    /**
-     * Ataca a un objetivo. Después ver bien
-     * @param objetivo
-     */
-    public abstract void atacar();
-
+    
     public int getVidaMaxima() { return vidaMaxima; }
 
     public void setVidaMaxima(int vidaMaxima) { this.vidaMaxima = vidaMaxima; }
