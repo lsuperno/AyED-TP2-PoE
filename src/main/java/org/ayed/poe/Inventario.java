@@ -424,4 +424,8 @@ public class Inventario {
             throw e;
         }
     }
+
+    public String toString() {
+        return this.inventario.toString();
+    }
 }

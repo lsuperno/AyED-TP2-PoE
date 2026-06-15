@@ -4,10 +4,13 @@ import org.ayed.poe.entidad.Monstruo;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
+import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.objetos.TipoArma;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;
+
+import java.util.Random;
 
 /**
  * Clase principal que orquesta el juego, gestionando la mazmorra, el personaje y los monstruos.
@@ -18,6 +21,7 @@ public class Juego {
     private Personaje jugador;
     private Lista<Monstruo> monstruosVivos;
     private int turnos;
+    private int idItems = 0;
 
     /**
      * Constructor del juego. Inicializa la mazmorra, el personaje y los monstruos.
@@ -57,6 +61,11 @@ public class Juego {
 
                 jugador.ganarExperiencia(monstruo.getXpOtorgada());
                 System.out.println("¡Has derrotado a un monstruo! Ganas " + monstruo.getXpOtorgada() + " de experiencia.");
+                System.out.println(monstruo.getDificultad() + " dificultad");
+                this.idItems++;
+                Item loot = monstruo.generarLoot(idItems);
+                monstruo.getCasilleroActual().setLoot(loot);
+                generarOro();
 
                 if (monstruo.getCasilleroActual() != null) {
                     monstruo.getCasilleroActual().removerOcupante();
@@ -85,6 +94,12 @@ public class Juego {
     		
     		if (nuevo != null && nuevo.esCaminable() && !nuevo.estaOcupado()) {
     			jugador.moverseACasillero(nuevo);
+                if (nuevo.isEsSalida()) {
+                    Casillero[] salidas = mazmorraActual.getSalidas();
+                    this.mazmorraActual = Mazmorra.generarMazmorraSiguiente(salidas);
+                    this.jugador.setContexto(this.mazmorraActual);
+                    this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
+                }
     			turnos++;
     		}
     	}
@@ -142,12 +157,28 @@ public class Juego {
     	return cantidad;
     }
 
+
+    /**
+     * Genera una cantidad de oro random entre 5 y 15 y lo suma a la cantidad total de oro del jugador.
+     */
+    private void generarOro() {
+        Random rand = new Random();
+        int cantidadOro = rand.nextInt(5, 15);
+        jugador.setOro(jugador.getOro() + cantidadOro);
+    }
+
     /**
      * Procesa el turno de todas las entidades no jugables (monstruos).
      * (Este método será llamado después de cada acción del jugador).
      */
     public void procesarTurnoDeMonstruos() {
-        // TODO: Implementar la lógica de la IA de los monstruos.
+        Iterador<Monstruo> iterador = this.monstruosVivos.iterador();
+        while(iterador.haySiguiente())
+        {
+        	Monstruo monstruo = iterador.dato();
+        	monstruo.accionMonstruo(mazmorraActual, jugador);
+        	iterador.siguiente();
+        }
     }
 
     // --- Getters (para que la interfaz pueda "leer" el estado del juego y renderizarlo) ---
