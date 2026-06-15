@@ -41,11 +41,11 @@ public class Monstruo extends Entidad {
      */
     public static Monstruo generarMonstruoPorNivel(int nivelJugador, Casillero casillero) {
         if (nivelJugador <= 3) {
-            return new Monstruo(20, 3, 3, DificultadMonstruo.FACIL, casillero, 10);
+            return new Monstruo(20, 3, 9, DificultadMonstruo.FACIL, casillero, 10);
         } else if (nivelJugador <= 6) {
-            return new Monstruo(50, 8, 5, DificultadMonstruo.MEDIO, casillero, 25);
+            return new Monstruo(50, 8, 11, DificultadMonstruo.MEDIO, casillero, 25);
         } else {
-            return new Monstruo(100, 15, 7, DificultadMonstruo.DIFICIL, casillero, 60);
+            return new Monstruo(100, 15, 13, DificultadMonstruo.DIFICIL, casillero, 60);
         }
     }
 
@@ -106,6 +106,7 @@ public class Monstruo extends Entidad {
     private void alertarMonstruo(Personaje jugador) {
         if (detectarJugador(jugador)) {
             this.alertado = true;
+            System.out.println("Monstruo alertado");
         }
     }
 
@@ -127,7 +128,6 @@ public class Monstruo extends Entidad {
     
     /**
      * Define si el monstruo está en rango de ataque
-     * (implementar, 2 casilleros para atacar)
      * 
      * @param jugador Jugador
      * @return True si está en rango para atacar, false si no lo está.
@@ -175,6 +175,11 @@ public class Monstruo extends Entidad {
     	if(!caminoOptimo.dato(1).estaOcupado())
     	{
     		this.moverseACasillero(caminoOptimo.dato(1));
+    		System.out.println(caminoOptimo.tamanio());
+    	}
+    	for(int i = 0; i < caminoOptimo.tamanio(); i++)
+    	{
+    		System.out.println("Casillero" + caminoOptimo.dato(i).getColumna() + " - " + caminoOptimo.dato(i).getFila());
     	}
     }
     

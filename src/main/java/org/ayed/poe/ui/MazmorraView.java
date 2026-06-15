@@ -69,7 +69,7 @@ public class MazmorraView {
                     break;
                 case SPACE:
                     juego.procesarAtaqueDelJugador();
-                    //juego.procesarTurnoDeMonstruos();
+                    juego.procesarTurnoDeMonstruos();
                     break;
                 default:
                     break;

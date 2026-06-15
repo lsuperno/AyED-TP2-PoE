@@ -43,22 +43,18 @@ public class BuscadorCamino<T> {
 		cargarVariables(origen, destino, grafo, totalCasilleros);
 		
 		this.openSet.agregar(origen);
-		T actual = (T) this.openSet.siguiente();
-		this.pesosOpciones.agregar(actual, 0);
+		this.pesosOpciones.agregar(origen, 0);
+		T actual = null;
 		
 		while(actual != destino && !openSet.vacio())
 		{
+			actual = (T) this.openSet.siguiente();
+			openSet.eliminar();
 			if(!closeSet.contiene(actual))
 			{
+				closeSet.agregar(actual);
 				opciones = this.grafo.obtenerAdyacentes(actual);
 				cargarOpciones(opciones, caminoInvertido, actual);
-			}
-			
-			closeSet.agregar(actual);
-			openSet.eliminar();
-			if(!openSet.vacio())
-			{
-				actual = (T) openSet.siguiente();
 			}
 		}
 		
