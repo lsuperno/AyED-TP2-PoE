@@ -3,6 +3,8 @@ package org.ayed.poe.entidad;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.poe.mazmorra.Mazmorra;
+import org.ayed.poe.mazmorra.EfectoElemental;
+
 
 public abstract class Entidad {
     private int vidaMaxima;
@@ -35,11 +37,15 @@ public abstract class Entidad {
 
     /**
      * Recibe un danio que reduce la vida actual de la entidad y la actualiza.
+     * Si la entidad está ubicada en un casillero eléctrico el danio es multiplicado por 1.2.
      * Si la vida actual es menor o igual a 0 se establece como 0.
      * @param cantidad cantidad de danio que se recibe la entidad
      */
     public void recibirDanio(int cantidad) {
-        this.vidaActual -= cantidad;
+        int danio = cantidad;
+        if (this.casilleroActual.getEfecto() == EfectoElemental.ELECTRIFICADA)
+            danio = (int) (danio * 1.2);
+        this.vidaActual -= danio;
         if (this.vidaActual <= 0) {
             this.vidaActual = 0;
         }
@@ -48,6 +54,7 @@ public abstract class Entidad {
 
     /**
      * Mueve la entidad a un nuevo casillero.
+     * Si la entidad se mueve a un casillero incendiado recibe 5 de danio
      * @param nuevoCasillero casillero al cual mover la entidad
      */
     public void moverseACasillero(Casillero nuevoCasillero) {
@@ -57,6 +64,9 @@ public abstract class Entidad {
             }
             this.casilleroActual = nuevoCasillero;
             nuevoCasillero.colocarOcupante(this);
+            if (nuevoCasillero.getEfecto() == EfectoElemental.INCENDIADA) {
+                this.recibirDanio(5);
+            }
         }
     }
     

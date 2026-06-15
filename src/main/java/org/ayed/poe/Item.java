@@ -83,4 +83,9 @@ public class Item {
     public int hashCode() {
         return Objects.hash(id, ancho, alto, rareza);
     }
+
+    @Override
+    public String toString() {
+        return "id=" + id;
+    }
 }

@@ -55,6 +55,18 @@ public class MazmorraView {
         scene.setOnKeyPressed(event -> {
             Personaje jugador = juego.getJugador();
             switch (event.getCode()) {
+                case W:
+                    juego.procesarMovimientoDelJugador('w');
+                    break;
+                case S:
+                    juego.procesarMovimientoDelJugador('s');
+                    break;
+                case A:
+                    juego.procesarMovimientoDelJugador('a');
+                    break;
+                case D:
+                    juego.procesarMovimientoDelJugador('d');
+                    break;
                 case UP:
                     jugador.setDireccion(Direccion.NORTE);
                     break;
@@ -71,6 +83,16 @@ public class MazmorraView {
                     juego.procesarAtaqueDelJugador();
                     juego.procesarTurnoDeMonstruos();
                     break;
+                case E:
+                    if (jugador.getCasilleroActual().tieneLoot()) {
+                        try {
+                            jugador.getInventario().colocarItem(jugador.getCasilleroActual().getLoot());
+                            jugador.getCasilleroActual().setLoot(null);
+                            System.out.println(jugador.getInventario());
+                        } catch (Exception e) {
+                            System.out.println("No hay espacio disponible en el inventario");
+                        }
+                    }
                 default:
                     break;
             }
@@ -201,11 +223,11 @@ public class MazmorraView {
                 }
 
                 if (casillero.estaOcupado()) {
-                     if (casillero.getOcupante() instanceof Monstruo) {
+                    if (casillero.getOcupante() instanceof Monstruo) {
                         color = Color.PURPLE;
                     } else if (casillero.getOcupante() instanceof Personaje) {
-                         color = Color.BLUE;
-                     }
+                        color = Color.BLUE;
+                    }
                 } else if (casillero.isEsEntrada()) {
                     color = Color.WHITE;
                 } else if (casillero.isEsSalida()) {

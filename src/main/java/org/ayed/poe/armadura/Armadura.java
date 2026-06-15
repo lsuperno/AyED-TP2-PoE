@@ -108,4 +108,8 @@ public class Armadura extends Item {
         int defensaRandom = new java.util.Random().nextInt(5) + 6;
         return crearArmaduraConDimensiones(id, defensaRandom, Rareza.RARO);
     }
+
+    public String toString(){
+        return this.tipoArmadura.toString();
+    }
 }
