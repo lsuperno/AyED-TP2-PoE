@@ -4,6 +4,7 @@ import org.ayed.poe.ContextoDeAtaque;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.armadura.Armadura;
 import org.ayed.poe.mazmorra.Casillero;
+import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.objetos.Arma;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.tda.iterador.Iterador;
@@ -115,6 +116,10 @@ public class Personaje extends Entidad {
                 this.armaEquipada.getTipoArma()
         );
 
+        int danio = this.armaEquipada.getDanio();
+        if (this.getCasilleroActual().getEfecto() == EfectoElemental.CONGELADA) {
+            danio = (int) (danio * 0.8);
+        }
 
         for (Iterador<Casillero> it = casillerosAfectados.iterador(); it.haySiguiente(); it.siguiente()) {
             Casillero c = it.dato();
@@ -122,7 +127,7 @@ public class Personaje extends Entidad {
             if (c != null && c.estaOcupado()) {
                 Entidad ocupante = (Entidad) c.getOcupante();
                 if (ocupante instanceof Monstruo) {
-                    ocupante.recibirDanio(this.armaEquipada.getDanio());
+                    ocupante.recibirDanio(danio);
                 }
             }
         }
