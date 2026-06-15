@@ -10,6 +10,8 @@ import org.ayed.poe.objetos.TipoArma;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;
 
+import java.util.Random;
+
 /**
  * Clase principal que orquesta el juego, gestionando la mazmorra, el personaje y los monstruos.
  * Esta clase contiene la lógica pura del juego y no depende de ninguna interfaz de usuario.
@@ -63,6 +65,7 @@ public class Juego {
                 this.idItems++;
                 Item loot = monstruo.generarLoot(idItems);
                 monstruo.getCasilleroActual().setLoot(loot);
+                generarOro();
 
                 if (monstruo.getCasilleroActual() != null) {
                     monstruo.getCasilleroActual().removerOcupante();
@@ -152,6 +155,16 @@ public class Juego {
     		cantidad = -1;
     	}
     	return cantidad;
+    }
+
+
+    /**
+     * Genera una cantidad de oro random entre 5 y 15 y lo suma a la cantidad total de oro del jugador.
+     */
+    private void generarOro() {
+        Random rand = new Random();
+        int cantidadOro = rand.nextInt(5, 15);
+        jugador.setOro(jugador.getOro() + cantidadOro);
     }
 
     /**
