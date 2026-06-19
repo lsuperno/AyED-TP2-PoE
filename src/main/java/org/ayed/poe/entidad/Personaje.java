@@ -4,6 +4,7 @@ import org.ayed.poe.ContextoDeAtaque;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.armadura.Armadura;
 import org.ayed.poe.mazmorra.Casillero;
+import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.objetos.Arma;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.tda.iterador.Iterador;
@@ -16,6 +17,7 @@ public class Personaje extends Entidad {
     private int experienciaActual;
     private int experienciaProximoNivel;
     private int puntosHabilidad;
+    private int oro;
     private int proteccion;
     private int manaMaximo;
     private int manaActual;
@@ -45,12 +47,13 @@ public class Personaje extends Entidad {
      * @param experienciaProximoNivel experiencia necesaria para subir de nivel.
      * @param puntosHabilidad puntos de habilidad del personaje.
      */
-    public Personaje(int nivel, int vidaMaxima, int manaMaximo, Casillero casilleroInicial, int experienciaActual, int experienciaProximoNivel, int puntosHabilidad) {
+    public Personaje(int nivel, int vidaMaxima, int manaMaximo, Casillero casilleroInicial, int experienciaActual, int experienciaProximoNivel, int puntosHabilidad, int oro) {
         super(vidaMaxima, casilleroInicial);
         this.nivel = nivel;
         this.experienciaActual = experienciaActual;
         this.experienciaProximoNivel = experienciaProximoNivel;
         this.puntosHabilidad = puntosHabilidad;
+        this.oro = oro;
         this.proteccion = 0;
         this.manaMaximo = manaMaximo;
         this.manaActual = manaMaximo;
@@ -76,7 +79,7 @@ public class Personaje extends Entidad {
      * @param casilleroInicial casillero inicial del personaje.
      */
     public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
-        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 50, 0);
+        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 50, 0, 0);
     }
 
 
@@ -107,8 +110,6 @@ public class Personaje extends Entidad {
         this.experienciaProximoNivel = (int) (this.experienciaProximoNivel * 1.2);
     }
 
-
-    @Override
     public void atacar() {
         if (this.armaEquipada == null || this.contexto == null) {
             return;
@@ -120,6 +121,10 @@ public class Personaje extends Entidad {
                 this.armaEquipada.getTipoArma()
         );
 
+        int danio = this.armaEquipada.getDanio();
+        if (this.getCasilleroActual().getEfecto() == EfectoElemental.CONGELADA) {
+            danio = (int) (danio * 0.8);
+        }
 
         for (Iterador<Casillero> it = casillerosAfectados.iterador(); it.haySiguiente(); it.siguiente()) {
             Casillero c = it.dato();
@@ -127,7 +132,7 @@ public class Personaje extends Entidad {
             if (c != null && c.estaOcupado()) {
                 Entidad ocupante = (Entidad) c.getOcupante();
                 if (ocupante instanceof Monstruo) {
-                    ocupante.recibirDanio(this.armaEquipada.getDanio());
+                    ocupante.recibirDanio(danio);
                 }
             }
         }
@@ -328,8 +333,11 @@ public class Personaje extends Entidad {
         this.inventario = inv;
     }
 
-    public void setDireccion(Direccion direccion) {
-        this.direccion = direccion;
+    public void setDireccion(Direccion direccion) { this.direccion = direccion; }
 
-    }
+    public Inventario getInventario() { return this.inventario; }
+
+    public int getOro() { return this.oro; }
+
+    public void setOro(int oro) { this.oro = oro; }
 }

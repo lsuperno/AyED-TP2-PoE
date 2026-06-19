@@ -5,6 +5,7 @@ import org.ayed.poe.entidad.Monstruo;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.objetos.TipoArma;
 import org.ayed.tda.matriz.Matriz;
+import org.ayed.tda.grafo.Grafo;
 import org.ayed.tda.lista.Lista;
 
 import java.util.Random;
@@ -12,6 +13,7 @@ import java.util.Random;
 public class Mazmorra implements ContextoDeAtaque {
 
     private final Matriz<Casillero> mapa;
+    private Grafo<Casillero> visitables;
     private final Random rand;
     private final Casillero[] entradas;
     private final Casillero[] salidas;
@@ -21,6 +23,7 @@ public class Mazmorra implements ContextoDeAtaque {
      */
     private Mazmorra() {
         this.mapa = new Matriz<>(20, 20);
+        this.visitables = new Grafo<>();
         this.rand = new Random();
         this.entradas = new Casillero[2];
         this.salidas = new Casillero[2];
@@ -34,6 +37,7 @@ public class Mazmorra implements ContextoDeAtaque {
         nueva.generarNivel();
         nueva.asignarPuertas(nueva.entradas, Direccion.SUR, true);
         nueva.generarSalidaAleatoria();
+        nueva.cargarVisitables();
         return nueva;
     }
 
@@ -46,6 +50,7 @@ public class Mazmorra implements ContextoDeAtaque {
         nueva.generarNivel();
         nueva.conectarConHabitacionAnterior(salidasAnteriores);
         nueva.generarSalidaAleatoria();
+        nueva.cargarVisitables();
         return nueva;
     }
 
@@ -118,6 +123,74 @@ public class Mazmorra implements ContextoDeAtaque {
                 mapa.asignar(filaInicio + i, colInicio + j, new Casillero(filaInicio + i, colInicio + j, terreno, efecto));
             }
         }
+    }
+    
+    /**
+     * Carga un grafo que contiene como vertices a aquellos casilleros que son caminables.
+     * 
+     */
+    private void cargarVisitables()
+    {
+    	for(int i = 1; i < 19; i++)
+    	{
+    		for(int j = 1; j < 19; j++)
+    		{
+    			Casillero actual = this.obtenerCasillero(i, j);
+    			if(actual.esCaminable())
+    			{
+    				this.visitables.agregarVertice(actual);
+    			}
+    		}
+    	}
+    	
+    	for(int i = 1; i < 19; i++)
+    	{
+    		for(int j = 1; j < 19; j++)
+    		{
+    			Casillero actual = this.obtenerCasillero(i, j);
+    			if(actual.esCaminable())
+    			{
+        			Casillero derecha = this.obtenerCasillero(i, j + 1);
+        			Casillero abajo = this.obtenerCasillero(i + 1, j);
+        			this.conectarCasillerosVisitables(actual, derecha);
+    				this.conectarCasillerosVisitables(actual, abajo);
+    			}
+    		}
+    	}
+    }
+    
+    /**
+     * Conecta a un vertice con otro, y le pone una arista de 1 o de 4 dependiendo de si el casillero próximo
+     * o en el que se está parado es elemental.
+     * 
+     * @param actual
+     * @param proximo
+     */
+    private void conectarCasillerosVisitables(Casillero actual, Casillero proximo)
+    {
+    	if(proximo.esCaminable())
+    	{
+    		int pesoArista;
+    		if(actual.getEfecto() == EfectoElemental.NINGUNO && proximo.getEfecto() == EfectoElemental.NINGUNO)
+    		{
+    			pesoArista = 1;
+    		}
+    		else
+    		{
+    			pesoArista = 4;
+    		}
+    		this.visitables.agregarArista(actual, proximo, pesoArista);
+    	}
+    }
+    
+    /**
+     * Obtiene el grafo de casilleros caminables.
+     * 
+     * @return El grafo 'visitables'
+     */
+    public Grafo<Casillero> getVisitables()
+    {
+    	return visitables;
     }
 
     private Casillero obtenerCasilleroInicio() {

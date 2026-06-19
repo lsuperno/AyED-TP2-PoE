@@ -73,4 +73,8 @@ public class Arma extends Item {
         int altoRandom = random.nextInt(4) + 1;
         return new Arma(id, Rareza.RARO, tipoArmaRandom, danioRandom);
     }
+
+    public String toString(){
+        return this.tipoArma.toString();
+    }
 }

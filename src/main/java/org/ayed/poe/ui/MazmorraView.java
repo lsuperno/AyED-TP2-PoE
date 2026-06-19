@@ -55,6 +55,22 @@ public class MazmorraView {
         scene.setOnKeyPressed(event -> {
             Personaje jugador = juego.getJugador();
             switch (event.getCode()) {
+                case W:
+                    juego.procesarMovimientoDelJugador('w');
+                    juego.procesarTurnoDeMonstruos();
+                    break;
+                case S:
+                    juego.procesarMovimientoDelJugador('s');
+                    juego.procesarTurnoDeMonstruos();
+                    break;
+                case A:
+                    juego.procesarMovimientoDelJugador('a');
+                    juego.procesarTurnoDeMonstruos();
+                    break;
+                case D:
+                    juego.procesarMovimientoDelJugador('d');
+                    juego.procesarTurnoDeMonstruos();
+                    break;
                 case UP:
                     jugador.setDireccion(Direccion.NORTE);
                     break;
@@ -69,8 +85,18 @@ public class MazmorraView {
                     break;
                 case SPACE:
                     juego.procesarAtaqueDelJugador();
-                    //juego.procesarTurnoDeMonstruos();
+                    juego.procesarTurnoDeMonstruos();
                     break;
+                case E:
+                    if (jugador.getCasilleroActual().tieneLoot()) {
+                        try {
+                            jugador.getInventario().colocarItem(jugador.getCasilleroActual().getLoot());
+                            jugador.getCasilleroActual().setLoot(null);
+                            System.out.println(jugador.getInventario());
+                        } catch (Exception e) {
+                            System.out.println("No hay espacio disponible en el inventario");
+                        }
+                    }
                 default:
                     break;
             }
@@ -201,11 +227,11 @@ public class MazmorraView {
                 }
 
                 if (casillero.estaOcupado()) {
-                     if (casillero.getOcupante() instanceof Monstruo) {
+                    if (casillero.getOcupante() instanceof Monstruo) {
                         color = Color.PURPLE;
                     } else if (casillero.getOcupante() instanceof Personaje) {
-                         color = Color.BLUE;
-                     }
+                        color = Color.BLUE;
+                    }
                 } else if (casillero.isEsEntrada()) {
                     color = Color.WHITE;
                 } else if (casillero.isEsSalida()) {

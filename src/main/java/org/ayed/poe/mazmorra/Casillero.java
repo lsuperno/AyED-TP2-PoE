@@ -1,5 +1,6 @@
 package org.ayed.poe.mazmorra;
 
+import org.ayed.poe.Item;
 import org.ayed.poe.entidad.Entidad;
 import org.ayed.poe.entidad.Monstruo;
 import org.ayed.poe.entidad.Personaje;
@@ -13,7 +14,7 @@ public class Casillero {
     private boolean esSalida;
     private EfectoElemental efecto;
     private Entidad ocupante;
-    // private Item loot;  para poner después el item dropeado por un mob
+    private Item loot;
 
 
     /**
@@ -145,6 +146,12 @@ public class Casillero {
         this.esSalida = esSalida;
     }
 
+    public void setLoot(Item itemLoot) { this.loot = itemLoot; }
+
+    public Item getLoot() { return this.loot; }
+
+    public boolean tieneLoot() { return this.loot != null; }
+
 
     public Object getOcupante() {
         return this.ocupante;
@@ -163,6 +170,9 @@ public class Casillero {
         }
         if (this.esSalida) {
             return "S";
+        }
+        if (tieneLoot()) {
+            return "L";
         }
         if (this.terreno == TipoTerreno.PARED) {
             return "P";
