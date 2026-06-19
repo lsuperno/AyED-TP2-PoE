@@ -5,22 +5,21 @@ import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
 
-
-// AGREGAR TRANSFERENCIA DESDE ITEMS EQUIPADOS
-// CAMBIAR GUARDADO Y CARGA PARA USAR JSON
-
 public class Escondite {
-    private static final int ANCHO = 12;
-    private static final int ALTO = 12;
-    private static final int ORO_COMPRA = 5;
-    private static final int MAX_PESTANIAS = 3;
+    private final int ANCHO = 12;
+    private final int ALTO = 12;
+    private final int ORO_COMPRA = 15;
+    private final int MAX_PESTANIAS = 3;
+    private final int COMPRA_EXITOSA = 0;
+    private final int ERROR_ORO_INSUFICIENTE = -1;
+    private final int ERROR_LIMITE_PESTANIAS = -2;
     
     private Lista<Inventario> alijo;
     private Inventario pestaniaActual;
     private int pestaniasCompradas;
     
     public Escondite(){
-        this.alijo = new Lista();
+        this.alijo = new Lista<>();
         this.alijo.agregar(new Inventario(ANCHO, ALTO));
         this.pestaniasCompradas = 1;
         this.pestaniaActual = alijo.dato(0);
@@ -104,14 +103,19 @@ public class Escondite {
     /**
      * Agrega una nueva pestania al inventario.
      * 
-     * @param oro Obtenido por el jugador. No puede ser menor a 0.
+     * @param oro Obtenido por el jugador
+     * @return 0 si no hay ningun error. -1 si no tiene oro suficiente. -2 si se alcanzo el limite de pestanias.
      */
-    public void comprarPestania(int oro){
-        if(oro < ORO_COMPRA) return; // AGREGAR EXCEPCIONES
-        if(this.pestaniasCompradas >= MAX_PESTANIAS) return;
-        
+    public int comprarPestania(int oro){
+        if(oro < ORO_COMPRA){
+            return ERROR_ORO_INSUFICIENTE;
+        }
+        if(this.pestaniasCompradas >= MAX_PESTANIAS){
+            return ERROR_LIMITE_PESTANIAS;
+        }
         this.alijo.agregar(new Inventario(ANCHO, ALTO));
         this.pestaniasCompradas++;
+        return COMPRA_EXITOSA;
     }
     
     /**
@@ -124,7 +128,7 @@ public class Escondite {
         this.pestaniaActual = this.alijo.dato(indice);
     }
     
-    //getters
+    //GETTERS
     
     public Inventario getPestaniaActual(){
         return this.pestaniaActual;
