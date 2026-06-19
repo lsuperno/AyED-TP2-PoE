@@ -329,7 +329,7 @@ public class ArbolView extends VBox {
      * MANÁ: Azul
      * PROTECCIÓN: Amarillo
      * CUALQUIER OTRO: Gris
-     * NULL = Blanco
+     * NULL = Gris
      * 
      * @param atributo Atributo a ser evaluado
      * @param adquirida Boolean que dice si está adquirida o no la pasiva
