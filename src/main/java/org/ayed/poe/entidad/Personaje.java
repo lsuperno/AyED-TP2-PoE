@@ -328,4 +328,9 @@ public class Personaje extends Entidad {
     public int getOro() { return this.oro; }
 
     public void setOro(int oro) { this.oro = oro; }
+    
+    public ArbolDeHabilidades getArbolDeHabilidades()
+    {
+    	return this.arbolDeHabilidades;
+    }
 }

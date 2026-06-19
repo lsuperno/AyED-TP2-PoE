@@ -248,4 +248,9 @@ public class ArbolDeHabilidades {
 	public Conjunto<Pasiva> getPasivasAdquiridas() {
 		return adquiridas;
 	}
+	
+	public Grafo<Pasiva> getGrafo()
+	{
+		return this.grafo;
+	}
 }
