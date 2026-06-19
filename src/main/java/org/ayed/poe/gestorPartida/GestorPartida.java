@@ -4,7 +4,6 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.Vector;
 
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
@@ -31,15 +30,14 @@ public class GestorPartida {
     private Escondite escondite;
     private Personaje personaje;
 
-    //CAMBIAR A PRIVATE
-    public record ArmaT(TipoArma tipoArma, int danio){};
-    public record ArmaduraT(int defensa, TipoArmadura tipoArmadura){};
-    public record ItemT(int id, int anclaX, int anclaY, int ancho, int altura, Rareza rareza, boolean esArma, ArmaT datosArma, ArmaduraT datosArmadura) {};
-    public record InventarioT(ItemT[] items) {};
-    public record EquipamientoT(ItemT armaEquipada, ItemT casco, ItemT peto, ItemT guantes, ItemT pantalones, ItemT botas) {};
-    public record PersonajeT(InventarioT invJugador, EquipamientoT equipados, int nivel, int vidaMax, int manaMax, int exp, int expProxNivel, int puntosHabilidad) {};
-    public record EsconditeT(InventarioT[] alijo, int pestaniasCompradas) {};
-    public record EstadoPartidaT(PersonajeT personaje, EsconditeT escondite) {};
+    private record ArmaT(TipoArma tipoArma, int danio){};
+    private record ArmaduraT(int defensa, TipoArmadura tipoArmadura){};
+    private record ItemT(int id, int anclaX, int anclaY, int ancho, int altura, Rareza rareza, boolean esArma, ArmaT datosArma, ArmaduraT datosArmadura) {};
+    private record InventarioT(ItemT[] items) {};
+    private record EquipamientoT(ItemT armaEquipada, ItemT casco, ItemT peto, ItemT guantes, ItemT pantalones, ItemT botas) {};
+    private record PersonajeT(InventarioT invJugador, EquipamientoT equipados, int nivel, int vidaMax, int manaMax, int exp, int expProxNivel, int puntosHabilidad, int oro) {};
+    private record EsconditeT(InventarioT[] alijo, int pestaniasCompradas) {};
+    private record EstadoPartidaT(PersonajeT personaje, EsconditeT escondite) {};
 
     public GestorPartida(Escondite escondite, Personaje personaje){
         this.escondite = escondite;
@@ -63,32 +61,14 @@ public class GestorPartida {
     public void guardarPartida(String ruta, Personaje jugador, Escondite escondite){
         Gson gson = new Gson();
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ruta))) {
-            InventarioT invT = mapearInventario(jugador.getInventario());
 
-            ItemT arma = mapearAItemT(jugador.getArmaEquipada(), ARMA_EQUIPADA, ARMA_EQUIPADA);
-            ItemT casco = mapearAItemT(jugador.getCasco(),ARMA_EQUIPADA, ARMA_EQUIPADA);
-            ItemT peto = mapearAItemT(jugador.getPeto(), ARMA_EQUIPADA, ARMA_EQUIPADA);
-            ItemT guantes = mapearAItemT(jugador.getGuantes(), ARMA_EQUIPADA, ARMA_EQUIPADA);
-            ItemT pantalones = mapearAItemT(jugador.getPantalones(), ARMA_EQUIPADA, ARMA_EQUIPADA);
-            ItemT botas = mapearAItemT(jugador.getBotas(), ARMA_EQUIPADA, ARMA_EQUIPADA);
-            int nivel = jugador.getNivel();
-            int vidaMax = jugador.getVidaMaxima();
-            int manaMax = jugador.getManaMaximo();
-            int exp = jugador.getExperienciaActual();
-            int expProxNivel = jugador.getExperienciaProximoNivel();
-            int puntosHabilidad = jugador.getPuntosHabilidad();
-            
-            EquipamientoT equipT = new EquipamientoT(arma, casco, peto, guantes, pantalones, botas);
-
-            PersonajeT jugadorT = new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad);
-
+            PersonajeT jugadorT = mapearAPersonajeT(personaje);
             InventarioT[] alijo = new InventarioT[escondite.getPestaniasCompradas()];
             for(int i = 0; i < escondite.getPestaniasCompradas(); i++){
                 escondite.cambiarPestania(i);
                 alijo[i] = mapearInventario(escondite.getPestaniaActual());
             }
             EsconditeT esconditeT = new EsconditeT(alijo, escondite.getPestaniasCompradas());
-
             EstadoPartidaT guardado = new EstadoPartidaT(jugadorT, esconditeT);
 
             gson.toJson(guardado, writer);
@@ -125,15 +105,53 @@ public class GestorPartida {
         }
         return null;
     }
+
+    /**
+     * 
+     * @param jugador
+     * @return
+     */
+    private PersonajeT mapearAPersonajeT(Personaje jugador){
+
+        ItemT arma = mapearItemT(jugador.getArmaEquipada(), ARMA_EQUIPADA, ARMA_EQUIPADA);
+        ItemT casco = mapearItemT(jugador.getCasco(),ARMA_EQUIPADA, ARMA_EQUIPADA);
+        ItemT peto = mapearItemT(jugador.getPeto(), ARMA_EQUIPADA, ARMA_EQUIPADA);
+        ItemT guantes = mapearItemT(jugador.getGuantes(), ARMA_EQUIPADA, ARMA_EQUIPADA);
+        ItemT pantalones = mapearItemT(jugador.getPantalones(), ARMA_EQUIPADA, ARMA_EQUIPADA);
+        ItemT botas = mapearItemT(jugador.getBotas(), ARMA_EQUIPADA, ARMA_EQUIPADA);
+        EquipamientoT equipT = new EquipamientoT(arma, casco, peto, guantes, pantalones, botas);
+
+        int nivel = jugador.getNivel();
+        int vidaMax = jugador.getVidaMaxima();
+        int manaMax = jugador.getManaMaximo();
+        int exp = jugador.getExperienciaActual();
+        int expProxNivel = jugador.getExperienciaProximoNivel();
+        int puntosHabilidad = jugador.getPuntosHabilidad();
+        int oro = jugador.getOro();
+        InventarioT invT = mapearInventario(jugador.getInventario());
+        PersonajeT jugadorT = new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, oro);
+
+        return jugadorT;
+    }
     
+    /**
+     * 
+     * @param personajeT
+     * @return
+     */
     private Personaje reconstruirPersonaje(PersonajeT personajeT){
         Inventario inv = reconstruirInventario(personajeT.invJugador.items, ANCHO_INV_PJ, ALTO_INV_PJ);
-        Personaje personaje = new Personaje(personajeT.nivel, personajeT.vidaMax, personajeT.manaMax, null, personajeT.exp, personajeT.expProxNivel, personajeT.puntosHabilidad);
+        Personaje personaje = new Personaje(personajeT.nivel, personajeT.vidaMax, personajeT.manaMax, null, personajeT.exp, personajeT.expProxNivel, personajeT.puntosHabilidad, personajeT.oro);
         equiparPersonaje(personajeT.equipados, personaje);
         personaje.setInventario(inv);
         return personaje;
     }
 
+    /**
+     * 
+     * @param equipamiento
+     * @param personaje
+     */
     private void equiparPersonaje(EquipamientoT equipamiento, Personaje personaje){
         personaje.setArmaEquipada((Arma)reconstruirItem(equipamiento.armaEquipada));
         personaje.setCasco((Armadura)reconstruirItem(equipamiento.casco));
@@ -206,7 +224,7 @@ public class GestorPartida {
                 Item item = inv.obtenerItem(x, y);
                 if (item != null && !inv.idYaGuardado(idsGuardados, item.getId())) {
                     Inventario.Coordenada ancla = inv.encontrarAnclaItem(item.getId());
-                    invTemporal.agregar(mapearAItemT(item, ancla.x(), ancla.y()));
+                    invTemporal.agregar(mapearItemT(item, ancla.x(), ancla.y()));
                     idsGuardados.agregar(item.getId());
                 }
             }
@@ -227,16 +245,16 @@ public class GestorPartida {
      * @param y
      * @return
      */
-    private static ItemT mapearAItemT(Item item, int x, int y){
-        ItemT itemFinal;
+    private static ItemT mapearItemT(Item item, int x, int y){
+        ItemT itemFinal = null;
         if(item instanceof Arma arma){
             ArmaT datosArma = new ArmaT(arma.getTipoArma(), arma.getDanio());
-            return itemFinal = new ItemT(arma.getId(), x, y, item.getAncho(), item.getAlto(), transformarRareza(arma.getRareza()), true, datosArma, null);
+            itemFinal = new ItemT(arma.getId(), x, y, item.getAncho(), item.getAlto(), mapearRareza(arma.getRareza()), true, datosArma, null);
         }else if(item instanceof Armadura armadura){
             ArmaduraT datosArmadura = new ArmaduraT(armadura.getDefensa(), armadura.getTipoArmadura());
-            return itemFinal = new ItemT(armadura.getId(), x, y, item.getAncho(), item.getAlto(), transformarRareza(armadura.getRareza()), false, null, datosArmadura);
+            itemFinal = new ItemT(armadura.getId(), x, y, item.getAncho(), item.getAlto(), mapearRareza(armadura.getRareza()), false, null, datosArmadura);
         }
-        return null;
+        return itemFinal;
     }
 
     /**
@@ -244,7 +262,7 @@ public class GestorPartida {
      * @param valor
      * @return
      */
-    private static Rareza transformarRareza(int valor){
+    private static Rareza mapearRareza(int valor){
         switch(valor){
             case 0:
                 return Rareza.NORMAL;
