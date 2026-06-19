@@ -85,20 +85,21 @@ public class GestorPartida {
      * personaje y escondite segun corresponda.
      * 
      * @param ruta Direccion del archivo creado por el metodo 'guardarPartida()'.
-     * @return Objeto 'GestorPartida' con los datos del juego. En caso de error devuelve null.
+     * @throws IllegalArgumentException si hubo error al cargar.
+     * @return Objeto 'GestorPartida' con los datos del juego.
      */
     public GestorPartida cargarPartida(String ruta){
-        try{
+        try {
             EstadoPartidaT estado = cargarPartidaSerializada(ruta);
             if (estado == null) {
                 throw new IllegalArgumentException("Archivo de guardado corrupto o inexistente.");
             }
             Escondite esc = reconstruirEscondite(estado.escondite);
             Personaje personaje = reconstruirPersonaje(estado.personaje);
-            return new GestorPartida(esc, personaje);
-        }catch(Exception e){
-            System.err.println("Error al cargar la partida: " + e.getMessage());
-            return null;
+            
+            return new GestorPartida(esc, personaje);    
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
         }
     }
 
@@ -303,6 +304,14 @@ public class GestorPartida {
             default:
                 return null;
         }
+    }
+
+    public Personaje getPersonaje(){
+        return this.personaje;
+    }
+
+    public Escondite getEscondite(){
+        return this.escondite;
     }
 
 }

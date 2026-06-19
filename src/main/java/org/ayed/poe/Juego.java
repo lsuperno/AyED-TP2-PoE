@@ -2,6 +2,8 @@ package org.ayed.poe;
 
 import org.ayed.poe.entidad.Monstruo;
 import org.ayed.poe.entidad.Personaje;
+import org.ayed.poe.escondite.Escondite;
+import org.ayed.poe.gestorPartida.GestorPartida;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.poe.mazmorra.EfectoElemental;
@@ -17,8 +19,15 @@ import java.util.Random;
  * Esta clase contiene la lógica pura del juego y no depende de ninguna interfaz de usuario.
  */
 public class Juego {
+    private final int OPERACION_EXITOSA = 0;
+    private final int ERROR_NO_ESCONDITE = -1;
+    private final int ERROR_CARGADO = -2;
+    private final int ERROR_GUARDADO = -3;
+
     private Mazmorra mazmorraActual;
     private Personaje jugador;
+    private Escondite escondite;
+    private GestorPartida gestor;
     private Lista<Monstruo> monstruosVivos;
     private int turnos;
     private int idItems = 0;
@@ -29,6 +38,8 @@ public class Juego {
     public Juego() {
         this.mazmorraActual = Mazmorra.generarMazmorraInicial();
         this.jugador = new Personaje(100, 50, null);
+        this.escondite = new Escondite();
+        this.gestor = new GestorPartida(escondite, jugador);
         this.monstruosVivos = new Lista<>();
         this.jugador.setContexto(this.mazmorraActual);
         this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
@@ -155,6 +166,88 @@ public class Juego {
     		cantidad = -1;
     	}
     	return cantidad;
+    }
+
+    /**
+     * Guarda el progreso actual.
+     * 
+     * @param ruta Donde se va a almacenar el archivo de guardado.
+     * Debe tener extension .json
+     * @return Devuelve 0 si pudo guardar partida.
+     * -1 si el personaje no esta en el escondite.
+     */
+    public int guardarJuego(String ruta, boolean enEscondite){
+        if(!enEscondite){
+            return ERROR_NO_ESCONDITE;
+        }
+        try {
+            this.gestor.guardarPartida(ruta, this.jugador, this.escondite);
+            return OPERACION_EXITOSA;
+        } catch (Exception e) {
+            System.err.println(e.toString());
+            return ERROR_GUARDADO;
+        }
+    }
+
+    /**
+     * Carga los datos del archivo en `ruta`.
+     * 
+     * @param ruta Archivo de guardado.
+     * @return 0 si cargo los datos correctamente.
+     * -2 si ocurrio algun error durante el cargado.
+     */
+    public int cargarJuego(String ruta){
+        try {
+            GestorPartida nuevo = this.gestor.cargarPartida(ruta);
+            this.gestor = nuevo;
+            this.jugador = this.gestor.getPersonaje();
+            this.escondite = this.gestor.getEscondite();
+            this.jugador.setContexto(mazmorraActual);
+            return OPERACION_EXITOSA;
+        } catch (Exception e) {
+            System.err.println(e.toString());
+            return ERROR_CARGADO;
+        }
+    }
+
+    /**
+     * 
+     * @param esEscondite
+     * @param item
+     * @param x
+     * @param y
+     * @return
+     */
+    public int moverDesdeMochilaAlijoCoord(boolean esEscondite, Item item, int x, int y){
+        if(!esEscondite) return ERROR_NO_ESCONDITE;
+        return OPERACION_EXITOSA;
+    }
+
+    public int moverDesdeAlijoMochilaCoord(boolean esEscondite){
+        if(!esEscondite) return ERROR_NO_ESCONDITE;
+        return OPERACION_EXITOSA;
+    }
+
+    public int moverDesdeMochilaAlijoRapido(boolean esEscondite){
+        if(!esEscondite) return ERROR_NO_ESCONDITE;
+        return OPERACION_EXITOSA;
+    }
+
+    public int moverDesdeAlijoMochilaRapido(boolean esEscondite){
+        if(!esEscondite) return ERROR_NO_ESCONDITE;
+        return OPERACION_EXITOSA;
+    }
+
+    //equipar, desequipar, rapido y por arrastre.
+
+    public int moverDesdeEquipadosRapido(boolean esEscondite){
+        if(!esEscondite) return ERROR_NO_ESCONDITE;
+        return OPERACION_EXITOSA;
+    }
+
+    public int moverDesdeEquipadosCoord(boolean esEscondite){
+        if(!esEscondite) return ERROR_NO_ESCONDITE;
+        return OPERACION_EXITOSA;
     }
 
 
