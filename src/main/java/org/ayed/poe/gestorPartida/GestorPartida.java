@@ -39,30 +39,31 @@ public class GestorPartida {
     private record EsconditeT(InventarioT[] alijo, int pestaniasCompradas) {};
     private record EstadoPartidaT(PersonajeT personaje, EsconditeT escondite) {};
 
+    /**
+     * Constructor de la clase GestorPartida.
+     * 
+     * @param escondite escondite del juego.
+     * @param personaje personaje jugable.
+     */
     public GestorPartida(Escondite escondite, Personaje personaje){
         this.escondite = escondite;
         this.personaje = personaje;
     }
 
-    public Personaje getPersonaje(){
-        return this.personaje;
-    }
-
-    public Escondite getEscondite(){
-        return this.escondite;
-    }
-
     /**
+     * Logica principal para el guardado de partida.
+     * Crea un archivo JSON que contiene PersonajeT y EsconditeT
+     * para evitar referencias circulares y simplificar los datos.
      * 
-     * @param ruta
-     * @param jugador
-     * @param escondite
+     * @param ruta Direccion donde se va a crear el archivo de guardado. Tiene que tener extesion ".json"
+     * @param jugador personaje jugable. Debe tener estar correctamente inicializado.
+     * @param escondite escondite del personaje.
      */
     public void guardarPartida(String ruta, Personaje jugador, Escondite escondite){
         Gson gson = new Gson();
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ruta))) {
 
-            PersonajeT jugadorT = mapearAPersonajeT(personaje);
+            PersonajeT jugadorT = mapearAPersonajeT(jugador);
             InventarioT[] alijo = new InventarioT[escondite.getPestaniasCompradas()];
             for(int i = 0; i < escondite.getPestaniasCompradas(); i++){
                 escondite.cambiarPestania(i);
@@ -79,21 +80,35 @@ public class GestorPartida {
     }
 
     /**
+     * Logica principal para el cargado de partida. 
+     * Lee un archivo JSON y reconstruye los datos a
+     * personaje y escondite segun corresponda.
      * 
-     * @param ruta
-     * @return
+     * @param ruta Direccion del archivo creado por el metodo 'guardarPartida()'.
+     * @return Objeto 'GestorPartida' con los datos del juego. En caso de error devuelve null.
      */
     public GestorPartida cargarPartida(String ruta){
-        EstadoPartidaT estado = cargarPartidaSerializada(ruta);
-        Escondite esc = reconstruirEscondite(estado.escondite);
-        Personaje personaje = reconstruirPersonaje(estado.personaje);
-        return new GestorPartida(esc, personaje);
+        try{
+            EstadoPartidaT estado = cargarPartidaSerializada(ruta);
+            if (estado == null) {
+                throw new IllegalArgumentException("Archivo de guardado corrupto o inexistente.");
+            }
+            Escondite esc = reconstruirEscondite(estado.escondite);
+            Personaje personaje = reconstruirPersonaje(estado.personaje);
+            return new GestorPartida(esc, personaje);
+        }catch(Exception e){
+            System.err.println("Error al cargar la partida: " + e.getMessage());
+            return null;
+        }
     }
 
     /**
+     * Toma la ruta de un archivo JSON creado por el metodo "guardarPartida()"
+     * y la transforma a un objeto EstadoPartidaT.
      * 
-     * @param ruta
-     * @return
+     * @param ruta Direccion del archivo creado por el metodo 'guardarPartida()'.
+     * @return Devuelve un objeto EstadoPartidaT con los datos de la partida.
+     * Si ocurre un error devuelve null.
      */
     private EstadoPartidaT cargarPartidaSerializada(String ruta){
         Gson gson = new Gson();
@@ -102,14 +117,15 @@ public class GestorPartida {
             return gestor;
         } catch(Exception e) {
             System.out.println(e.getMessage());
+            return null;
         }
-        return null;
     }
 
     /**
+     * Transforma el objeto Personaje a PersonajeT.
      * 
-     * @param jugador
-     * @return
+     * @param jugador personaje principal. Debe estar correctamente inicializado.
+     * @return PersonajeT mapeado a partir de `jugador`.
      */
     private PersonajeT mapearAPersonajeT(Personaje jugador){
 
@@ -135,9 +151,10 @@ public class GestorPartida {
     }
     
     /**
+     * Transforma un PersonajeT a un Personaje.
      * 
-     * @param personajeT
-     * @return
+     * @param personajeT objeto del personaje obtenido del archivo de guardado.
+     * @return Personaje reconstruido a partir de `personajeT`.
      */
     private Personaje reconstruirPersonaje(PersonajeT personajeT){
         Inventario inv = reconstruirInventario(personajeT.invJugador.items, ANCHO_INV_PJ, ALTO_INV_PJ);
@@ -148,9 +165,10 @@ public class GestorPartida {
     }
 
     /**
+     * Equipa al personaje con los items salidos del archivo de guardado.
      * 
-     * @param equipamiento
-     * @param personaje
+     * @param equipamiento Equipamiento del personaje obtenido del archivo de guardado.
+     * @param personaje Personaje obtenido y reconstruido del archivo de guardado.
      */
     private void equiparPersonaje(EquipamientoT equipamiento, Personaje personaje){
         personaje.setArmaEquipada((Arma)reconstruirItem(equipamiento.armaEquipada));
@@ -162,9 +180,10 @@ public class GestorPartida {
     }
 
     /**
+     * Construye un Escondite a partir de un EsconditeT.
      * 
-     * @param escT
-     * @return
+     * @param escT EsconditeT obtenido del archivo de guardado.
+     * @return Escondite reconstruido a partir de `escT`.
      */
     private Escondite reconstruirEscondite(EsconditeT escT){
         Lista<Inventario> alijo = new Lista<>();
@@ -177,11 +196,12 @@ public class GestorPartida {
     }
 
     /**
+     * Construye un inventario a partir de un vector de items
      * 
-     * @param items
-     * @param ancho
-     * @param alto
-     * @return
+     * @param items Vector de items obtenido a del archivo de guardado.
+     * @param ancho ancho del inventario.
+     * @param alto alto del inventario.
+     * @return Inventario reconstruido a partir del vector `items`.
      */
     private Inventario reconstruirInventario(ItemT[] items, int ancho, int alto){
         Inventario inv = new Inventario(ancho, alto); 
@@ -194,27 +214,31 @@ public class GestorPartida {
     }
 
     /**
+     * Construye un item a partir de un ItemT.
      * 
-     * @param item
-     * @return
+     * Si se crean nuevos tipos de items hay que actualizar las validaciones de este metodo.
+     * 
+     * @param itemT item que se quiere reconstruir.
+     * @return item reconstruido a partir de `itemT`.
      */
-    private Item reconstruirItem(ItemT item){
-        Item itemFinal;
-        if(item == null) return null;
-        if(item.esArma){
-            Arma arma = new Arma(item.id, item.rareza, item.datosArma.tipoArma, item.datosArma.danio);
-            itemFinal = arma;
+    private Item reconstruirItem(ItemT itemT){
+        Item itemReconstruido = null;
+        if(itemT == null) return null;
+        if(itemT.esArma){
+            Arma arma = new Arma(itemT.id, itemT.rareza, itemT.datosArma.tipoArma, itemT.datosArma.danio);
+            itemReconstruido = arma;
         }else{
-            Armadura armadura = new Armadura(item.id, item.ancho, item.altura, item.datosArmadura.defensa, item.rareza, item.datosArmadura.tipoArmadura);
-            itemFinal = armadura;
+            Armadura armadura = new Armadura(itemT.id, itemT.ancho, itemT.altura, itemT.datosArmadura.defensa, itemT.rareza, itemT.datosArmadura.tipoArmadura);
+            itemReconstruido = armadura;
         }
-        return itemFinal;
+        return itemReconstruido;
     }
     
     /**
+     * Transforma un Inventario a un InventarioT.
      * 
-     * @param inv
-     * @return
+     * @param inv inventario que se quiere mapear.
+     * @return InventarioT mapeado a partir de `inv`.
      */
     private static InventarioT mapearInventario(Inventario inv){
         VectorDinamico<ItemT> invTemporal = new VectorDinamico<>();
@@ -239,11 +263,12 @@ public class GestorPartida {
     }
 
     /**
+     * Construte un ItemT a partir de un Item.
      * 
-     * @param item
-     * @param x
-     * @param y
-     * @return
+     * @param item item a mapear.
+     * @param x ubicacion de `item` en el inventario del que proviene. Si esta equipado se usa -1.
+     * @param y ubicacion de `item` en el inventario del que proviene. Si esta equipado se usa -1.
+     * @return ItemT mapeado a partir de `item`.
      */
     private static ItemT mapearItemT(Item item, int x, int y){
         ItemT itemFinal = null;
@@ -258,9 +283,12 @@ public class GestorPartida {
     }
 
     /**
+     * Transforma el numero obtenido por `"item".getRareza()`
+     * y lo pasa a un objeto Rareza.
      * 
-     * @param valor
-     * @return
+     * @param valor rareza obtenida por getRareza().
+     * @return Rareza mapeada si `valor` es un numero de rareza valido.
+     * null en caso de que no lo sea.
      */
     private static Rareza mapearRareza(int valor){
         switch(valor){
