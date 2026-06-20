@@ -3,6 +3,7 @@ package org.ayed.poe.escondite;
 import org.ayed.tda.lista.Lista;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.Inventario;
+import org.ayed.poe.InventarioLlenoException;
 import org.ayed.poe.Item;
 
 public class Escondite {
@@ -92,8 +93,9 @@ public class Escondite {
         if (itemViejo != null) {
             try {
                 invOrigen.colocarItem(itemViejo);
-            } catch (Exception e) {
+            } catch (InventarioLlenoException e) {
                 jugador.getInventario().colocarItem(itemViejo);
+                throw new InventarioLlenoException(e.toString());
             }
         }
     }

@@ -23,6 +23,8 @@ public class Juego {
     private final int ERROR_NO_ESCONDITE = -1;
     private final int ERROR_CARGADO = -2;
     private final int ERROR_GUARDADO = -3;
+    private final int ERROR_TRANSFERENCIA_ITEM = -4;
+    private final int ERROR_INV_LLENO = -5;
 
     private Mazmorra mazmorraActual;
     private Personaje jugador;
@@ -211,43 +213,182 @@ public class Juego {
     }
 
     /**
+     * Transfiere un item desde el inventario a la
+     * pestania actual del alijo, respetando las coordenadas pasadas.
      * 
-     * @param esEscondite
-     * @param item
-     * @param x
-     * @param y
-     * @return
+     * 
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param item item a transferir.
+     * @param x coordenada en X(ancla) del lugar de destino.
+     * @param y coordenada en Y(ancla) del lugar de destino.
+     * @return 0 si se transfirio correctamente a `item`.
+     * -4 si hubo algun error inesperado.
+     * -5 si no se logro la transferencia por falta de espacio.
      */
-    public int moverDesdeMochilaAlijoCoord(boolean esEscondite, Item item, int x, int y){
+    public int moverDesdeInvAAlijoCoord(boolean esEscondite, Item item, int x, int y){
         if(!esEscondite) return ERROR_NO_ESCONDITE;
-        return OPERACION_EXITOSA;
+        try {
+            this.escondite.transferirCoordDesdeInv(this.jugador.getInventario(), this.escondite.getPestaniaActual(), item, x, y);
+            return OPERACION_EXITOSA;
+        } catch (InventarioLlenoException e) {
+            System.err.println(e.toString());
+            return ERROR_INV_LLENO;
+        } catch(Exception e2){
+            System.err.println(e2.toString());
+            return ERROR_TRANSFERENCIA_ITEM;
+        }
     }
 
-    public int moverDesdeAlijoMochilaCoord(boolean esEscondite){
+    /**
+     * Transfiere un item desde la pestania actual del alijo
+     * al inventario del jugador, respetando las coordenadas pasadas.
+     * 
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param item item a transferir.
+     * @param x coordenada en X(ancla) del lugar de destino.
+     * @param y coordenada en Y(ancla) del lugar de destino.
+     * @return 0 si se transfirio correctamente a `item`.
+     * -4 si hubo algun error inesperado.
+     * -5 si no se logro la transferencia por falta de espacio.
+     */
+    public int moverDesdeAlijoAInvCoord(boolean esEscondite, Item item, int x, int y){
         if(!esEscondite) return ERROR_NO_ESCONDITE;
-        return OPERACION_EXITOSA;
+        try {
+            this.escondite.transferirCoordDesdeInv(this.escondite.getPestaniaActual(), this.jugador.getInventario(), item, x, y);
+            return OPERACION_EXITOSA;
+        } catch (InventarioLlenoException e) {
+            System.err.println(e.toString());
+            return ERROR_INV_LLENO;
+        } catch(Exception e2){
+            System.err.println(e2.toString());
+            return ERROR_TRANSFERENCIA_ITEM;
+        }
     }
 
-    public int moverDesdeMochilaAlijoRapido(boolean esEscondite){
+    /**
+     * Transfiere automaticamente un item desde el inventario del jugador
+     * a la pestania actual del alijo, si es que hay espacio.
+     * 
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param item item a transferir.
+     * @return 0 si se transfirio correctamente a `item`.
+     * -4 si hubo algun error inesperado.
+     * -5 si no se logro la transferencia por falta de espacio.
+     */
+    public int moverDesdeInvAAlijoRapido(boolean esEscondite, Item item){
         if(!esEscondite) return ERROR_NO_ESCONDITE;
-        return OPERACION_EXITOSA;
+        try {
+            this.escondite.transferirRapidoDesdeInv(this.jugador.getInventario(), this.escondite.getPestaniaActual(), item);
+            return OPERACION_EXITOSA;
+        } catch (InventarioLlenoException e) {
+            System.err.println(e.toString());
+            return ERROR_INV_LLENO;
+        } catch(Exception e2){
+            System.err.println(e2.toString());
+            return ERROR_TRANSFERENCIA_ITEM;
+        }
     }
 
-    public int moverDesdeAlijoMochilaRapido(boolean esEscondite){
+    /**
+     * Transfiere automaticamente un item desde la pestania actual del alijo
+     * al inventario del jugador, si es que hay espacio.
+     * 
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param item
+     * @return 0 si se transfirio correctamente a `item`.
+     * -4 si hubo algun error inesperado.
+     * -5 si no se logro la transferencia por falta de espacio.
+     */
+    public int moverDesdeAlijoAInvRapido(boolean esEscondite, Item item){
         if(!esEscondite) return ERROR_NO_ESCONDITE;
-        return OPERACION_EXITOSA;
+        try {
+            this.escondite.transferirRapidoDesdeInv(this.escondite.getPestaniaActual(), this.jugador.getInventario(), item);
+            return OPERACION_EXITOSA;
+        } catch (InventarioLlenoException e) {
+            System.err.println(e.toString());
+            return ERROR_INV_LLENO;
+        } catch(Exception e2){
+            System.err.println(e2.toString());
+            return ERROR_TRANSFERENCIA_ITEM;
+        }
     }
 
-    //equipar, desequipar, rapido y por arrastre.
-
-    public int moverDesdeEquipadosRapido(boolean esEscondite){
+    /**
+     * Desequipa un item y lo guarda automaticamente en el inventario, si es que hay espacio.
+     * 
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param slot Ranura del item que se quiere desequipar.
+     * @return 0 si se transfirio correctamente a `item`.
+     * -4 si hubo algun error inesperado.
+     * -5 si no se logro la transferencia por falta de espacio.
+     */
+    public int moverDesdeEquipados(boolean esEscondite, Personaje.Slot slot){
         if(!esEscondite) return ERROR_NO_ESCONDITE;
-        return OPERACION_EXITOSA;
+        try {
+            this.escondite.transferirRapidoDesdeEquipados(this.jugador, this.jugador.getInventario(), slot);
+            return OPERACION_EXITOSA;
+        } catch (InventarioLlenoException e) {
+            try{
+                this.escondite.transferirRapidoDesdeEquipados(this.jugador, this.escondite.getPestaniaActual(), slot);
+                return OPERACION_EXITOSA;
+            }catch(InventarioLlenoException e2){
+                System.err.println(e2.toString());
+                return ERROR_INV_LLENO;
+            }
+        } catch(Exception e2){
+            System.err.println(e2.toString());
+            return ERROR_TRANSFERENCIA_ITEM;
+        }
     }
 
-    public int moverDesdeEquipadosCoord(boolean esEscondite){
+    /**
+     * Equipa automaticamente un item desde el inventario.
+     * Si la ranura esta ocupada y hay espacio, intercambia los items.
+     * 
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param slot Ranura del item que se quiere equipar.
+     * @param item item a equipar.
+     * @return 0 si se transfirio correctamente a `item`.
+     * -4 si hubo algun error inesperado.
+     * -5 si no se logro la transferencia por falta de espacio.
+     */
+    public int moverDesdeInvAEquipados(boolean esEscondite, Personaje.Slot slot, Item item){
         if(!esEscondite) return ERROR_NO_ESCONDITE;
-        return OPERACION_EXITOSA;
+        try {
+            this.escondite.equiparItemDesdeInv(this.jugador, this.jugador.getInventario(), slot, item);
+            return OPERACION_EXITOSA;
+        } catch (InventarioLlenoException e) {
+            System.err.println(e.toString());
+            return ERROR_INV_LLENO;
+        } catch(Exception e2){
+            System.err.println(e2.toString());
+            return ERROR_TRANSFERENCIA_ITEM;
+        }
+    }
+
+    /**
+     * Equipa automaticamente un item desde el alijo.
+     * Si la ranura esta ocupada y hay espacio, intercambia los items.
+     * 
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param slot Ranura del item que se quiere equipar.
+     * @param item item a equipar.
+     * @return 0 si se transfirio correctamente a `item`.
+     * -4 si hubo algun error inesperado.
+     * -5 si no se logro la transferencia por falta de espacio.
+     */
+    public int moverDesdeAlijoAEquipados(boolean esEscondite, Personaje.Slot slot, Item item){
+        if(!esEscondite) return ERROR_NO_ESCONDITE;
+        try {
+            this.escondite.equiparItemDesdeInv(this.jugador, this.escondite.getPestaniaActual(), slot, item);
+            return OPERACION_EXITOSA;
+        } catch (InventarioLlenoException e) {
+            System.err.println(e.toString());
+            return ERROR_INV_LLENO;
+        } catch(Exception e2){
+            System.err.println(e2.toString());
+            return ERROR_TRANSFERENCIA_ITEM;
+        }
     }
 
 
