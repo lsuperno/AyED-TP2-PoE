@@ -19,12 +19,16 @@ import java.util.Random;
  * Esta clase contiene la lógica pura del juego y no depende de ninguna interfaz de usuario.
  */
 public class Juego {
+    private final int PRECIO_PESTANIA = 15;
+    private final int ALIJO_MAX_PESTANIAS = 5;
     private final int OPERACION_EXITOSA = 0;
     private final int ERROR_NO_ESCONDITE = -1;
     private final int ERROR_CARGADO = -2;
     private final int ERROR_GUARDADO = -3;
     private final int ERROR_TRANSFERENCIA_ITEM = -4;
     private final int ERROR_INV_LLENO = -5;
+    private final int ERROR_ORO_INSUFICIENTE = -6;
+    private final int ERROR_PESTANIAS_MAX_ALCANZADAS = -7;
 
     private Mazmorra mazmorraActual;
     private Personaje jugador;
@@ -389,6 +393,38 @@ public class Juego {
             System.err.println(e2.toString());
             return ERROR_TRANSFERENCIA_ITEM;
         }
+    }
+
+    /**
+     * Compra una nueva pestania para el alijo.
+     * 
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
+     * @return 0 si se compro exitosamente la pestania.
+     * -6 si el jugador no tiene oro suficiente.
+     * -7 si ya se tenia el limite de pestanias.
+     */
+    public int comprarPestaniaNueva(boolean esEscondite){
+        if(!esEscondite) return ERROR_NO_ESCONDITE;
+        if(this.escondite.getPestaniasCompradas() >= ALIJO_MAX_PESTANIAS) 
+            return ERROR_PESTANIAS_MAX_ALCANZADAS;
+        int oro = this.jugador.getOro();
+        if(oro >= PRECIO_PESTANIA){
+            this.escondite.comprarPestania();
+            this.jugador.setOro((oro-=PRECIO_PESTANIA));
+            return OPERACION_EXITOSA;
+        }
+        return ERROR_ORO_INSUFICIENTE;
+    }
+
+    /**
+     * Cambia la pestania actual del alijo.
+     * 
+     * @param Escondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param nuevaPestania Debe ser un valor mayor a 0 y menor a ALIJO_MAX_PESTANIAS(5).
+     */
+    private void cambiarPestania(boolean esEscondite, int nuevaPestania){
+        if(!esEscondite) return;
+        this.escondite.cambiarPestania(nuevaPestania);
     }
 
 

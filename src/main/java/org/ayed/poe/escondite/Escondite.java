@@ -9,11 +9,6 @@ import org.ayed.poe.Item;
 public class Escondite {
     private final int ANCHO = 12;
     private final int ALTO = 12;
-    private final int ORO_COMPRA = 15;
-    private final int MAX_PESTANIAS = 3;
-    private final int COMPRA_EXITOSA = 0;
-    private final int ERROR_ORO_INSUFICIENTE = -1;
-    private final int ERROR_LIMITE_PESTANIAS = -2;
     
     private Lista<Inventario> alijo;
     private Inventario pestaniaActual;
@@ -105,19 +100,12 @@ public class Escondite {
     /**
      * Agrega una nueva pestania al inventario.
      * 
-     * @param oro Obtenido por el jugador
+     * @param oro Obtenido por el jugador. Debe ser mayor a 0.
      * @return 0 si no hay ningun error. -1 si no tiene oro suficiente. -2 si se alcanzo el limite de pestanias.
      */
-    public int comprarPestania(int oro){
-        if(oro < ORO_COMPRA){
-            return ERROR_ORO_INSUFICIENTE;
-        }
-        if(this.pestaniasCompradas >= MAX_PESTANIAS){
-            return ERROR_LIMITE_PESTANIAS;
-        }
+    public void comprarPestania(){
         this.alijo.agregar(new Inventario(ANCHO, ALTO));
         this.pestaniasCompradas++;
-        return COMPRA_EXITOSA;
     }
     
     /**
