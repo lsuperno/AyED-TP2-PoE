@@ -94,12 +94,6 @@ public class Juego {
     		
     		if (nuevo != null && nuevo.esCaminable() && !nuevo.estaOcupado()) {
     			jugador.moverseACasillero(nuevo);
-                if (nuevo.isEsSalida()) {
-                    Casillero[] salidas = mazmorraActual.getSalidas();
-                    this.mazmorraActual = Mazmorra.generarMazmorraSiguiente(salidas);
-                    this.jugador.setContexto(this.mazmorraActual);
-                    this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
-                }
     			turnos++;
     		}
     	}
@@ -178,6 +172,20 @@ public class Juego {
         	Monstruo monstruo = iterador.dato();
         	monstruo.accionMonstruo(mazmorraActual, jugador);
         	iterador.siguiente();
+        }
+    }
+
+
+    /**
+     * Verifica si el jugador elimino todos los enemigos de la sala, si es el caso activa las
+     * casillas de salida y cambia la mazmorra actual..
+     */
+    public void activarSalida() {
+        if (jugador.getCasilleroActual().isEsSalida() && this.monstruosVivos.vacio()) {
+            Casillero[] salidas = mazmorraActual.getSalidas();
+            this.mazmorraActual = Mazmorra.generarMazmorraSiguiente(salidas);
+            this.jugador.setContexto(this.mazmorraActual);
+            this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
         }
     }
 

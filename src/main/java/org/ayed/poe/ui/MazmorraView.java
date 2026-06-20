@@ -58,18 +58,22 @@ public class MazmorraView {
                 case W:
                     juego.procesarMovimientoDelJugador('w');
                     juego.procesarTurnoDeMonstruos();
+                    juego.activarSalida();
                     break;
                 case S:
                     juego.procesarMovimientoDelJugador('s');
                     juego.procesarTurnoDeMonstruos();
+                    juego.activarSalida();
                     break;
                 case A:
                     juego.procesarMovimientoDelJugador('a');
                     juego.procesarTurnoDeMonstruos();
+                    juego.activarSalida();
                     break;
                 case D:
                     juego.procesarMovimientoDelJugador('d');
                     juego.procesarTurnoDeMonstruos();
+                    juego.activarSalida();
                     break;
                 case UP:
                     jugador.setDireccion(Direccion.NORTE);
