@@ -9,6 +9,7 @@ import org.ayed.poe.objetos.Arma;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;
+import org.ayed.poe.Item;
 
 
 public class Personaje extends Entidad {
@@ -31,6 +32,10 @@ public class Personaje extends Entidad {
     private Armadura guantes;
     private Armadura pantalones;
     private Armadura botas;
+    
+    public enum Slot {
+        ARMA, CASCO, PETO, GUANTES, PANTALONES, BOTAS
+    }
 
     /**
      * Constructor de Personaje.
@@ -132,6 +137,89 @@ public class Personaje extends Entidad {
             }
         }
     }
+    
+    /**
+     * Valida que el item pasado por parametro sea Armadura.
+     * 
+     * @param item item a validar.
+     */
+    private void validarArmadura(Item item){
+        if(!(item instanceof Armadura)){
+            throw new IllegalArgumentException("Ranura equivocada");
+        }
+    }
+    
+    /**
+     * Valida que se quiera equipar el item en la ranura correcta y lo equipa.
+     * 
+     * @param slot Ranura del personaje donde se quiere colocar el item.
+     * @param item Item a colocar. No puede ser nulo.
+     * @return Item que estaba previamente equipado.
+     */
+    public Item equiparItem(Slot slot, Item item){
+        Item itemViejo = null;
+        switch(slot){
+            case ARMA: 
+                if(!(item instanceof Arma)) throw new IllegalArgumentException("No se puede colocar este item como arma.");
+                itemViejo = this.armaEquipada;
+                this.armaEquipada = (Arma) item;
+                break;
+            case CASCO: 
+                validarArmadura(item);
+                itemViejo = this.casco;
+                this.casco = (Armadura) item;
+                break;
+            case PETO: 
+                validarArmadura(item);
+                itemViejo = this.peto;
+                this.peto = (Armadura) item;
+                break;
+            case GUANTES: 
+                validarArmadura(item);
+                itemViejo = this.guantes;
+                this.guantes = (Armadura) item;
+                break;
+            case PANTALONES: 
+                validarArmadura(item);
+                itemViejo = this.pantalones;
+                this.pantalones = (Armadura) item;
+                break;
+            case BOTAS: 
+                validarArmadura(item);
+                itemViejo = this.botas;
+                this.botas = (Armadura) item;
+                break;
+        }
+        return itemViejo;
+    }
+    
+    /**
+     * Quita un item equipado y lo coloca en el inventario destino.
+     * 
+     * @param slot Pieza equipada que se quiera remover.
+     * @param destino inventario donde va a ser movido el item si hay lugar.
+     */
+    public void desequiparItem(Slot slot, Inventario destino){
+        Item item = null;
+        switch(slot){
+            case ARMA: item = this.armaEquipada; break;
+            case CASCO: item = this.casco; break;
+            case PETO: item = this.peto; break;
+            case GUANTES: item = this.guantes; break;
+            case PANTALONES: item = this.pantalones; break;
+            case BOTAS: item = this.botas; break;
+        }
+        if(item == null) return;
+        destino.colocarItem(item);
+        switch(slot){
+            case ARMA: this.armaEquipada = null; break;
+            case CASCO: this.casco = null; break;
+            case PETO: this.peto = null; break;
+            case GUANTES: this.guantes = null; break;
+            case PANTALONES: this.pantalones = null; break;
+            case BOTAS: this.botas = null; break;
+        }
+    }
 
     public void gastarMana(int manaGastado){
         this.manaActual -= manaGastado;
@@ -147,6 +235,18 @@ public class Personaje extends Entidad {
 
     public int getNivel() {
         return nivel;
+    }
+
+    public int getExperienciaActual(){
+        return this.experienciaActual;
+    }
+
+    public int getExperienciaProximoNivel(){
+        return this.experienciaProximoNivel;
+    }
+
+    public int getPuntosHabilidad(){
+        return this.puntosHabilidad;
     }
 
     public void setNivel(int nivel) {
@@ -231,6 +331,10 @@ public class Personaje extends Entidad {
 
     public Direccion getDireccion() {
         return direccion;
+    }
+
+    public void setInventario(Inventario inv){
+        this.inventario = inv;
     }
 
     public void setDireccion(Direccion direccion) { this.direccion = direccion; }

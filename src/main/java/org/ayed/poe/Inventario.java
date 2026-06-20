@@ -15,7 +15,7 @@ public class Inventario {
     private final int alto;
     private final Matriz<Item> inventario;
 
-    private record Coordenada(int x, int y) {
+    public record Coordenada(int x, int y) {
     }
 
     /**
@@ -270,7 +270,7 @@ public class Inventario {
      * @param id  El ID a verificar.
      * @return true si el ID ya fue guardado, false en caso contrario.
      */
-    private boolean idYaGuardado(VectorDinamico<Integer> ids, int id) {
+    public boolean idYaGuardado(VectorDinamico<Integer> ids, int id) {
         for (int i = 0; i < ids.tamanio(); i++) {
             if (ids.obtener(i) == id) {
                 return true;
@@ -378,7 +378,7 @@ public class Inventario {
      * @param id El ID del item a buscar.
      * @return Un objeto Coordenada con las coordenadas del ancla (x, y), o null si no se encuentra el item.
      */
-    private Coordenada encontrarAnclaItem(int id) {
+    public Coordenada encontrarAnclaItem(int id) {
         for (int y = 0; y < alto; y++) {
             for (int x = 0; x < ancho; x++) {
                 Item item = inventario.elemento(x, y);
