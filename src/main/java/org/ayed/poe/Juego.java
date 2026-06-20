@@ -35,41 +35,25 @@ public class Juego {
         this.turnos = 0;
     }
 
-    // --- Métodos de Lógica de Juego (para ser llamados por la interfaz) ---
 
     /**
-     * Procesa la acción de ataque del jugador, y luego gestiona las consecuencias,
-     * como la muerte de monstruos y la ganancia de experiencia.
+     * Procesa la acción de ataque del jugador y, si es necesario, elimina monstruos vivos.
      */
     public void procesarAtaqueDelJugador() {
         if (jugador == null || !jugador.estaVivo()) {
             return;
         }
-        
-
-        if(jugador.getArmaEquipada().getTipoArma() == TipoArma.VARITA && jugador.getManaActual() >= 3){
+        if (jugador.getArmaEquipada().getTipoArma() == TipoArma.VARITA && jugador.getManaActual() >= 3) {
             jugador.gastarMana(3);
             jugador.atacar();
-        }else{
+        } else {
             jugador.atacar();
         }
-
         Iterador<Monstruo> iterador = (Iterador<Monstruo>) monstruosVivos.iterador();
         while (iterador.haySiguiente()) {
             Monstruo monstruo = iterador.dato();
             if (!monstruo.estaVivo()) {
-
-                jugador.ganarExperiencia(monstruo.getXpOtorgada());
-                System.out.println("¡Has derrotado a un monstruo! Ganas " + monstruo.getXpOtorgada() + " de experiencia.");
-                System.out.println(monstruo.getDificultad() + " dificultad");
-                this.idItems++;
-                Item loot = monstruo.generarLoot(idItems);
-                monstruo.getCasilleroActual().setLoot(loot);
-                generarOro();
-
-                if (monstruo.getCasilleroActual() != null) {
-                    monstruo.getCasilleroActual().removerOcupante();
-                }
+                eliminarMonstruo(monstruo);
                 iterador.eliminar();
             } else {
                 iterador.siguiente();
@@ -153,6 +137,23 @@ public class Juego {
 
 
     /**
+     * Función encargada de la eliminación de un monstruo. Esta otorga exp, oro y mana al jugador, además
+     * de generar un item aleatorio en la posición del monstruo que va a ser eliminado y removido de su
+     * casillero
+     * @param monstruo monstruo que se va a eliminar.
+     */
+    private void eliminarMonstruo(Monstruo monstruo) {
+        jugador.ganarExperiencia(monstruo.getXpOtorgada());
+        generarOro();
+        this.idItems++;
+        Item loot = monstruo.generarLoot(idItems);
+        monstruo.getCasilleroActual().setLoot(loot);
+        jugador.sumarMana(5);
+        monstruo.getCasilleroActual().removerOcupante();
+    }
+
+
+    /**
      * Genera una cantidad de oro random entre 5 y 15 y lo suma a la cantidad total de oro del jugador.
      */
     private void generarOro() {
@@ -162,8 +163,7 @@ public class Juego {
     }
 
     /**
-     * Procesa el turno de todas las entidades no jugables (monstruos).
-     * (Este método será llamado después de cada acción del jugador).
+     * Procesa el turno de todos los monstruos vivos en la mazmorra.
      */
     public void procesarTurnoDeMonstruos() {
         Iterador<Monstruo> iterador = this.monstruosVivos.iterador();
@@ -178,7 +178,7 @@ public class Juego {
 
     /**
      * Verifica si el jugador elimino todos los enemigos de la sala, si es el caso activa las
-     * casillas de salida y cambia la mazmorra actual..
+     * casillas de salida y cambia la mazmorra actual.
      */
     public void activarSalida() {
         if (jugador.getCasilleroActual().isEsSalida() && this.monstruosVivos.vacio()) {
@@ -189,7 +189,6 @@ public class Juego {
         }
     }
 
-    // --- Getters (para que la interfaz pueda "leer" el estado del juego y renderizarlo) ---
 
     /**
      * @return La mazmorra actual, que contiene el mapa del nivel.

@@ -137,6 +137,14 @@ public class Personaje extends Entidad {
         this.manaActual -= manaGastado;
     }
 
+    public void sumarMana(int manaSumada){
+        if (this.manaActual + manaSumada > this.manaMaximo) {
+            this.manaActual = this.manaMaximo;
+        } else {
+            this.manaActual += manaSumada;
+        }
+    }
+
     public int getNivel() {
         return nivel;
     }
