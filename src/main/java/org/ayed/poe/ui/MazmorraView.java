@@ -3,7 +3,6 @@ package org.ayed.poe.ui;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.*;
@@ -11,7 +10,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.ayed.poe.Juego;
-import org.ayed.poe.ArbolDeHabilidades;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.poe.mazmorra.Mazmorra;
@@ -48,32 +46,13 @@ public class MazmorraView {
         centerContainer.getChildren().addAll(glossary, panel);
         root.setCenter(centerContainer);
 
-        HBox bottomBar = createBottomBar();
-        root.setBottom(bottomBar);
+
 
         actualizarAreaDeAtaque();
         actualizarVista();
     }
 
-    private HBox createBottomBar() {
-        HBox bottomBar = new HBox();
-        bottomBar.setPadding(new Insets(10));
-        bottomBar.setAlignment(Pos.CENTER);
-        bottomBar.setBackground(new Background(new BackgroundFill(Color.rgb(20, 20, 20), CornerRadii.EMPTY, Insets.EMPTY)));
 
-        Button btnArbol = new Button("Árbol de Habilidades");
-        btnArbol.setOnAction(e -> {
-            ArbolDeHabilidades arbol = juego.getJugador().getArbolDeHabilidades();
-            Stage arbolStage = new Stage();
-            arbolStage.setTitle("Árbol de Habilidades");
-            ArbolView arbolView = new ArbolView(arbolStage, arbol, juego.getJugador());
-            arbolStage.setScene(new Scene(arbolView, 1150, 650));
-            arbolStage.show();
-        });
-
-        bottomBar.getChildren().add(btnArbol);
-        return bottomBar;
-    }
 
     public Scene createScene() {
         Scene scene = new Scene(root);
