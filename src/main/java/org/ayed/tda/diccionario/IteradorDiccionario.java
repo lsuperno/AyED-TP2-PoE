@@ -39,7 +39,7 @@ public class IteradorDiccionario<C, V> implements Iterador<Tupla<C, V>> {
         {
             Lista<Tupla<C, V>> listaActual = this.datos.obtener(this.indiceVector);
             
-            if (listaActual != null && this.indiceLista <= listaActual.tamanio()) 
+            if (listaActual != null && this.indiceLista < listaActual.tamanio())
             {
                 this.actual = listaActual.dato(this.indiceLista);
             }

@@ -82,13 +82,7 @@ public class Main extends Application {
             System.out.println("Función 'Ir al escondite' en desarrollo.");
         });
 
-        Button btnIrAlArbol = new Button("Ir al arbol de habilidades");
-        btnIrAlArbol.setOnAction(e -> {
-            // implementar a futuro
-            System.out.println("Función 'Ir al arbol de habilidades' en desarrollo.");
-        });
-
-        layout.getChildren().addAll(btnIrAMazmorra, btnIrAlEscondite, btnIrAlArbol);
+        layout.getChildren().addAll(btnIrAMazmorra, btnIrAlEscondite);
         return new Scene(layout);
     }
 }

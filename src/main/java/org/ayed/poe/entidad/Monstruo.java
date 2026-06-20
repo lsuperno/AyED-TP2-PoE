@@ -106,7 +106,6 @@ public class Monstruo extends Entidad {
     private void alertarMonstruo(Personaje jugador) {
         if (detectarJugador(jugador)) {
             this.alertado = true;
-            System.out.println("Monstruo alertado");
         }
     }
 
@@ -175,11 +174,6 @@ public class Monstruo extends Entidad {
     	if(!caminoOptimo.dato(1).estaOcupado())
     	{
     		this.moverseACasillero(caminoOptimo.dato(1));
-    		System.out.println(caminoOptimo.tamanio());
-    	}
-    	for(int i = 0; i < caminoOptimo.tamanio(); i++)
-    	{
-    		System.out.println("Casillero" + caminoOptimo.dato(i).getColumna() + " - " + caminoOptimo.dato(i).getFila());
     	}
     }
     

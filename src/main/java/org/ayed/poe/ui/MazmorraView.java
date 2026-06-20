@@ -23,7 +23,7 @@ public class MazmorraView {
 
     private Juego juego;
     private Stage stage;
-    private GridPane gridPane;
+    private GridPane panel;
     private final int TILE_SIZE = 32;
     private Lista<Casillero> areaDeAtaque;
     private BorderPane root;
@@ -32,8 +32,8 @@ public class MazmorraView {
     public MazmorraView(Stage stage, Juego juego) {
         this.stage = stage;
         this.juego = juego;
-        this.gridPane = new GridPane();
-        this.gridPane.setAlignment(Pos.CENTER);
+        this.panel = new GridPane();
+        this.panel.setAlignment(Pos.CENTER);
         this.areaDeAtaque = new Lista<>();
         this.root = new BorderPane();
         this.statusBar = createStatusBar();
@@ -43,12 +43,16 @@ public class MazmorraView {
         centerContainer.setAlignment(Pos.CENTER);
         centerContainer.setBackground(new Background(new BackgroundFill(Color.DARKSLATEGRAY, CornerRadii.EMPTY, Insets.EMPTY)));
         VBox glossary = createGlossary();
-        centerContainer.getChildren().addAll(glossary, gridPane);
+        centerContainer.getChildren().addAll(glossary, panel);
         root.setCenter(centerContainer);
+
+
 
         actualizarAreaDeAtaque();
         actualizarVista();
     }
+
+
 
     public Scene createScene() {
         Scene scene = new Scene(root);
@@ -87,7 +91,7 @@ public class MazmorraView {
                 case RIGHT:
                     jugador.setDireccion(Direccion.ESTE);
                     break;
-                case SPACE:
+                case F:
                     juego.procesarAtaqueDelJugador();
                     juego.procesarTurnoDeMonstruos();
                     break;
@@ -212,7 +216,7 @@ public class MazmorraView {
 
     private void actualizarVista() {
         actualizarStatusBar();
-        gridPane.getChildren().clear();
+        panel.getChildren().clear();
         Mazmorra mazmorra = juego.getMazmorraActual();
         for (int i = 0; i < 20; i++) {
             for (int j = 0; j < 20; j++) {
@@ -256,7 +260,7 @@ public class MazmorraView {
                 tileLabel.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
                 tileLabel.setTextFill(Color.BLACK);
 
-                gridPane.add(tileLabel, j, i);
+                panel.add(tileLabel, j, i);
             }
         }
     }

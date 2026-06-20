@@ -1,12 +1,17 @@
 package org.ayed.poe.entidad;
 
+import org.ayed.poe.ArbolDeHabilidades;
 import org.ayed.poe.ContextoDeAtaque;
 import org.ayed.poe.Inventario;
+import org.ayed.poe.Pasiva;
 import org.ayed.poe.armadura.Armadura;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.objetos.Arma;
 import org.ayed.poe.mazmorra.Direccion;
+import org.ayed.poe.pasivas.TipoAtributo;
+import org.ayed.poe.pasivas.TipoModificador;
+import org.ayed.tda.conjunto.Conjunto;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;
 import org.ayed.poe.Item;
@@ -16,14 +21,20 @@ public class Personaje extends Entidad {
     private int nivel;
     private int experienciaActual;
     private int experienciaProximoNivel;
-    private int puntosHabilidad;
     private int oro;
-    private int proteccion;
-    private int manaMaximo;
-    private int manaActual;
+
     private Direccion direccion;
     private Inventario inventario;
     private ContextoDeAtaque contexto;
+    private ArbolDeHabilidades arbolDeHabilidades;
+
+
+    private int vidaMaximaBase;
+    private int vidaActual;
+    private int manaMaximoBase;
+    private int manaActual;
+    private int danioArma;
+    private int proteccion;
 
 
     private Arma armaEquipada;
@@ -52,18 +63,23 @@ public class Personaje extends Entidad {
         this.nivel = nivel;
         this.experienciaActual = experienciaActual;
         this.experienciaProximoNivel = experienciaProximoNivel;
-        this.puntosHabilidad = puntosHabilidad;
+
         this.oro = oro;
         this.proteccion = 0;
-        this.manaMaximo = manaMaximo;
+        this.vidaMaximaBase = vidaMaxima;
+        this.vidaActual = vidaMaxima;
+        this.manaMaximoBase = manaMaximo;
         this.manaActual = manaMaximo;
-        this.contexto = null; // Se asignará después con setContexto()
+        this.contexto = null;
 
-        this.direccion = Direccion.ESTE;
+        this.direccion = Direccion.NORTE;
 
         this.inventario = new Inventario(12, 12);
+        this.arbolDeHabilidades = new ArbolDeHabilidades();
+        this.arbolDeHabilidades.setPuntosDisponibles(puntosHabilidad);
 
         this.armaEquipada = Arma.generarArmaNormal(1);
+        this.danioArma = this.armaEquipada.getDanio();
         this.casco = null;
         this.peto = null;
         this.guantes = null;
@@ -79,7 +95,81 @@ public class Personaje extends Entidad {
      * @param casilleroInicial casillero inicial del personaje.
      */
     public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
-        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 50, 0, 0);
+        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0);
+    }
+
+    public void aprenderHabilidad(int pasivaId) {
+        arbolDeHabilidades.asignarPasiva(pasivaId);
+        recalcularAtributos();
+    }
+
+    public void olvidarHabilidad(int pasivaId) {
+        Pasiva pasiva = arbolDeHabilidades.getPasivaPorId(pasivaId);
+        if (pasiva != null) {
+            arbolDeHabilidades.desasignarPasiva(pasiva);
+            recalcularAtributos();
+        }
+    }
+
+    private void recalcularAtributos() {
+
+        setVidaMaxima(vidaMaximaBase);
+        setManaMaximo(manaMaximoBase);
+        this.danioArma = this.armaEquipada.getDanio();
+
+        Conjunto<Pasiva> pasivas = arbolDeHabilidades.getPasivasAdquiridas();
+        System.out.println("pasivas: " + pasivas.tamanio());
+        for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
+            Pasiva pasiva = it.dato();
+            if (pasiva.getTipoModificador() == TipoModificador.PORCENTAJE) {
+                aplicarPasiva(pasiva);
+            }
+        }
+
+
+        for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
+            Pasiva pasiva = it.dato();
+            if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
+                aplicarPasiva(pasiva);
+            }
+        }
+
+
+        setVidaActual(getVidaMaxima());
+        setManaActual(getManaMaximo());
+    }
+
+    private void aplicarPasiva(Pasiva pasiva) {
+        TipoAtributo atributo = pasiva.getAtributo();
+        double valor = pasiva.getValor();
+
+        switch (atributo) {
+            case VIDA:
+                if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
+                    setVidaMaxima(getVidaMaxima() + (int) valor);
+                } else {
+                    setVidaMaxima(getVidaMaxima() + (int) (vidaMaximaBase * (valor / 100.0)));
+                }
+                break;
+            case MANA:
+                if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
+                    setManaMaximo(getManaMaximo() + (int) valor);
+                } else {
+                    setManaMaximo(getManaMaximo() + (int) (manaMaximoBase * (valor / 100.0)));
+                }
+                break;
+            case PROTECCION:
+                 setProteccion(getProteccion() + (int) valor);
+                break;
+            case DANIO:
+                if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
+                    this.danioArma += (int) valor;
+                } else {
+                    this.danioArma += (int) (this.armaEquipada.getDanio() * (valor / 100.0));
+                }
+                break;
+
+        }
     }
 
 
@@ -102,13 +192,16 @@ public class Personaje extends Entidad {
     private void subirNivel() {
         this.experienciaActual -= this.experienciaProximoNivel;
         this.nivel++;
-        this.puntosHabilidad++;
-        this.setVidaMaxima(this.getVidaMaxima() + 10);
-        this.manaMaximo += 5;
-        this.setVidaActual(this.getVidaMaxima());
-        this.manaActual = this.manaMaximo;
-        this.experienciaProximoNivel = (int) (this.experienciaProximoNivel * 1.2);
+        arbolDeHabilidades.setPuntosDisponibles(arbolDeHabilidades.getPuntosDisponibles() + 1);
+        this.vidaMaximaBase += 10;
+        this.vidaActual = vidaMaximaBase;
+        this.manaMaximoBase += 5;
+        this.manaActual = manaMaximoBase;
+        this.experienciaProximoNivel += 50;
+        recalcularAtributos();
     }
+
+
 
     public void atacar() {
         if (this.armaEquipada == null || this.contexto == null) {
@@ -126,7 +219,8 @@ public class Personaje extends Entidad {
             danio = (int) (danio * 0.8);
         }
 
-        for (Iterador<Casillero> it = casillerosAfectados.iterador(); it.haySiguiente(); it.siguiente()) {
+        Iterador<Casillero> it = casillerosAfectados.iterador();
+        while (it.haySiguiente()) {
             Casillero c = it.dato();
 
             if (c != null && c.estaOcupado()) {
@@ -135,6 +229,7 @@ public class Personaje extends Entidad {
                     ocupante.recibirDanio(danio);
                 }
             }
+            it.siguiente();
         }
     }
     
@@ -221,8 +316,9 @@ public class Personaje extends Entidad {
         }
     }
 
+
     public void gastarMana(int manaGastado){
-        this.manaActual -= manaGastado;
+        setManaActual(getManaActual() - manaGastado);
     }
 
     public void sumarMana(int manaSumada){
@@ -262,11 +358,11 @@ public class Personaje extends Entidad {
     }
 
     public int getManaMaximo() {
-        return manaMaximo;
+        return this.manaMaximoBase;
     }
 
     public void setManaMaximo(int manaMaximo) {
-        this.manaMaximo = manaMaximo;
+        this.manaMaximoBase = manaMaximo;
     }
 
     public int getManaActual() {
@@ -283,6 +379,8 @@ public class Personaje extends Entidad {
 
     public void setArmaEquipada(Arma armaEquipada) {
         this.armaEquipada = armaEquipada;
+        this.danioArma = armaEquipada.getDanio();
+        recalcularAtributos();
     }
 
     public Armadura getCasco() {
@@ -344,4 +442,9 @@ public class Personaje extends Entidad {
     public int getOro() { return this.oro; }
 
     public void setOro(int oro) { this.oro = oro; }
+    
+    public ArbolDeHabilidades getArbolDeHabilidades()
+    {
+    	return this.arbolDeHabilidades;
+    }
 }
