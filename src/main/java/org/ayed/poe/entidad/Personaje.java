@@ -90,7 +90,7 @@ public class Personaje extends Entidad {
      * @param casilleroInicial casillero inicial del personaje.
      */
     public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
-        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 50, 0, 0);
+        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0);
     }
 
     public void aprenderHabilidad(int pasivaId) {
@@ -113,7 +113,7 @@ public class Personaje extends Entidad {
         this.danioArma = this.armaEquipada.getDanio();
 
         Conjunto<Pasiva> pasivas = arbolDeHabilidades.getPasivasAdquiridas();
-
+        System.out.println("pasivas: " + pasivas.tamanio());
         for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
             Pasiva pasiva = it.dato();
             if (pasiva.getTipoModificador() == TipoModificador.PORCENTAJE) {
@@ -214,7 +214,8 @@ public class Personaje extends Entidad {
             danio = (int) (danio * 0.8);
         }
 
-        for (Iterador<Casillero> it = casillerosAfectados.iterador(); it.haySiguiente(); it.siguiente()) {
+        Iterador<Casillero> it = casillerosAfectados.iterador();
+        while (it.haySiguiente()) {
             Casillero c = it.dato();
 
             if (c != null && c.estaOcupado()) {
@@ -223,6 +224,7 @@ public class Personaje extends Entidad {
                     ocupante.recibirDanio(danio);
                 }
             }
+            it.siguiente();
         }
     }
 

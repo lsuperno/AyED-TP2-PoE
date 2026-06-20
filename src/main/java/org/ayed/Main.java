@@ -8,8 +8,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.ayed.poe.Juego;
 import org.ayed.poe.ui.MazmorraView;
-import org.ayed.poe.ui.ArbolView;
-import org.ayed.poe.ArbolDeHabilidades;
 
 /**
  * Clase principal para la interfaz gráfica con JavaFX.
@@ -84,16 +82,7 @@ public class Main extends Application {
             System.out.println("Función 'Ir al escondite' en desarrollo.");
         });
 
-        Button btnIrAlArbol = new Button("Ir al arbol de habilidades");
-        btnIrAlArbol.setOnAction(e -> {
-        	ArbolDeHabilidades arbolJugador = juego.getJugador().getArbolDeHabilidades();
-            Scene menuScene = btnIrAlArbol.getScene(); 
-            ArbolView arbolView = new ArbolView(primaryStage, menuScene, arbolJugador);
-            Scene escenaArbol = new Scene(arbolView, 1150, 650);
-            primaryStage.setScene(escenaArbol);
-        });
-
-        layout.getChildren().addAll(btnIrAMazmorra, btnIrAlEscondite, btnIrAlArbol);
+        layout.getChildren().addAll(btnIrAMazmorra, btnIrAlEscondite);
         return new Scene(layout);
     }
 }

@@ -12,6 +12,7 @@ import javafx.scene.shape.Line;
 import javafx.stage.Stage;
 import org.ayed.poe.ArbolDeHabilidades;
 import org.ayed.poe.Pasiva;
+import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.pasivas.TipoAtributo;
 import org.ayed.tda.grafo.BuscadorCamino;
 import org.ayed.tda.grafo.Heuristica;
@@ -19,11 +20,11 @@ import org.ayed.tda.grafo.HeuristicaArbol;
 import org.ayed.tda.lista.Lista;
 import java.util.Map;
 import java.util.HashMap;
+import org.ayed.poe.Juego;
 
 public class ArbolView extends VBox {
 
     private Stage primaryStage;
-    private Scene menuScene;
     private ArbolDeHabilidades arbolLogico;
     private Pane lienzoGrafo;
     private Label lblPuntos;
@@ -31,18 +32,18 @@ public class ArbolView extends VBox {
     private VBox panelInfoInferior;
     private Pasiva pasivaSeleccionada;
     private Map<Integer, javafx.geometry.Point2D> posicionesEstaticas;
+    Personaje personaje;
 
     /**
      * Constructor de la vista del árbol de pasivas.
-     * 
-     * @param primaryStage La ventana principal de la aplicación donde se renderiza el juego.
-     * @param menuScene La escena correspondiente al menú principal, guardada para permitir el regreso.
+     *
+     * @param primaryStage La ventana de la vista del árbol (se cierra al presionar "Volver").
      * @param arbolLogico El arbol de habilidades del jugador
      */
-    public ArbolView(Stage primaryStage, Scene menuScene, ArbolDeHabilidades arbolLogico) {
+    public ArbolView(Stage primaryStage, ArbolDeHabilidades arbolLogico, Personaje personaje) {
         this.primaryStage = primaryStage;
-        this.menuScene = menuScene;
         this.arbolLogico = arbolLogico;
+        this.personaje = personaje;
         
         this.setStyle("-fx-background-color: #243135;"); 
         this.setAlignment(Pos.CENTER);
@@ -104,7 +105,7 @@ public class ArbolView extends VBox {
         Button btnVolver = new Button("Volver al Menú");
         btnVolver.setStyle("-fx-background-color: #14191b; -fx-text-fill: white; -fx-border-color: #55666a;");
         btnVolver.setPrefWidth(150);
-        btnVolver.setOnAction(e -> primaryStage.setScene(menuScene));
+        btnVolver.setOnAction(e -> primaryStage.close());
 
         panel.getChildren().addAll(lblPuntos, txtFlowDetalle, btnVolver);
         return panel;
@@ -250,6 +251,7 @@ public class ArbolView extends VBox {
         Circle nodoVisual = new Circle(x, y, 15);
         boolean yaAdquirida = arbolLogico.getPasivasAdquiridas().contiene(p);
 
+
         if (p.getId() == 1) {
             nodoVisual.setFill(Color.web("#14191b")); 
             nodoVisual.setStroke(Color.WHITE);
@@ -284,8 +286,8 @@ public class ArbolView extends VBox {
 
             if (e.getClickCount() == 2) {
                 if (!arbolLogico.getPasivasAdquiridas().contiene(p)) {
-                    arbolLogico.asignarPasiva(p.getId());
-                    refrescarPantalla(); 
+                    personaje.aprenderHabilidad(p.getId());
+                    refrescarPantalla();
                 }
             }
         });

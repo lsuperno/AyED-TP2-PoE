@@ -3,6 +3,7 @@ package org.ayed.poe.ui;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.*;
@@ -10,6 +11,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.ayed.poe.Juego;
+import org.ayed.poe.ArbolDeHabilidades;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.poe.mazmorra.Mazmorra;
@@ -23,7 +25,7 @@ public class MazmorraView {
 
     private Juego juego;
     private Stage stage;
-    private GridPane gridPane;
+    private GridPane panel;
     private final int TILE_SIZE = 32;
     private Lista<Casillero> areaDeAtaque;
     private BorderPane root;
@@ -32,8 +34,8 @@ public class MazmorraView {
     public MazmorraView(Stage stage, Juego juego) {
         this.stage = stage;
         this.juego = juego;
-        this.gridPane = new GridPane();
-        this.gridPane.setAlignment(Pos.CENTER);
+        this.panel = new GridPane();
+        this.panel.setAlignment(Pos.CENTER);
         this.areaDeAtaque = new Lista<>();
         this.root = new BorderPane();
         this.statusBar = createStatusBar();
@@ -43,11 +45,34 @@ public class MazmorraView {
         centerContainer.setAlignment(Pos.CENTER);
         centerContainer.setBackground(new Background(new BackgroundFill(Color.DARKSLATEGRAY, CornerRadii.EMPTY, Insets.EMPTY)));
         VBox glossary = createGlossary();
-        centerContainer.getChildren().addAll(glossary, gridPane);
+        centerContainer.getChildren().addAll(glossary, panel);
         root.setCenter(centerContainer);
+
+        HBox bottomBar = createBottomBar();
+        root.setBottom(bottomBar);
 
         actualizarAreaDeAtaque();
         actualizarVista();
+    }
+
+    private HBox createBottomBar() {
+        HBox bottomBar = new HBox();
+        bottomBar.setPadding(new Insets(10));
+        bottomBar.setAlignment(Pos.CENTER);
+        bottomBar.setBackground(new Background(new BackgroundFill(Color.rgb(20, 20, 20), CornerRadii.EMPTY, Insets.EMPTY)));
+
+        Button btnArbol = new Button("Árbol de Habilidades");
+        btnArbol.setOnAction(e -> {
+            ArbolDeHabilidades arbol = juego.getJugador().getArbolDeHabilidades();
+            Stage arbolStage = new Stage();
+            arbolStage.setTitle("Árbol de Habilidades");
+            ArbolView arbolView = new ArbolView(arbolStage, arbol, juego.getJugador());
+            arbolStage.setScene(new Scene(arbolView, 1150, 650));
+            arbolStage.show();
+        });
+
+        bottomBar.getChildren().add(btnArbol);
+        return bottomBar;
     }
 
     public Scene createScene() {
@@ -83,7 +108,7 @@ public class MazmorraView {
                 case RIGHT:
                     jugador.setDireccion(Direccion.ESTE);
                     break;
-                case SPACE:
+                case F:
                     juego.procesarAtaqueDelJugador();
                     juego.procesarTurnoDeMonstruos();
                     break;
@@ -208,7 +233,7 @@ public class MazmorraView {
 
     private void actualizarVista() {
         actualizarStatusBar();
-        gridPane.getChildren().clear();
+        panel.getChildren().clear();
         Mazmorra mazmorra = juego.getMazmorraActual();
         for (int i = 0; i < 20; i++) {
             for (int j = 0; j < 20; j++) {
@@ -252,7 +277,7 @@ public class MazmorraView {
                 tileLabel.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
                 tileLabel.setTextFill(Color.BLACK);
 
-                gridPane.add(tileLabel, j, i);
+                panel.add(tileLabel, j, i);
             }
         }
     }
