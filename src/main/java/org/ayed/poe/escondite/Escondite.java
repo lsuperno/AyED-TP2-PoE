@@ -100,7 +100,6 @@ public class Escondite {
     /**
      * Agrega una nueva pestania al inventario.
      * 
-     * @param oro Obtenido por el jugador. Debe ser mayor a 0.
      * @return 0 si no hay ningun error. -1 si no tiene oro suficiente. -2 si se alcanzo el limite de pestanias.
      */
     public void comprarPestania(){
