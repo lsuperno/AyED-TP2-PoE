@@ -30,12 +30,12 @@ public class MazmorraView {
     private Juego juego;
     private Stage stage;
     private GridPane panel;
-    private final int TILE_SIZE = 43;
+    private final int TAMANIO_BALDOSA = 43;
     private boolean mostrarSpriteAtaque = false;
     private Lista<Casillero> areaDeAtaque;
     private BorderPane root;
     private StackPane sceneRoot;
-    private HBox statusBar;
+    private HBox barraStatus;
     private final Runnable goToEscondite;
     private final Runnable reiniciarPartida;
 
@@ -48,13 +48,13 @@ public class MazmorraView {
         this.panel.setAlignment(Pos.CENTER);
         this.areaDeAtaque = new Lista<>();
         this.root = new BorderPane();
-        this.statusBar = createStatusBar();
-        root.setTop(statusBar);
+        this.barraStatus = createStatusBar();
+        root.setTop(barraStatus);
 
         HBox centerContainer = new HBox(20);
         centerContainer.setAlignment(Pos.CENTER);
         centerContainer.setBackground(new Background(new BackgroundFill(Color.DARKSLATEGRAY, CornerRadii.EMPTY, Insets.EMPTY)));
-        VBox glossary = createGlossary();
+        VBox glossary = crearGlosario();
         centerContainer.getChildren().addAll(glossary, panel);
         root.setCenter(centerContainer);
 
@@ -63,7 +63,6 @@ public class MazmorraView {
         actualizarAreaDeAtaque();
         actualizarVista();
     }
-
 
 
     public Scene createScene() {
@@ -123,7 +122,6 @@ public class MazmorraView {
                     break;
             }
             actualizarAreaDeAtaque();
-
             actualizarVista();
         });
 
@@ -160,21 +158,21 @@ public class MazmorraView {
     }
 
     private HBox createStatusBar() {
-        HBox statusBar = new HBox(20);
-        statusBar.setPadding(new Insets(10));
-        statusBar.setAlignment(Pos.CENTER);
-        statusBar.setBackground(new Background(new BackgroundFill(Color.rgb(20, 20, 20), CornerRadii.EMPTY, Insets.EMPTY)));
-        return statusBar;
+        HBox barraStatus = new HBox(20);
+        barraStatus.setPadding(new Insets(10));
+        barraStatus.setAlignment(Pos.CENTER);
+        barraStatus.setBackground(new Background(new BackgroundFill(Color.rgb(20, 20, 20), CornerRadii.EMPTY, Insets.EMPTY)));
+        return barraStatus;
     }
 
     private void actualizarStatusBar() {
-        statusBar.getChildren().clear();
+        barraStatus.getChildren().clear();
         Personaje jugador = juego.getJugador();
 
         // Level
-        Label levelLabel = new Label("Nivel: " + jugador.getNivel());
-        levelLabel.setFont(new Font("Arial", 18));
-        levelLabel.setTextFill(Color.WHITE);
+        Label etiquetaNivel = new Label("Nivel: " + jugador.getNivel());
+        etiquetaNivel.setFont(new Font("Arial", 18));
+        etiquetaNivel.setTextFill(Color.WHITE);
 
         // Health Bar
         VBox healthBox = createStatBar("Vida", jugador.getVidaActual(), jugador.getVidaMaxima(), Color.RED);
@@ -188,23 +186,23 @@ public class MazmorraView {
         Button btnSalir = new Button("Salir del juego");
         btnSalir.setOnAction(e -> System.exit(0));
 
-        statusBar.getChildren().addAll(levelLabel, healthBox, manaBox, btnEscondite, btnSalir);
+        barraStatus.getChildren().addAll(etiquetaNivel, healthBox, manaBox, btnEscondite, btnSalir);
     }
 
     private VBox createStatBar(String name, int currentValue, int maxValue, Color color) {
-        VBox statBox = new VBox(5);
-        statBox.setAlignment(Pos.CENTER_LEFT);
+        VBox cajaEstadisticas = new VBox(5);
+        cajaEstadisticas.setAlignment(Pos.CENTER_LEFT);
 
-        Label label = new Label(name + ": " + currentValue + " / " + maxValue);
-        label.setFont(new Font("Arial", 16));
-        label.setTextFill(Color.WHITE);
+        Label etiqueta = new Label(name + ": " + currentValue + " / " + maxValue);
+        etiqueta.setFont(new Font("Arial", 16));
+        etiqueta.setTextFill(Color.WHITE);
 
         ProgressBar progressBar = new ProgressBar((double) currentValue / maxValue);
         progressBar.setStyle("-fx-accent: " + toHex(color) + ";");
         progressBar.setPrefWidth(200);
 
-        statBox.getChildren().addAll(label, progressBar);
-        return statBox;
+        cajaEstadisticas.getChildren().addAll(etiqueta, progressBar);
+        return cajaEstadisticas;
     }
 
     private String toHex(Color color) {
@@ -214,43 +212,106 @@ public class MazmorraView {
                 (int) (color.getBlue() * 255));
     }
 
-    private VBox createGlossary() {
-        VBox glossary = new VBox(10);
-        glossary.setAlignment(Pos.CENTER_LEFT);
-        glossary.setPadding(new Insets(20));
+    private VBox crearGlosario() {
+        VBox glosario = new VBox(10);
+        glosario.setAlignment(Pos.CENTER_LEFT);
+        glosario.setPadding(new Insets(20));
 
-        glossary.getChildren().add(createGlossaryEntry("M", "Monstruo", Color.PURPLE));
-        glossary.getChildren().add(createGlossaryEntry(" ", "Pared", Color.BLACK));
-        glossary.getChildren().add(createGlossaryEntry("C", "Congelado", Color.LIGHTBLUE));
-        glossary.getChildren().add(createGlossaryEntry("E", "Eléctrico", Color.YELLOW));
-        glossary.getChildren().add(createGlossaryEntry("I", "Incendiado", Color.ORANGE));
-        glossary.getChildren().add(createGlossaryEntry("P", "Entrada", Color.WHITE));
-        glossary.getChildren().add(createGlossaryEntry("S", "Salida", Color.GREEN));
-        glossary.getChildren().add(createGlossaryEntry(" ", "Ataque", Color.RED.interpolate(Color.GRAY, 0.5)));
+        glosario.getChildren().add(crearEntradaGlosario("M", "Monstruo", Color.PURPLE));
+        glosario.getChildren().add(crearEntradaGlosario(" ", "Pared", Color.BLACK));
+        glosario.getChildren().add(crearEntradaGlosario("C", "Congelado", Color.LIGHTBLUE));
+        glosario.getChildren().add(crearEntradaGlosario("E", "Eléctrico", Color.YELLOW));
+        glosario.getChildren().add(crearEntradaGlosario("I", "Incendiado", Color.ORANGE));
+        glosario.getChildren().add(crearEntradaGlosario("P", "Entrada", Color.WHITE));
+        glosario.getChildren().add(crearEntradaGlosario("S", "Salida", Color.GREEN));
+        glosario.getChildren().add(crearEntradaGlosario(" ", "Ataque", Color.RED.interpolate(Color.GRAY, 0.5)));
 
+        Region separator = new Region();
+        separator.setPrefHeight(20);
+        glosario.getChildren().add(separator);
+        Label controlesTitulo = new Label("Controles");
+        controlesTitulo.setFont(new Font("Arial", 18));
+        controlesTitulo.setTextFill(Color.WHITE);
 
-        return glossary;
+        GridPane teclado = new GridPane();
+        teclado.setHgap(5);
+        teclado.setVgap(5);
+        teclado.setAlignment(Pos.CENTER_LEFT);
+
+        Label MovimientoTitulo = new Label("Movimiento");
+        MovimientoTitulo.setFont(new Font("Arial", 12));
+        MovimientoTitulo.setTextFill(Color.GRAY);
+
+        teclado.add(crearCajaTecla("W", "Arriba"), 1, 0);
+        teclado.add(crearCajaTecla("A", "Izq"), 0, 1);
+        teclado.add(crearCajaTecla("S", "Abajo"), 1, 1);
+        teclado.add(crearCajaTecla("D", "Der"), 2, 1);
+
+        teclado.add(crearCajaTecla("I", "Norte"), 1, 2);
+        teclado.add(crearCajaTecla("J", "Oeste"), 0, 3);
+        teclado.add(crearCajaTecla("K", "Sur"), 1, 3);
+        teclado.add(crearCajaTecla("L", "Este"), 2, 3);
+
+        HBox acciones = new HBox(10);
+        acciones.setAlignment(Pos.CENTER_LEFT);
+        acciones.getChildren().addAll(
+                crearCajaTecla("F", "Atacar"),
+                crearCajaTecla("E", "Loot")
+        );
+
+        glosario.getChildren().addAll(controlesTitulo, teclado, acciones);
+        return glosario;
     }
 
-    private HBox createGlossaryEntry(String symbol, String description, Color color) {
-        HBox entry = new HBox(10);
-        entry.setAlignment(Pos.CENTER_LEFT);
+    private HBox crearEntradaGlosario(String symbol, String description, Color color) {
+        HBox entrada = new HBox(10);
+        entrada.setAlignment(Pos.CENTER_LEFT);
 
-        Label symbolLabel = new Label(symbol);
-        symbolLabel.setPrefSize(TILE_SIZE, TILE_SIZE);
-        symbolLabel.setAlignment(Pos.CENTER);
-        symbolLabel.setFont(new Font("Arial", TILE_SIZE / 1.5));
-        symbolLabel.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
-        symbolLabel.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
-        symbolLabel.setTextFill(Color.BLACK);
+        Label etiquetaSimbolo = new Label(symbol);
+        etiquetaSimbolo.setPrefSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
+        etiquetaSimbolo.setAlignment(Pos.CENTER);
+        etiquetaSimbolo.setFont(new Font("Arial", TAMANIO_BALDOSA / 1.5));
+        etiquetaSimbolo.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
+        etiquetaSimbolo.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
+        etiquetaSimbolo.setTextFill(Color.BLACK);
 
-        Label descriptionLabel = new Label(description);
-        descriptionLabel.setFont(new Font("Arial", 16));
-        descriptionLabel.setTextFill(Color.WHITE);
+        Label etiquetaDescripcion = new Label(description);
+        etiquetaDescripcion.setFont(new Font("Arial", 16));
+        etiquetaDescripcion.setTextFill(Color.WHITE);
 
-        entry.getChildren().addAll(symbolLabel, descriptionLabel);
-        return entry;
+        entrada.getChildren().addAll(etiquetaSimbolo, etiquetaDescripcion);
+        return entrada;
     }
+
+
+    private VBox crearCajaTecla(String key, String desc) {
+        VBox caja = new VBox(3);
+        caja.setAlignment(Pos.CENTER);
+
+        Label etiquetaTecla = new Label(key);
+        etiquetaTecla.setPrefSize(35, 35);
+        etiquetaTecla.setAlignment(Pos.CENTER);
+        etiquetaTecla.setFont(new Font("Arial", 14));
+        etiquetaTecla.setTextFill(Color.WHITE);
+        etiquetaTecla.setBackground(new Background(
+                new BackgroundFill(Color.DARKGRAY, new CornerRadii(5), Insets.EMPTY)
+        ));
+        etiquetaTecla.setBorder(new Border(new BorderStroke(
+                Color.BLACK,
+                BorderStrokeStyle.SOLID,
+                new CornerRadii(5),
+                BorderWidths.DEFAULT
+        )));
+
+        Label etiquetaDescripcion = new Label(desc);
+        etiquetaDescripcion.setFont(new Font("Arial", 10));
+        etiquetaDescripcion.setTextFill(Color.WHITE);
+
+        caja.getChildren().addAll(etiquetaTecla, etiquetaDescripcion);
+
+        return caja;
+    }
+
 
     private void actualizarAreaDeAtaque() {
         Personaje jugador = juego.getJugador();
@@ -336,41 +397,41 @@ public class MazmorraView {
                             )
                     );
 
-                    imageView.setFitWidth(TILE_SIZE);
-                    imageView.setFitHeight(TILE_SIZE);
+                    imageView.setFitWidth(TAMANIO_BALDOSA);
+                    imageView.setFitHeight(TAMANIO_BALDOSA);
                     
 
-                    StackPane tile = new StackPane();
-                    tile.setMinSize(TILE_SIZE, TILE_SIZE);
-                    tile.setMaxSize(TILE_SIZE, TILE_SIZE);
-                    tile.setPrefSize(TILE_SIZE, TILE_SIZE);
+                    StackPane baldosa = new StackPane();
+                    baldosa.setMinSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
+                    baldosa.setMaxSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
+                    baldosa.setPrefSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
 
-                    tile.setBackground(new Background(
+                    baldosa.setBackground(new Background(
                             new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
 
-                    tile.setBorder(new Border(
+                    baldosa.setBorder(new Border(
                             new BorderStroke(Color.BLACK,
                                     BorderStrokeStyle.SOLID,
                                     CornerRadii.EMPTY,
                                     BorderWidths.DEFAULT)));
 
-                    tile.getChildren().add(imageView);
+                    baldosa.getChildren().add(imageView);
 
-                    panel.add(tile, j, i);
+                    panel.add(baldosa, j, i);
 
                 } else {
 
-                    Label tileLabel = new Label(casillero.toString());
-                    tileLabel.setMinSize(TILE_SIZE, TILE_SIZE);
-                    tileLabel.setMaxSize(TILE_SIZE, TILE_SIZE);
-                    tileLabel.setPrefSize(TILE_SIZE, TILE_SIZE);
-                    tileLabel.setAlignment(Pos.CENTER);
-                    tileLabel.setFont(new Font("Arial", TILE_SIZE / 1.5));
-                    tileLabel.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
-                    tileLabel.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
-                    tileLabel.setTextFill(Color.BLACK);
+                    Label etiquetaBaldosa = new Label(casillero.toString());
+                    etiquetaBaldosa.setMinSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
+                    etiquetaBaldosa.setMaxSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
+                    etiquetaBaldosa.setPrefSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
+                    etiquetaBaldosa.setAlignment(Pos.CENTER);
+                    etiquetaBaldosa.setFont(new Font("Arial", TAMANIO_BALDOSA / 1.5));
+                    etiquetaBaldosa.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
+                    etiquetaBaldosa.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
+                    etiquetaBaldosa.setTextFill(Color.BLACK);
 
-                    panel.add(tileLabel, j, i);
+                    panel.add(etiquetaBaldosa, j, i);
                 }
             }
         }
