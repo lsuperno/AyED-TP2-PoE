@@ -7,6 +7,10 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.ayed.poe.Juego;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+
+import org.ayed.poe.ui.EsconditeView;
 import org.ayed.poe.ui.MazmorraView;
 
 /**
@@ -17,6 +21,7 @@ public class Main extends Application {
 
     private Stage primaryStage;
     private Juego juego;
+
 
     public static void main(String[] args) {
         launch(args);
@@ -44,6 +49,11 @@ public class Main extends Application {
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
 
+        Image image = new Image(getClass().getResourceAsStream("/images/logo/logo.png"));
+        ImageView logo = new ImageView(image);
+        logo.setFitWidth(300);
+        logo.setPreserveRatio(true);
+
         Button btnEmpezar = new Button("Empezar partida de cero");
         btnEmpezar.setOnAction(e -> {
             // Cuando se aprieta "Empezar", se crea una nueva instancia del juego
@@ -54,35 +64,46 @@ public class Main extends Application {
 
         Button btnCargar = new Button("Cargar partida Guardada");
         btnCargar.setOnAction(e -> {
-            System.out.println("Función 'Cargar partida' en desarrollo.");
+            juego = new Juego();
+            juego.cargarJuego("src/main/resources/partida/partida.json");
+            primaryStage.setScene(createMainMenuScene());
         });
 
-        layout.getChildren().addAll(btnEmpezar, btnCargar);
+        layout.getChildren().addAll(logo ,btnEmpezar, btnCargar);
         return new Scene(layout);
     }
 
     /**
      * Crea la escena del menú principal del juego.
-     * @return La escena con las opciones principales del juego.
+     * El jugador empieza siempre desde el escondite.
      */
     private Scene createMainMenuScene() {
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
 
-        Button btnIrAMazmorra = new Button("Ir a mazmorra");
-        btnIrAMazmorra.setOnAction(e -> {
-            primaryStage.setFullScreen(true);
-            MazmorraView mazmorraView = new MazmorraView(primaryStage, juego);
-            primaryStage.setScene(mazmorraView.createScene());
-        });
+        Button btnEmpezar = new Button("EMPEZAR EL JUEGO");
+        btnEmpezar.setOnAction(e -> irAEscondite());
 
-        Button btnIrAlEscondite = new Button("Ir al escondite");
-        btnIrAlEscondite.setOnAction(e -> {
-            //implementar
-            System.out.println("Función 'Ir al escondite' en desarrollo.");
-        });
-
-        layout.getChildren().addAll(btnIrAMazmorra, btnIrAlEscondite);
+        layout.getChildren().add(btnEmpezar);
         return new Scene(layout);
+    }
+
+    private void irAMazmorra() {
+        juego.reiniciarMazmorra();
+        primaryStage.setFullScreen(true);
+        MazmorraView mazmorraView = new MazmorraView(primaryStage, juego, this::irAEscondite, this::reiniciarPartida);
+        primaryStage.setScene(mazmorraView.createScene());
+    }
+
+    private void reiniciarPartida() {
+        this.juego = null;
+        primaryStage.setFullScreen(false);
+        primaryStage.setScene(createStartScene());
+    }
+
+    private void irAEscondite() {
+        primaryStage.setFullScreen(true);
+        EsconditeView esconditeView = new EsconditeView(primaryStage, juego, this::irAMazmorra);
+        primaryStage.setScene(esconditeView.createScene());
     }
 }

@@ -19,8 +19,8 @@ import java.util.Random;
  * Esta clase contiene la lógica pura del juego y no depende de ninguna interfaz de usuario.
  */
 public class Juego {
-    private final int PRECIO_PESTANIA = 15;
-    private final int ALIJO_MAX_PESTANIAS = 5;
+    private final int PRECIO_PESTANIA = 100;
+    private final int ALIJO_MAX_PESTANIAS = 10;
     private final int OPERACION_EXITOSA = 0;
     private final int ERROR_NO_ESCONDITE = -1;
     private final int ERROR_CARGADO = -2;
@@ -35,8 +35,7 @@ public class Juego {
     private Escondite escondite;
     private GestorPartida gestor;
     private Lista<Monstruo> monstruosVivos;
-    private int turnos;
-    private int idItems = 0;
+    private int cantidadItems = 0;
 
     /**
      * Constructor del juego. Inicializa la mazmorra, el personaje y los monstruos.
@@ -45,11 +44,10 @@ public class Juego {
         this.mazmorraActual = Mazmorra.generarMazmorraInicial();
         this.jugador = new Personaje(100, 50, null);
         this.escondite = new Escondite();
-        this.gestor = new GestorPartida(escondite, jugador);
+        this.gestor = new GestorPartida(escondite, jugador, cantidadItems);
         this.monstruosVivos = new Lista<>();
         this.jugador.setContexto(this.mazmorraActual);
         this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
-        this.turnos = 0;
     }
 
 
@@ -63,7 +61,7 @@ public class Juego {
         if (jugador.getArmaEquipada().getTipoArma() == TipoArma.VARITA && jugador.getManaActual() >= 3) {
             jugador.gastarMana(3);
             jugador.atacar();
-        } else {
+        } else if (jugador.getArmaEquipada().getTipoArma() != TipoArma.VARITA) {
             jugador.atacar();
         }
         Iterador<Monstruo> iterador = (Iterador<Monstruo>) monstruosVivos.iterador();
@@ -76,7 +74,7 @@ public class Juego {
                 iterador.siguiente();
             }
         }
-        turnos++;
+
     }
    
     /**
@@ -95,7 +93,7 @@ public class Juego {
     		
     		if (nuevo != null && nuevo.esCaminable() && !nuevo.estaOcupado()) {
     			jugador.moverseACasillero(nuevo);
-    			turnos++;
+
     		}
     	}
     }
@@ -105,7 +103,7 @@ public class Juego {
      * @param letra ingresada ('w':NORTE, 's':SUR, 'd':ESTE, 'a':OESTE).
      * @return la direccion asignada o null si la letra es invalida.
      */
-    public Direccion letraDeDireccion(char letra) {
+    private Direccion letraDeDireccion(char letra) {
     	char nuevaLetra = Character.toLowerCase(letra);
     	Direccion direccion = null;
     	if (nuevaLetra == 'w') {
@@ -165,7 +163,7 @@ public class Juego {
             return ERROR_NO_ESCONDITE;
         }
         try {
-            this.gestor.guardarPartida(ruta, this.jugador, this.escondite);
+            this.gestor.guardarPartida(ruta, this.jugador, this.escondite, this.cantidadItems);
             return OPERACION_EXITOSA;
         } catch (Exception e) {
             System.err.println(e.toString());
@@ -186,6 +184,7 @@ public class Juego {
             this.gestor = nuevo;
             this.jugador = this.gestor.getPersonaje();
             this.escondite = this.gestor.getEscondite();
+            this.cantidadItems = this.gestor.getCantidadItems();
             this.jugador.setContexto(mazmorraActual);
             return OPERACION_EXITOSA;
         } catch (Exception e) {
@@ -400,7 +399,7 @@ public class Juego {
      * @param Escondite true si el jugador esta en el escondite. False en caso contrario.
      * @param nuevaPestania Debe ser un valor mayor a 0 y menor a ALIJO_MAX_PESTANIAS(5).
      */
-    private void cambiarPestania(boolean esEscondite, int nuevaPestania){
+    public void cambiarPestania(boolean esEscondite, int nuevaPestania){
         if(!esEscondite) return;
         this.escondite.cambiarPestania(nuevaPestania);
     }
@@ -415,8 +414,8 @@ public class Juego {
     private void eliminarMonstruo(Monstruo monstruo) {
         jugador.ganarExperiencia(monstruo.getXpOtorgada());
         generarOro();
-        this.idItems++;
-        Item loot = monstruo.generarLoot(idItems);
+        this.cantidadItems++;
+        Item loot = monstruo.generarLoot(cantidadItems);
         monstruo.getCasilleroActual().setLoot(loot);
         jugador.sumarMana(5);
         monstruo.getCasilleroActual().removerOcupante();
@@ -461,6 +460,17 @@ public class Juego {
 
 
     /**
+     * Genera una nueva mazmorra inicial desde cero y ubica al jugador en ella.
+     * Usar al entrar a la mazmorra desde el escondite.
+     */
+    public void reiniciarMazmorra() {
+        this.monstruosVivos = new Lista<>();
+        this.mazmorraActual = Mazmorra.generarMazmorraInicial();
+        this.jugador.setContexto(this.mazmorraActual);
+        this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
+    }
+
+    /**
      * @return La mazmorra actual, que contiene el mapa del nivel.
      */
     public Mazmorra getMazmorraActual() {
@@ -482,8 +492,10 @@ public class Juego {
     }
 
     /**
-     * @return El número de turnos transcurridos en el juego.
+     * @return El escondite del jugador.
      */
-    public int getTurnos(){return turnos;}
+    public Escondite getEscondite() {
+        return escondite;
+    }
 }
 

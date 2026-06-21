@@ -7,8 +7,8 @@ import java.io.IOException;
 
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
-import org.ayed.poe.armadura.Armadura;
-import org.ayed.poe.armadura.TipoArmadura;
+import org.ayed.poe.objetos.Armadura;
+import org.ayed.poe.objetos.TipoArmadura;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.escondite.Escondite;
 import org.ayed.poe.objetos.Arma;
@@ -29,15 +29,16 @@ public class GestorPartida {
 
     private Escondite escondite;
     private Personaje personaje;
+    private int cantidadItems;
 
     private record ArmaT(TipoArma tipoArma, int danio){};
     private record ArmaduraT(int defensa, TipoArmadura tipoArmadura){};
     private record ItemT(int id, int anclaX, int anclaY, int ancho, int altura, Rareza rareza, boolean esArma, ArmaT datosArma, ArmaduraT datosArmadura) {};
     private record InventarioT(ItemT[] items) {};
     private record EquipamientoT(ItemT armaEquipada, ItemT casco, ItemT peto, ItemT guantes, ItemT pantalones, ItemT botas) {};
-    private record PersonajeT(InventarioT invJugador, EquipamientoT equipados, int nivel, int vidaMax, int manaMax, int exp, int expProxNivel, int puntosHabilidad, int oro) {};
+    private record PersonajeT(InventarioT invJugador, EquipamientoT equipados, int nivel, int vidaMax, int manaMax, int exp, int expProxNivel, int puntosHabilidad, int proteccion, int oro) {};
     private record EsconditeT(InventarioT[] alijo, int pestaniasCompradas) {};
-    private record EstadoPartidaT(PersonajeT personaje, EsconditeT escondite) {};
+    private record EstadoPartidaT(PersonajeT personaje, EsconditeT escondite, int cantidadItems) {};
 
     /**
      * Constructor de la clase GestorPartida.
@@ -45,9 +46,10 @@ public class GestorPartida {
      * @param escondite escondite del juego.
      * @param personaje personaje jugable.
      */
-    public GestorPartida(Escondite escondite, Personaje personaje){
+    public GestorPartida(Escondite escondite, Personaje personaje, int cantidadItems){
         this.escondite = escondite;
         this.personaje = personaje;
+        this.cantidadItems = cantidadItems;
     }
 
     /**
@@ -58,8 +60,9 @@ public class GestorPartida {
      * @param ruta Direccion donde se va a crear el archivo de guardado. Tiene que tener extesion ".json"
      * @param jugador personaje jugable. Debe tener estar correctamente inicializado.
      * @param escondite escondite del personaje.
+     * @param cantidadItems cantidad de items generados.
      */
-    public void guardarPartida(String ruta, Personaje jugador, Escondite escondite){
+    public void guardarPartida(String ruta, Personaje jugador, Escondite escondite, int cantidadItems){
         Gson gson = new Gson();
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ruta))) {
 
@@ -70,7 +73,7 @@ public class GestorPartida {
                 alijo[i] = mapearInventario(escondite.getPestaniaActual());
             }
             EsconditeT esconditeT = new EsconditeT(alijo, escondite.getPestaniasCompradas());
-            EstadoPartidaT guardado = new EstadoPartidaT(jugadorT, esconditeT);
+            EstadoPartidaT guardado = new EstadoPartidaT(jugadorT, esconditeT, cantidadItems);
 
             gson.toJson(guardado, writer);
 
@@ -96,8 +99,9 @@ public class GestorPartida {
             }
             Escondite esc = reconstruirEscondite(estado.escondite);
             Personaje personaje = reconstruirPersonaje(estado.personaje);
+            int cantidadItems = estado.cantidadItems;
             
-            return new GestorPartida(esc, personaje);    
+            return new GestorPartida(esc, personaje, cantidadItems);    
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
@@ -143,12 +147,12 @@ public class GestorPartida {
         int manaMax = jugador.getManaMaximo();
         int exp = jugador.getExperienciaActual();
         int expProxNivel = jugador.getExperienciaProximoNivel();
-        int puntosHabilidad = jugador.getPuntosHabilidad();
+        int puntosHabilidad = jugador.getArbolDeHabilidades().getPuntosDisponibles();
+        int proteccion = jugador.getProteccion();
         int oro = jugador.getOro();
         InventarioT invT = mapearInventario(jugador.getInventario());
-        PersonajeT jugadorT = new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, oro);
 
-        return jugadorT;
+        return new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, proteccion, oro);
     }
     
     /**
@@ -312,6 +316,10 @@ public class GestorPartida {
 
     public Escondite getEscondite(){
         return this.escondite;
+    }
+
+    public int getCantidadItems(){
+        return this.cantidadItems;
     }
 
 }

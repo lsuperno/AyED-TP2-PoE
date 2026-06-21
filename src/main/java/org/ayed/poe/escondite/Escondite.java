@@ -13,23 +13,27 @@ public class Escondite {
     private Lista<Inventario> alijo;
     private Inventario pestaniaActual;
     private int pestaniasCompradas;
+    private int pestaniaActualIndice;
     
     public Escondite(){
         this.alijo = new Lista<>();
         this.alijo.agregar(new Inventario(ANCHO, ALTO));
         this.pestaniasCompradas = 1;
+        this.pestaniaActualIndice = 0;
         this.pestaniaActual = alijo.dato(0);
     }
 
     public Escondite(Lista<Inventario> alijo, int pestaniasCompradas){
         this.alijo = alijo;
         this.pestaniasCompradas = pestaniasCompradas;
+        this.pestaniaActualIndice = 0;
         this.pestaniaActual = alijo.dato(0);
     }
 
     public Escondite(Escondite copia){
         this.alijo = copia.alijo;
         this.pestaniasCompradas = copia.pestaniasCompradas;
+        this.pestaniaActualIndice = 0;
         this.pestaniaActual = alijo.dato(0);
     }
     
@@ -114,6 +118,7 @@ public class Escondite {
      */
     public void cambiarPestania(int indice){
         if(indice < 0 || indice >= this.pestaniasCompradas) return;
+        this.pestaniaActualIndice = indice;
         this.pestaniaActual = this.alijo.dato(indice);
     }
     
@@ -125,6 +130,10 @@ public class Escondite {
     
     public int getPestaniasCompradas(){
         return this.pestaniasCompradas;
+    }
+
+    public int getPestaniaActualIndice(){
+        return this.pestaniaActualIndice;
     }
     
 }
