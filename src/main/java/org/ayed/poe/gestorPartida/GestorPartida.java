@@ -35,7 +35,7 @@ public class GestorPartida {
     private record ItemT(int id, int anclaX, int anclaY, int ancho, int altura, Rareza rareza, boolean esArma, ArmaT datosArma, ArmaduraT datosArmadura) {};
     private record InventarioT(ItemT[] items) {};
     private record EquipamientoT(ItemT armaEquipada, ItemT casco, ItemT peto, ItemT guantes, ItemT pantalones, ItemT botas) {};
-    private record PersonajeT(InventarioT invJugador, EquipamientoT equipados, int nivel, int vidaMax, int manaMax, int exp, int expProxNivel, int puntosHabilidad, int oro) {};
+    private record PersonajeT(InventarioT invJugador, EquipamientoT equipados, int nivel, int vidaMax, int manaMax, int exp, int expProxNivel, int puntosHabilidad, int proteccion, int oro) {};
     private record EsconditeT(InventarioT[] alijo, int pestaniasCompradas) {};
     private record EstadoPartidaT(PersonajeT personaje, EsconditeT escondite) {};
 
@@ -148,10 +148,11 @@ public class GestorPartida {
         int exp = jugador.getExperienciaActual();
         int expProxNivel = jugador.getExperienciaProximoNivel();
         int puntosHabilidad = jugador.getArbolDeHabilidades().getPuntosDisponibles();
+        int proteccion = jugador.getProteccion();
         int oro = jugador.getOro();
         InventarioT invT = mapearInventario(jugador.getInventario());
 
-        return new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, oro);
+        return new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, proteccion, oro);
     }
     
     /**
