@@ -35,7 +35,7 @@ public class Juego {
     private Escondite escondite;
     private GestorPartida gestor;
     private Lista<Monstruo> monstruosVivos;
-    private int idItems = 0;
+    private int cantidadItems = 0;
 
     /**
      * Constructor del juego. Inicializa la mazmorra, el personaje y los monstruos.
@@ -44,7 +44,7 @@ public class Juego {
         this.mazmorraActual = Mazmorra.generarMazmorraInicial();
         this.jugador = new Personaje(100, 50, null);
         this.escondite = new Escondite();
-        this.gestor = new GestorPartida(escondite, jugador);
+        this.gestor = new GestorPartida(escondite, jugador, cantidadItems);
         this.monstruosVivos = new Lista<>();
         this.jugador.setContexto(this.mazmorraActual);
         this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
@@ -163,7 +163,7 @@ public class Juego {
             return ERROR_NO_ESCONDITE;
         }
         try {
-            this.gestor.guardarPartida(ruta, this.jugador, this.escondite);
+            this.gestor.guardarPartida(ruta, this.jugador, this.escondite, this.cantidadItems);
             return OPERACION_EXITOSA;
         } catch (Exception e) {
             System.err.println(e.toString());
@@ -184,6 +184,7 @@ public class Juego {
             this.gestor = nuevo;
             this.jugador = this.gestor.getPersonaje();
             this.escondite = this.gestor.getEscondite();
+            this.cantidadItems = this.gestor.getCantidadItems();
             this.jugador.setContexto(mazmorraActual);
             return OPERACION_EXITOSA;
         } catch (Exception e) {
@@ -413,8 +414,8 @@ public class Juego {
     private void eliminarMonstruo(Monstruo monstruo) {
         jugador.ganarExperiencia(monstruo.getXpOtorgada());
         generarOro();
-        this.idItems++;
-        Item loot = monstruo.generarLoot(idItems);
+        this.cantidadItems++;
+        Item loot = monstruo.generarLoot(cantidadItems);
         monstruo.getCasilleroActual().setLoot(loot);
         jugador.sumarMana(5);
         monstruo.getCasilleroActual().removerOcupante();
