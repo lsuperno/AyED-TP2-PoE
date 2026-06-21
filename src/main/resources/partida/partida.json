@@ -1,0 +1,104 @@
+{
+  "personaje": {
+    "invJugador": {
+      "items": []
+    },
+    "equipados": {
+      "armaEquipada": {
+        "id": 0,
+        "anclaX": -1,
+        "anclaY": -1,
+        "ancho": 1,
+        "altura": 2,
+        "rareza": "NORMAL",
+        "esArma": true,
+        "datosArma": {
+          "tipoArma": "ESPADA_LARGA",
+          "danio": 10
+        }
+      },
+      "pantalones": {
+        "id": 1,
+        "anclaX": -1,
+        "anclaY": -1,
+        "ancho": 2,
+        "altura": 4,
+        "rareza": "NORMAL",
+        "esArma": false,
+        "datosArmadura": {
+          "defensa": 1,
+          "tipoArmadura": "PANTALONES"
+        }
+      },
+      "botas": {
+        "id": 2,
+        "anclaX": -1,
+        "anclaY": -1,
+        "ancho": 2,
+        "altura": 1,
+        "rareza": "NORMAL",
+        "esArma": false,
+        "datosArmadura": {
+          "defensa": 1,
+          "tipoArmadura": "BOTAS"
+        }
+      }
+    },
+    "nivel": 2,
+    "vidaMax": 110,
+    "manaMax": 55,
+    "exp": 0,
+    "expProxNivel": 80,
+    "puntosHabilidad": 1,
+    "oro": 9119
+  },
+  "escondite": {
+    "alijo": [
+      {
+        "items": []
+      },
+      {
+        "items": []
+      },
+      {
+        "items": []
+      },
+      {
+        "items": []
+      },
+      {
+        "items": []
+      },
+      {
+        "items": [
+          {
+            "id": 3,
+            "anclaX": 5,
+            "anclaY": 1,
+            "ancho": 2,
+            "altura": 1,
+            "rareza": "NORMAL",
+            "esArma": false,
+            "datosArmadura": {
+              "defensa": 1,
+              "tipoArmadura": "CASCO"
+            }
+          }
+        ]
+      },
+      {
+        "items": []
+      },
+      {
+        "items": []
+      },
+      {
+        "items": []
+      },
+      {
+        "items": []
+      }
+    ],
+    "pestaniasCompradas": 10
+  }
+}

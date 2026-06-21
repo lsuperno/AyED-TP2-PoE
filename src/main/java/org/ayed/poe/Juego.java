@@ -63,7 +63,7 @@ public class Juego {
         if (jugador.getArmaEquipada().getTipoArma() == TipoArma.VARITA && jugador.getManaActual() >= 3) {
             jugador.gastarMana(3);
             jugador.atacar();
-        } else {
+        } else if (jugador.getArmaEquipada().getTipoArma() != TipoArma.VARITA) {
             jugador.atacar();
         }
         Iterador<Monstruo> iterador = (Iterador<Monstruo>) monstruosVivos.iterador();
@@ -105,7 +105,7 @@ public class Juego {
      * @param letra ingresada ('w':NORTE, 's':SUR, 'd':ESTE, 'a':OESTE).
      * @return la direccion asignada o null si la letra es invalida.
      */
-    public Direccion letraDeDireccion(char letra) {
+    private Direccion letraDeDireccion(char letra) {
     	char nuevaLetra = Character.toLowerCase(letra);
     	Direccion direccion = null;
     	if (nuevaLetra == 'w') {

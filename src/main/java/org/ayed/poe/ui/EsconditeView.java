@@ -18,6 +18,7 @@ import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
 import org.ayed.poe.Juego;
 import org.ayed.poe.entidad.Personaje;
+import org.ayed.poe.ui.AudioManager;
 
 public class EsconditeView {
 
@@ -33,6 +34,7 @@ public class EsconditeView {
     private final Stage stage;
     private final Juego juego;
     private final Runnable backAction;
+    private AudioManager audioManager;
 
     // Estado de la interacción
     // Invariante: cuando itemSeleccionado != null, exactamente uno de los dos es no-null
@@ -53,28 +55,32 @@ public class EsconditeView {
         this.stage = stage;
         this.juego = juego;
         this.backAction = backAction;
+        this.audioManager = new AudioManager();
     }
 
     public Scene createScene() {
         root = new BorderPane();
         root.setBackground(new Background(new BackgroundFill(Color.rgb(20, 20, 20), CornerRadii.EMPTY, Insets.EMPTY)));
-        root.setTop(createTopBar());
-        root.setBottom(createBottomBar());
+        root.setTop(crearBarraSuperior());
+        root.setBottom(crearBarraInferior());
         actualizarVista();
         return new Scene(root);
     }
 
     // Reconstruye el centro de la pantalla (se llama tras cada interacción)
     private void actualizarVista() {
-        HBox center = new HBox(40);
-        center.setAlignment(Pos.CENTER);
-        center.setPadding(new Insets(20));
+        HBox centro = new HBox(40);
+        centro.setAlignment(Pos.CENTER);
+        centro.setPadding(new Insets(20));
 
-        center.getChildren().addAll(
-            createPanelAlijo(),
+        centro.getChildren().addAll(
+            crearPanelAlijo(),
             createPanelPersonaje(juego.getJugador())
         );
-        root.setCenter(center);
+        root.setCenter(centro);
+    }
+    private void reproducirSonido(String ruta) {
+        AudioManager.reproducir(ruta);
     }
 
     // ─── Handlers de interacción ──────────────────────────────────────────────
@@ -162,24 +168,36 @@ public class EsconditeView {
 
     // ─── Construcción de paneles ──────────────────────────────────────────────
 
-    private HBox createBottomBar() {
-        HBox bottomBar = new HBox(20);
-        bottomBar.setPadding(new Insets(10, 20, 10, 20));
-        bottomBar.setAlignment(Pos.CENTER);
-        bottomBar.setBackground(new Background(new BackgroundFill(Color.rgb(10, 10, 10), CornerRadii.EMPTY, Insets.EMPTY)));
+    private HBox crearBarraInferior() {
+        HBox barraInferior = new HBox(20);
+        barraInferior.setPadding(new Insets(10, 20, 10, 20));
+        barraInferior.setAlignment(Pos.CENTER);
+        barraInferior.setBackground(new Background(new BackgroundFill(Color.rgb(10, 10, 10), CornerRadii.EMPTY, Insets.EMPTY)));
+
+        Button btnReproducir = new Button("Reproducir sonido");
+        btnReproducir.setOnAction(e -> reproducirSonido("/musica/mazmorra of ayed.mp3"));
+
+        Button btnPausar = new Button("Pausar sonido");
+        btnPausar.setOnAction(e -> AudioManager.pausar());
+
+        Button btnReanudar = new Button("Reanudar sonido");
+        btnReanudar.setOnAction(e -> AudioManager.continuar());
 
         Button btnGuardar = new Button("Guardar partida");
         btnGuardar.setOnAction(e -> juego.guardarJuego("src/main/resources/partida/partida.json", true));
 
-        bottomBar.getChildren().add(btnGuardar);
-        return bottomBar;
+        barraInferior.getChildren().add(btnGuardar);
+        barraInferior.getChildren().add(btnReproducir);
+        barraInferior.getChildren().add(btnPausar);
+        barraInferior.getChildren().add(btnReanudar);
+        return barraInferior;
     }
 
-    private HBox createTopBar() {
-        HBox topBar = new HBox(20);
-        topBar.setPadding(new Insets(10, 20, 10, 20));
-        topBar.setAlignment(Pos.CENTER_LEFT);
-        topBar.setBackground(new Background(new BackgroundFill(Color.rgb(10, 10, 10), CornerRadii.EMPTY, Insets.EMPTY)));
+    private HBox crearBarraSuperior() {
+        HBox barraSuperior = new HBox(20);
+        barraSuperior.setPadding(new Insets(10, 20, 10, 20));
+        barraSuperior.setAlignment(Pos.CENTER_LEFT);
+        barraSuperior.setBackground(new Background(new BackgroundFill(Color.rgb(10, 10, 10), CornerRadii.EMPTY, Insets.EMPTY)));
 
         Button btnVolver = new Button("Bajar a las mazmorras");
         btnVolver.setOnAction(e -> backAction.run());
@@ -191,8 +209,8 @@ public class EsconditeView {
         titulo.setFont(Font.font("Arial", FontWeight.BOLD, 22));
         titulo.setTextFill(Color.WHITE);
 
-        topBar.getChildren().addAll(btnVolver, btnArbol, titulo);
-        return topBar;
+        barraSuperior.getChildren().addAll(btnVolver, btnArbol, titulo);
+        return barraSuperior;
     }
 
     private void abrirArbol() {
@@ -206,7 +224,7 @@ public class EsconditeView {
     }
 
     // Panel del alijo con fila de pestañas arriba
-    private VBox createPanelAlijo() {
+    private VBox crearPanelAlijo() {
         VBox panel = new VBox(6);
         panel.setAlignment(Pos.TOP_CENTER);
 

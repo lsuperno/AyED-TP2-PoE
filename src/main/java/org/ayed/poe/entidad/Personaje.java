@@ -124,22 +124,9 @@ public class Personaje extends Entidad {
         System.out.println("pasivas: " + pasivas.tamanio());
         for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
             Pasiva pasiva = it.dato();
-            if (pasiva.getTipoModificador() == TipoModificador.PORCENTAJE) {
                 aplicarPasiva(pasiva);
-            }
         }
 
-
-        for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
-            Pasiva pasiva = it.dato();
-            if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
-                aplicarPasiva(pasiva);
-            }
-        }
-
-
-        setVidaActual(getVidaMaxima());
-        setManaActual(getManaMaximo());
     }
 
     private void aplicarPasiva(Pasiva pasiva) {

@@ -10,6 +10,7 @@ import org.ayed.poe.Juego;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
+import org.ayed.poe.ui.AudioManager;
 import org.ayed.poe.ui.EsconditeView;
 import org.ayed.poe.ui.MazmorraView;
 
