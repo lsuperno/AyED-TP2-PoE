@@ -86,7 +86,7 @@ public class ArbolDeHabilidades {
 	 */
 	private void cargarArbolBase()
 	{
-		File arbolBase = new File("src/resources/arbolbase.csv");
+		File arbolBase = new File("src/main/resources/arbol/arbolbase.csv");
 		try
 		{
 			Scanner scanner = new Scanner(arbolBase);
@@ -137,7 +137,7 @@ public class ArbolDeHabilidades {
 	 */
 	private void cargarAristasBase(Diccionario<Integer, Pasiva> pasivasCargadas)
 	{
-		File aristasBase = new File("src/resources/aristasarbolbase.csv");
+		File aristasBase = new File("src/main/resources/arbol/aristasarbolbase.csv");
 		try
 		{
 			Scanner scanner = new Scanner(aristasBase);

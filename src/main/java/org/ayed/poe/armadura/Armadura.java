@@ -50,8 +50,8 @@ public class Armadura extends Item {
 
         switch (tipo) {
             case CASCO:
-                ancho = 1;
-                alto = 2;
+                ancho = 2;
+                alto = 1;
                 break;
             case PETO:
                 ancho = 2;
@@ -66,8 +66,8 @@ public class Armadura extends Item {
                 alto = 4;
                 break;
             case BOTAS:
-                ancho = 1;
-                alto = 2;
+                ancho = 2;
+                alto = 1;
                 break;
         }
         return new Armadura(id, ancho, alto, defensa, rareza, tipo);

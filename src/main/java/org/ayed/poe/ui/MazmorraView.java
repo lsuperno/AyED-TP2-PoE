@@ -3,6 +3,7 @@ package org.ayed.poe.ui;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.*;
@@ -28,8 +29,10 @@ public class MazmorraView {
     private Lista<Casillero> areaDeAtaque;
     private BorderPane root;
     private HBox statusBar;
+    private final Runnable goToEscondite;
 
-    public MazmorraView(Stage stage, Juego juego) {
+    public MazmorraView(Stage stage, Juego juego, Runnable goToEscondite) {
+        this.goToEscondite = goToEscondite;
         this.stage = stage;
         this.juego = juego;
         this.panel = new GridPane();
@@ -79,16 +82,16 @@ public class MazmorraView {
                     juego.procesarTurnoDeMonstruos();
                     juego.activarSalida();
                     break;
-                case UP:
+                case I:
                     jugador.setDireccion(Direccion.NORTE);
                     break;
-                case DOWN:
+                case K:
                     jugador.setDireccion(Direccion.SUR);
                     break;
-                case LEFT:
+                case J:
                     jugador.setDireccion(Direccion.OESTE);
                     break;
-                case RIGHT:
+                case L:
                     jugador.setDireccion(Direccion.ESTE);
                     break;
                 case F:
@@ -138,7 +141,10 @@ public class MazmorraView {
         // Mana Bar
         VBox manaBox = createStatBar("Maná", jugador.getManaActual(), jugador.getManaMaximo(), Color.BLUE);
 
-        statusBar.getChildren().addAll(levelLabel, healthBox, manaBox);
+        Button btnEscondite = new Button("Ir al escondite");
+        btnEscondite.setOnAction(e -> goToEscondite.run());
+
+        statusBar.getChildren().addAll(levelLabel, healthBox, manaBox, btnEscondite);
     }
 
     private VBox createStatBar(String name, int currentValue, int maxValue, Color color) {

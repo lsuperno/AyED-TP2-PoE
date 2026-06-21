@@ -49,6 +49,10 @@ public class GestorPartida {
         this.escondite = escondite;
         this.personaje = personaje;
     }
+    public GestorPartida(){
+
+
+    }
 
     /**
      * Logica principal para el guardado de partida.
@@ -143,12 +147,11 @@ public class GestorPartida {
         int manaMax = jugador.getManaMaximo();
         int exp = jugador.getExperienciaActual();
         int expProxNivel = jugador.getExperienciaProximoNivel();
-        int puntosHabilidad = jugador.getPuntosHabilidad();
+        int puntosHabilidad = jugador.getArbolDeHabilidades().getPuntosDisponibles();
         int oro = jugador.getOro();
         InventarioT invT = mapearInventario(jugador.getInventario());
-        PersonajeT jugadorT = new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, oro);
 
-        return jugadorT;
+        return new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, oro);
     }
     
     /**

@@ -19,8 +19,8 @@ import java.util.Random;
  * Esta clase contiene la lógica pura del juego y no depende de ninguna interfaz de usuario.
  */
 public class Juego {
-    private final int PRECIO_PESTANIA = 15;
-    private final int ALIJO_MAX_PESTANIAS = 5;
+    private final int PRECIO_PESTANIA = 100;
+    private final int ALIJO_MAX_PESTANIAS = 10;
     private final int OPERACION_EXITOSA = 0;
     private final int ERROR_NO_ESCONDITE = -1;
     private final int ERROR_CARGADO = -2;
@@ -400,7 +400,7 @@ public class Juego {
      * @param Escondite true si el jugador esta en el escondite. False en caso contrario.
      * @param nuevaPestania Debe ser un valor mayor a 0 y menor a ALIJO_MAX_PESTANIAS(5).
      */
-    private void cambiarPestania(boolean esEscondite, int nuevaPestania){
+    public void cambiarPestania(boolean esEscondite, int nuevaPestania){
         if(!esEscondite) return;
         this.escondite.cambiarPestania(nuevaPestania);
     }
@@ -461,6 +461,17 @@ public class Juego {
 
 
     /**
+     * Genera una nueva mazmorra inicial desde cero y ubica al jugador en ella.
+     * Usar al entrar a la mazmorra desde el escondite.
+     */
+    public void reiniciarMazmorra() {
+        this.monstruosVivos = new Lista<>();
+        this.mazmorraActual = Mazmorra.generarMazmorraInicial();
+        this.jugador.setContexto(this.mazmorraActual);
+        this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
+    }
+
+    /**
      * @return La mazmorra actual, que contiene el mapa del nivel.
      */
     public Mazmorra getMazmorraActual() {
@@ -485,5 +496,12 @@ public class Juego {
      * @return El número de turnos transcurridos en el juego.
      */
     public int getTurnos(){return turnos;}
+
+    /**
+     * @return El escondite del jugador.
+     */
+    public Escondite getEscondite() {
+        return escondite;
+    }
 }
 
