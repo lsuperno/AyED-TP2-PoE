@@ -7,11 +7,11 @@
 
 ## Integrantes:
 
-1. Joaquín Eduardo Spallanzani - 113001 (Delegado)
-2. APELLIDO, NOMBRE - PADRÓN
-3. APELLIDO, NOMBRE - PADRÓN
-4. APELLIDO, NOMBRE - PADRÓN
-5. APELLIDO, NOMBRE - PADRÓN
+1. Spallanzani, Joaquín Eduardo  - 113001 (Delegado)
+2. Superno, Lautaro - 114524
+3. Huarte, Ignacio 113687
+4. Sosa, Dario 113737
+5. Calderon, Cindy 102943
 
 ## Entregables:
 
