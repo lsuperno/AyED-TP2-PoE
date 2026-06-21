@@ -10,7 +10,7 @@ import java.util.*;
  * a los vértices (por ejemplo, si queremos buscar un AEM en
  * un contexto de red social), además de permitir la
  * implementación del algoritmo A*, donde la heurística se
- * define a partir de los vértices.
+ * define a partir de los vértices
  */
 public class Grafo<T> {
     protected final Map<T, Map<T, Integer>> adyacencias;

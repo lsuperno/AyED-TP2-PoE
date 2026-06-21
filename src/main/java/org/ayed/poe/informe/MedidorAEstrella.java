@@ -12,6 +12,7 @@ import org.ayed.tda.lista.Lista;
 
 public class MedidorAEstrella<T> {
     
+	//
     private Grafo<T> grafo;
     private T origen;
     private T destino;

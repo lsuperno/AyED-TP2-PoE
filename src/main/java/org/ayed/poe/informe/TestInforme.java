@@ -8,6 +8,7 @@ import org.ayed.tda.grafo.HeuristicaPosicionables;
 
 public class TestInforme {
 	
+	//
 	public static void main(String[] args)
 	{
 		long semilla = 35L;

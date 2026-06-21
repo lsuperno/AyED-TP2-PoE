@@ -7,6 +7,7 @@ import java.util.Map;
 
 public class MedidorDFS<T> {
 
+	//
     public int medirOperaciones(T origen, T destino, Grafo<T> grafo) {
         int nodosExpandidos = 0;
         Pila<T> pila = new Pila<>();
