@@ -28,11 +28,14 @@ public class MazmorraView {
     private final int TILE_SIZE = 32;
     private Lista<Casillero> areaDeAtaque;
     private BorderPane root;
+    private StackPane sceneRoot;
     private HBox statusBar;
     private final Runnable goToEscondite;
+    private final Runnable reiniciarPartida;
 
-    public MazmorraView(Stage stage, Juego juego, Runnable goToEscondite) {
+    public MazmorraView(Stage stage, Juego juego, Runnable goToEscondite, Runnable reiniciarPartida) {
         this.goToEscondite = goToEscondite;
+        this.reiniciarPartida = reiniciarPartida;
         this.stage = stage;
         this.juego = juego;
         this.panel = new GridPane();
@@ -49,7 +52,7 @@ public class MazmorraView {
         centerContainer.getChildren().addAll(glossary, panel);
         root.setCenter(centerContainer);
 
-
+        this.sceneRoot = new StackPane(root);
 
         actualizarAreaDeAtaque();
         actualizarVista();
@@ -58,8 +61,9 @@ public class MazmorraView {
 
 
     public Scene createScene() {
-        Scene scene = new Scene(root);
+        Scene scene = new Scene(sceneRoot);
         scene.setOnKeyPressed(event -> {
+            if (!juego.getJugador().estaVivo()) return;
             Personaje jugador = juego.getJugador();
             switch (event.getCode()) {
                 case W:
@@ -144,7 +148,10 @@ public class MazmorraView {
         Button btnEscondite = new Button("Ir al escondite");
         btnEscondite.setOnAction(e -> goToEscondite.run());
 
-        statusBar.getChildren().addAll(levelLabel, healthBox, manaBox, btnEscondite);
+        Button btnSalir = new Button("Salir del juego");
+        btnSalir.setOnAction(e -> System.exit(0));
+
+        statusBar.getChildren().addAll(levelLabel, healthBox, manaBox, btnEscondite, btnSalir);
     }
 
     private VBox createStatBar(String name, int currentValue, int maxValue, Color color) {
@@ -220,6 +227,29 @@ public class MazmorraView {
         }
     }
 
+    private void mostrarOverlayMuerte() {
+        if (sceneRoot.getChildren().size() > 1) return;
+
+        VBox overlay = new VBox(30);
+        overlay.setAlignment(Pos.CENTER);
+        overlay.setBackground(new Background(new BackgroundFill(Color.rgb(0, 0, 0, 0.75), CornerRadii.EMPTY, Insets.EMPTY)));
+
+        Label titulo = new Label("MORISTE");
+        titulo.setFont(new Font("Arial", 80));
+        titulo.setTextFill(Color.RED);
+
+        Button btnReiniciar = new Button("Reiniciar partida");
+        btnReiniciar.setStyle("-fx-font-size: 18px; -fx-padding: 10 20;");
+        btnReiniciar.setOnAction(e -> reiniciarPartida.run());
+
+        Button btnSalir = new Button("Salir del juego");
+        btnSalir.setStyle("-fx-font-size: 18px; -fx-padding: 10 20;");
+        btnSalir.setOnAction(e -> System.exit(0));
+
+        overlay.getChildren().addAll(titulo, btnReiniciar, btnSalir);
+        sceneRoot.getChildren().add(overlay);
+    }
+
     private void actualizarVista() {
         actualizarStatusBar();
         panel.getChildren().clear();
@@ -268,6 +298,10 @@ public class MazmorraView {
 
                 panel.add(tileLabel, j, i);
             }
+        }
+
+        if (!juego.getJugador().estaVivo()) {
+            mostrarOverlayMuerte();
         }
     }
 }

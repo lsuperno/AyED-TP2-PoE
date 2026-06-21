@@ -92,8 +92,14 @@ public class Main extends Application {
     private void irAMazmorra() {
         juego.reiniciarMazmorra();
         primaryStage.setFullScreen(true);
-        MazmorraView mazmorraView = new MazmorraView(primaryStage, juego, this::irAEscondite);
+        MazmorraView mazmorraView = new MazmorraView(primaryStage, juego, this::irAEscondite, this::reiniciarPartida);
         primaryStage.setScene(mazmorraView.createScene());
+    }
+
+    private void reiniciarPartida() {
+        this.juego = null;
+        primaryStage.setFullScreen(false);
+        primaryStage.setScene(createStartScene());
     }
 
     private void irAEscondite() {
