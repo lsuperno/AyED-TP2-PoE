@@ -36,7 +36,7 @@ public class BuscadorCamino<T> {
 	 */
 	public Lista<T> buscarCamino(T origen, T destino, Grafo grafo)
 	{
-		int totalCasilleros = grafo.adyacencias.size();
+		int totalCasilleros = grafo.cantidadVertices();
 		Lista<T> caminoASeguir = new Lista();
 		Diccionario<T, T> caminoInvertido = new Diccionario<>(totalCasilleros);
 		Map<T, Integer> opciones;

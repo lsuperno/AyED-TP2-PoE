@@ -149,4 +149,14 @@ public class Grafo<T> {
         }
         return adyacencias.get(vertice);
     }
+    
+    /**
+     * Obtiene la cantidad de vertices presentes en el grafo
+     * 
+     * @return cantidad de vertices
+     */
+    public int cantidadVertices()
+    {
+    	return this.adyacencias.size();
+    }
 }
