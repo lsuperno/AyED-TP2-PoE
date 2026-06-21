@@ -7,8 +7,8 @@ import java.io.IOException;
 
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
-import org.ayed.poe.armadura.Armadura;
-import org.ayed.poe.armadura.TipoArmadura;
+import org.ayed.poe.objetos.Armadura;
+import org.ayed.poe.objetos.TipoArmadura;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.escondite.Escondite;
 import org.ayed.poe.objetos.Arma;

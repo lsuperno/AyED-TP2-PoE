@@ -35,7 +35,6 @@ public class Juego {
     private Escondite escondite;
     private GestorPartida gestor;
     private Lista<Monstruo> monstruosVivos;
-    private int turnos;
     private int idItems = 0;
 
     /**
@@ -49,7 +48,6 @@ public class Juego {
         this.monstruosVivos = new Lista<>();
         this.jugador.setContexto(this.mazmorraActual);
         this.mazmorraActual.poblarConEntidades(this.jugador, this.monstruosVivos);
-        this.turnos = 0;
     }
 
 
@@ -76,7 +74,7 @@ public class Juego {
                 iterador.siguiente();
             }
         }
-        turnos++;
+
     }
    
     /**
@@ -95,7 +93,7 @@ public class Juego {
     		
     		if (nuevo != null && nuevo.esCaminable() && !nuevo.estaOcupado()) {
     			jugador.moverseACasillero(nuevo);
-    			turnos++;
+
     		}
     	}
     }
@@ -491,11 +489,6 @@ public class Juego {
     public Lista<Monstruo> getMonstruosVivos() {
         return monstruosVivos;
     }
-
-    /**
-     * @return El número de turnos transcurridos en el juego.
-     */
-    public int getTurnos(){return turnos;}
 
     /**
      * @return El escondite del jugador.

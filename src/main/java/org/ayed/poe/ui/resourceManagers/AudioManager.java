@@ -1,4 +1,4 @@
-package org.ayed.poe.ui;
+package org.ayed.poe.ui.resourceManagers;
 
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;

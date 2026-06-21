@@ -7,7 +7,6 @@ module tp {
     opens org.ayed.poe to com.google.gson;
     opens org.ayed.poe.entidad to com.google.gson;
     opens org.ayed.poe.objetos to com.google.gson;
-    opens org.ayed.poe.armadura to com.google.gson;
     opens org.ayed.poe.escondite to com.google.gson;
     exports org.ayed.poe;
     opens org.ayed.poe.gestorPartida to com.google.gson;

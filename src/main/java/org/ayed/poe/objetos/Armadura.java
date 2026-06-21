@@ -1,4 +1,4 @@
-package org.ayed.poe.armadura;
+package org.ayed.poe.objetos;
 
 import org.ayed.poe.Item;
 import org.ayed.poe.Rareza;
