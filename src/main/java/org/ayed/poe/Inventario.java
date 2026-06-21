@@ -133,8 +133,8 @@ public class Inventario {
      * @return true si el espacio está libre, false en caso contrario.
      */
     private boolean espacioLibre(int x, int y, Item item) {
-        for (int i = x; i < x + item.getAncho(); i++) {
-            for (int j = y; j < y + item.getAlto(); j++) {
+        for (int j = y; j < y + item.getAlto(); j++)  {
+            for (int i = x; i < x + item.getAncho(); i++){
                 if (inventario.elemento(i, j) != null) return false;
             }
         }

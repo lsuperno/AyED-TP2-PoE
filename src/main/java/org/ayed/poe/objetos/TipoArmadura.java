@@ -1,6 +1,4 @@
-package org.ayed.poe.armadura;
-
-import org.ayed.poe.objetos.TipoArma;
+package org.ayed.poe.objetos;
 
 public enum TipoArmadura {
     CASCO(0),
