@@ -107,9 +107,6 @@ public class Casillero {
     }
 
 
-    //despues agregar los metodos para lo relacionado al loot
-
-
     public int getFila() {
         return this.fila;
     }
@@ -152,7 +149,6 @@ public class Casillero {
 
     public boolean tieneLoot() { return this.loot != null; }
 
-
     public Object getOcupante() {
         return this.ocupante;
     }
@@ -184,7 +180,5 @@ public class Casillero {
             case NINGUNO -> " ";
         };
     }
-    public void setEsPuerta(boolean esEntrada) {
 
-    }
 }

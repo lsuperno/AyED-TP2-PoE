@@ -101,11 +101,21 @@ public class Personaje extends Entidad {
         this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0);
     }
 
+
+    /**
+     * Aprende la pasiva recibida por parametro.
+     * @param pasivaId id de la pasiva a aprender
+     */
     public void aprenderHabilidad(int pasivaId) {
         arbolDeHabilidades.asignarPasiva(pasivaId);
         recalcularAtributos();
     }
 
+
+    /**
+     * Olvida la pasiva recibida por parametro.
+     * @param pasivaId id de la pasiva a olvidar
+     */
     public void olvidarHabilidad(int pasivaId) {
         Pasiva pasiva = arbolDeHabilidades.getPasivaPorId(pasivaId);
         if (pasiva != null) {
@@ -114,14 +124,14 @@ public class Personaje extends Entidad {
         }
     }
 
+    /**
+     * Recalcula los atributos del personaje, incluyendo vida, mana, danio y proteccion en base a las pasivas que tenga.
+     */
     private void recalcularAtributos() {
-
         setVidaMaxima(vidaMaximaBase);
         setManaMaximo(manaMaximoBase);
         this.danioArma = this.armaEquipada.getDanio();
-
         Conjunto<Pasiva> pasivas = arbolDeHabilidades.getPasivasAdquiridas();
-        System.out.println("pasivas: " + pasivas.tamanio());
         for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
             Pasiva pasiva = it.dato();
                 aplicarPasiva(pasiva);
@@ -129,6 +139,11 @@ public class Personaje extends Entidad {
 
     }
 
+
+    /**
+     * Aplica una pasiva al personaje a partir de su atributo y valor.
+     * @param pasiva pasiva a aplicar
+     */
     private void aplicarPasiva(Pasiva pasiva) {
         TipoAtributo atributo = pasiva.getAtributo();
         double valor = pasiva.getValor();
@@ -193,6 +208,9 @@ public class Personaje extends Entidad {
     }
 
 
+    /**
+     * Procesa el ataque del personaje en relación con el arma que tiene equipada daniando a los enemigos
+     */
     public void atacar() {
         if (this.armaEquipada == null || this.contexto == null) {
             return;
@@ -223,6 +241,10 @@ public class Personaje extends Entidad {
         }
     }
 
+    /**
+     * Calcula el danio que se le debe aplicar a la entidad
+     * @param cantidad cantidad de danio que se recibe la entidad
+     */
     @Override
     public void recibirDanio(int cantidad) {
         double reduccion = Math.min(proteccion / 100.0, 1.0);
@@ -358,6 +380,10 @@ public class Personaje extends Entidad {
         setManaActual(getManaActual() - manaGastado);
     }
 
+    /**
+     * Suma mana al personaje, si excede el máximo se mantiene en el máximo
+     * @param manaSumada cantidad de mana a sumar
+     */
     public void sumarMana(int manaSumada) {
         if (this.manaActual + manaSumada > this.manaMaximoBase) {
             this.manaActual = this.manaMaximoBase;
@@ -366,53 +392,29 @@ public class Personaje extends Entidad {
         }
     }
 
-    public int getNivel() {
-        return nivel;
-    }
+    public int getNivel() { return nivel; }
 
-    public int getExperienciaActual() {
-        return this.experienciaActual;
-    }
+    public int getExperienciaActual() { return this.experienciaActual; }
 
-    public int getExperienciaProximoNivel() {
-        return this.experienciaProximoNivel;
-    }
+    public int getExperienciaProximoNivel() { return this.experienciaProximoNivel; }
 
-    public int getPuntosHabilidad() {
-        return this.arbolDeHabilidades.getPuntosDisponibles();
-    }
+    public int getPuntosHabilidad() { return this.arbolDeHabilidades.getPuntosDisponibles(); }
 
-    public void setNivel(int nivel) {
-        this.nivel = nivel;
-    }
+    public void setNivel(int nivel) { this.nivel = nivel; }
 
-    public int getProteccion() {
-        return proteccion;
-    }
+    public int getProteccion() { return proteccion; }
 
-    public void setProteccion(int proteccion) {
-        this.proteccion = proteccion;
-    }
+    public void setProteccion(int proteccion) { this.proteccion = proteccion; }
 
-    public int getManaMaximo() {
-        return this.manaMaximoBase;
-    }
+    public int getManaMaximo() { return this.manaMaximoBase; }
 
-    public void setManaMaximo(int manaMaximo) {
-        this.manaMaximoBase = manaMaximo;
-    }
+    public void setManaMaximo(int manaMaximo) { this.manaMaximoBase = manaMaximo; }
 
-    public int getManaActual() {
-        return manaActual;
-    }
+    public int getManaActual() { return manaActual; }
 
-    public void setManaActual(int manaActual) {
-        this.manaActual = manaActual;
-    }
+    public void setManaActual(int manaActual) { this.manaActual = manaActual; }
 
-    public Arma getArmaEquipada() {
-        return armaEquipada;
-    }
+    public Arma getArmaEquipada() { return armaEquipada; }
 
     public void setArmaEquipada(Arma armaEquipada) {
         this.armaEquipada = armaEquipada;
@@ -420,75 +422,39 @@ public class Personaje extends Entidad {
         recalcularAtributos();
     }
 
-    public Armadura getCasco() {
-        return casco;
-    }
+    public Armadura getCasco() { return casco; }
 
-    public void setCasco(Armadura casco) {
-        this.casco = casco;
-    }
+    public void setCasco(Armadura casco) { this.casco = casco; }
 
-    public Armadura getPeto() {
-        return peto;
-    }
+    public Armadura getPeto() { return peto; }
 
-    public void setPeto(Armadura peto) {
-        this.peto = peto;
-    }
+    public void setPeto(Armadura peto) { this.peto = peto; }
 
-    public Armadura getGuantes() {
-        return guantes;
-    }
+    public Armadura getGuantes() { return guantes; }
 
-    public void setGuantes(Armadura guantes) {
-        this.guantes = guantes;
-    }
+    public void setGuantes(Armadura guantes) { this.guantes = guantes; }
 
-    public Armadura getPantalones() {
-        return pantalones;
-    }
+    public Armadura getPantalones() { return pantalones; }
 
-    public void setPantalones(Armadura pantalones) {
-        this.pantalones = pantalones;
-    }
+    public void setPantalones(Armadura pantalones) { this.pantalones = pantalones; }
 
-    public Armadura getBotas() {
-        return botas;
-    }
+    public Armadura getBotas() { return botas; }
 
-    public void setBotas(Armadura botas) {
-        this.botas = botas;
-    }
+    public void setBotas(Armadura botas) { this.botas = botas; }
 
-    public void setContexto(ContextoDeAtaque contexto) {
-        this.contexto = contexto;
-    }
+    public void setContexto(ContextoDeAtaque contexto) { this.contexto = contexto; }
 
-    public Direccion getDireccion() {
-        return direccion;
-    }
+    public Direccion getDireccion() { return direccion; }
 
-    public void setInventario(Inventario inv) {
-        this.inventario = inv;
-    }
+    public void setInventario(Inventario inv) { this.inventario = inv; }
 
-    public void setDireccion(Direccion direccion) {
-        this.direccion = direccion;
-    }
+    public void setDireccion(Direccion direccion) { this.direccion = direccion; }
 
-    public Inventario getInventario() {
-        return this.inventario;
-    }
+    public Inventario getInventario() { return this.inventario; }
 
-    public int getOro() {
-        return this.oro;
-    }
+    public int getOro() { return this.oro; }
 
-    public void setOro(int oro) {
-        this.oro = oro;
-    }
+    public void setOro(int oro) { this.oro = oro; }
 
-    public ArbolDeHabilidades getArbolDeHabilidades() {
-        return this.arbolDeHabilidades;
-    }
+    public ArbolDeHabilidades getArbolDeHabilidades() { return this.arbolDeHabilidades; }
 }

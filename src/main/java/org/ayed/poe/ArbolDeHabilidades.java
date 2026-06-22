@@ -244,6 +244,7 @@ public class ArbolDeHabilidades {
 	{
 		return puntosDisponibles;
 	}
+
 	public void setPuntosDisponibles(int puntosDisponibles)
 	{
 		this.puntosDisponibles = puntosDisponibles;

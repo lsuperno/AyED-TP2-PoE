@@ -31,6 +31,10 @@ public class Armadura extends Item {
         return tipoArmadura;
     }
 
+    /**
+     * Genera un tipo de armadura aleatorio.
+     * @return un tipo de armadura aleatorio.
+     */
     private static TipoArmadura generarTipoRandom(){
         return TipoArmadura.values()[new java.util.Random().nextInt(TipoArmadura.values().length)];
     }
