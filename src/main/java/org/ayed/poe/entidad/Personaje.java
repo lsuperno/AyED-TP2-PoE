@@ -4,8 +4,8 @@ import org.ayed.poe.ArbolDeHabilidades;
 import org.ayed.poe.ContextoDeAtaque;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Pasiva;
-import org.ayed.poe.armadura.Armadura;
-import org.ayed.poe.armadura.TipoArmadura;
+import org.ayed.poe.objetos.Armadura;
+import org.ayed.poe.objetos.TipoArmadura;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.objetos.Arma;
@@ -98,7 +98,7 @@ public class Personaje extends Entidad {
      * @param casilleroInicial casillero inicial del personaje.
      */
     public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
-        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 10000);
+        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0);
     }
 
     public void aprenderHabilidad(int pasivaId) {
@@ -185,7 +185,7 @@ public class Personaje extends Entidad {
         this.nivel++;
         arbolDeHabilidades.setPuntosDisponibles(arbolDeHabilidades.getPuntosDisponibles() + 1);
         this.vidaMaximaBase += 10;
-        this.vidaActual = vidaMaximaBase;
+        setVidaActual(vidaMaximaBase);
         this.manaMaximoBase += 5;
         this.manaActual = manaMaximoBase;
         this.experienciaProximoNivel += 50;

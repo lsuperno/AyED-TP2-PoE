@@ -9,7 +9,7 @@ import org.ayed.tda.grafo.Grafo;
 import org.ayed.tda.grafo.Heuristica;
 import org.ayed.tda.grafo.HeuristicaPosicionables;
 import org.ayed.tda.lista.Lista;
-import org.ayed.poe.armadura.Armadura;
+import org.ayed.poe.objetos.Armadura;
 import org.ayed.poe.Item;
 import java.util.Random;
 

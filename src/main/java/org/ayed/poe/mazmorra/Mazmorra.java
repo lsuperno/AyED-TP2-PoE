@@ -177,7 +177,7 @@ public class Mazmorra implements ContextoDeAtaque {
     		}
     		else
     		{
-    			pesoArista = 4;
+    			pesoArista = 3;
     		}
     		this.visitables.agregarArista(actual, proximo, pesoArista);
     	}

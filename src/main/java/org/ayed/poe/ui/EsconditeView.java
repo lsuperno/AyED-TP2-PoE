@@ -7,7 +7,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.Tooltip;
-import org.ayed.poe.armadura.Armadura;
+import org.ayed.poe.objetos.Armadura;
 import org.ayed.poe.objetos.Arma;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -18,7 +18,7 @@ import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
 import org.ayed.poe.Juego;
 import org.ayed.poe.entidad.Personaje;
-import org.ayed.poe.ui.AudioManager;
+import org.ayed.poe.ui.resourceManagers.AudioManager;
 
 public class EsconditeView {
 
@@ -174,13 +174,13 @@ public class EsconditeView {
         barraInferior.setAlignment(Pos.CENTER);
         barraInferior.setBackground(new Background(new BackgroundFill(Color.rgb(10, 10, 10), CornerRadii.EMPTY, Insets.EMPTY)));
 
-        Button btnReproducir = new Button("Reproducir sonido");
+        Button btnReproducir = new Button("Reproducir música");
         btnReproducir.setOnAction(e -> reproducirSonido("/musica/mazmorra of ayed.mp3"));
 
-        Button btnPausar = new Button("Pausar sonido");
+        Button btnPausar = new Button("Pausar Música");
         btnPausar.setOnAction(e -> AudioManager.pausar());
 
-        Button btnReanudar = new Button("Reanudar sonido");
+        Button btnReanudar = new Button("Reanudar Música");
         btnReanudar.setOnAction(e -> AudioManager.continuar());
 
         Button btnGuardar = new Button("Guardar partida");
@@ -236,7 +236,7 @@ public class EsconditeView {
         return panel;
     }
 
-    // Fila de botones: [1] [2] … [N]  [+  100🪙]
+    // Fila de botones: [1] [2] … [N]  [+]
     private HBox createFilaPestanias() {
         HBox fila = new HBox(4);
         fila.setAlignment(Pos.CENTER_LEFT);

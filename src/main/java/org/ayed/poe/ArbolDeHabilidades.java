@@ -15,11 +15,13 @@ import org.ayed.tda.grafo.HeuristicaArbol;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Cola;
 import org.ayed.tda.lista.Lista;
+import org.ayed.tda.vector.VectorDinamico;
 
 public class ArbolDeHabilidades {
 	private Grafo<Pasiva> grafo;
 	private Conjunto<Pasiva> adquiridas;
 	private Diccionario<Integer, Pasiva> pasivasPorId;
+	private VectorDinamico<Integer> IdsPasivasAdquiridas;
 	private Pasiva primera;
 	private int puntosDisponibles;
 	private int cantidadPasivas = 0;
@@ -35,6 +37,7 @@ public class ArbolDeHabilidades {
 		this.cargarArbolBase();
 		this.adquiridas = new Conjunto<>(cantidadPasivas);
 		this.adquiridas.agregar(this.primera);
+		this.IdsPasivasAdquiridas = new VectorDinamico<>();
 	}
 
 	
@@ -58,6 +61,7 @@ public class ArbolDeHabilidades {
 				for(int i = 2; i < camino.tamanio(); i++)
 				{
 					this.adquiridas.agregar(camino.dato(i));
+					this.IdsPasivasAdquiridas.agregar(pasivaId);
 					this.puntosDisponibles -= 1;
 				}
 			}
@@ -247,6 +251,11 @@ public class ArbolDeHabilidades {
 
 	public Conjunto<Pasiva> getPasivasAdquiridas() {
 		return adquiridas;
+	}
+
+	public VectorDinamico<Integer> getIdsPasivasAdquiridas()
+	{
+		return IdsPasivasAdquiridas;
 	}
 	
 	public Grafo<Pasiva> getGrafo()
