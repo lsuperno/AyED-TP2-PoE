@@ -32,11 +32,11 @@ public class BuscadorCamino<T> {
 	 * @param origen Vertice del que se parte
 	 * @param destino Vertice a llegar
 	 * @param grafo Grafo necesario para analizar las aristas
-	 * @return una lista con los vértices ordenados de origen a destino, con el camino más óptimo encontrado.
+	 * @return una lista con los vértices ordenados de origen a destino, con el camino más óptimo encontrado
 	 */
 	public Lista<T> buscarCamino(T origen, T destino, Grafo grafo)
 	{
-		int totalCasilleros = grafo.adyacencias.size();
+		int totalCasilleros = grafo.cantidadVertices();
 		Lista<T> caminoASeguir = new Lista();
 		Diccionario<T, T> caminoInvertido = new Diccionario<>(totalCasilleros);
 		Map<T, Integer> opciones;

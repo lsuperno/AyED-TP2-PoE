@@ -9,6 +9,13 @@ public class Arma extends Item {
     private int danio;
     private TipoArma tipoArma;
 
+    /**
+     * Constructor de una Arma.
+     * @param id id del arma
+     * @param rareza rareza del arma
+     * @param tipoArma tipo de arma
+     * @param danio danio del arma
+     */
     public Arma(int id, Rareza rareza, TipoArma tipoArma, int danio) {
         super(id, 1,2, rareza);
         this.danio = danio;

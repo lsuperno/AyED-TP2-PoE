@@ -1,5 +1,6 @@
 module tp {
-    requires javafx.controls;
+	//COMENTAR LAS LINEAS DE JAVAFX CUANDO SE QUIERA USAR EL PAQUETE ORG.AYED.POE.INFORME
+	requires javafx.controls;
     requires javafx.fxml;
     requires com.google.gson;
     requires javafx.media;
@@ -11,7 +12,5 @@ module tp {
     exports org.ayed.poe;
     opens org.ayed.poe.gestorPartida to com.google.gson;
     exports org.ayed;
-
-
-
+    exports org.ayed.poe.informe;
 }
