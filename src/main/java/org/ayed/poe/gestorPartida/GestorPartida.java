@@ -163,7 +163,7 @@ public class GestorPartida {
      */
     private Personaje reconstruirPersonaje(PersonajeT personajeT){
         Inventario inv = reconstruirInventario(personajeT.invJugador.items, ANCHO_INV_PJ, ALTO_INV_PJ);
-        Personaje personaje = new Personaje(personajeT.nivel, personajeT.vidaMax, personajeT.manaMax, null, personajeT.exp, personajeT.expProxNivel, personajeT.puntosHabilidad, personajeT.oro);
+        Personaje personaje = new Personaje(personajeT.nivel, personajeT.vidaMax, personajeT.manaMax, null, personajeT.exp, personajeT.expProxNivel, personajeT.puntosHabilidad, personajeT.proteccion, personajeT.oro);
         equiparPersonaje(personajeT.equipados, personaje);
         personaje.setInventario(inv);
         return personaje;
