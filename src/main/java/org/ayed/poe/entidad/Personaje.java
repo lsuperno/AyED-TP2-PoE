@@ -60,14 +60,14 @@ public class Personaje extends Entidad {
      * @param experienciaProximoNivel experiencia necesaria para subir de nivel.
      * @param puntosHabilidad         puntos de habilidad del personaje.
      */
-    public Personaje(int nivel, int vidaMaxima, int manaMaximo, Casillero casilleroInicial, int experienciaActual, int experienciaProximoNivel, int puntosHabilidad, int oro) {
+    public Personaje(int nivel, int vidaMaxima, int manaMaximo, Casillero casilleroInicial, int experienciaActual, int experienciaProximoNivel, int puntosHabilidad, int proteccion, int oro) {
         super(vidaMaxima, casilleroInicial);
         this.nivel = nivel;
         this.experienciaActual = experienciaActual;
         this.experienciaProximoNivel = experienciaProximoNivel;
 
         this.oro = oro;
-        this.proteccion = 0;
+        this.proteccion = proteccion;
         this.vidaMaximaBase = vidaMaxima;
         this.vidaActual = vidaMaxima;
         this.manaMaximoBase = manaMaximo;
@@ -98,7 +98,7 @@ public class Personaje extends Entidad {
      * @param casilleroInicial casillero inicial del personaje.
      */
     public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
-        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0);
+        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0, 0);
     }
 
 
@@ -456,5 +456,10 @@ public class Personaje extends Entidad {
 
     public void setOro(int oro) { this.oro = oro; }
 
-    public ArbolDeHabilidades getArbolDeHabilidades() { return this.arbolDeHabilidades; }
+    public ArbolDeHabilidades getArbolDeHabilidades() { return arbolDeHabilidades; }
+
+    public void setArbolDeHabilidades(ArbolDeHabilidades arbol){
+        this.arbolDeHabilidades = arbol;
+    }
+
 }
