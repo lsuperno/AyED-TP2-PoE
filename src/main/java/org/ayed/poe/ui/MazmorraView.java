@@ -7,19 +7,25 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.ayed.poe.Juego;
+import org.ayed.poe.Inventario;
+import org.ayed.poe.Item;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.mazmorra.TipoTerreno;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.entidad.Monstruo;
+import org.ayed.poe.objetos.Arma;
+import org.ayed.poe.objetos.Armadura;
 import org.ayed.poe.objetos.TipoArma;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.iterador.Iterador;
@@ -39,6 +45,20 @@ public class MazmorraView {
     private final Runnable goToEscondite;
     private final Runnable reiniciarPartida;
 
+    // --- Constantes y variables para el Inventario ---
+    private VBox panelInventarioDerecho;
+    private static final int CELL_SIZE = 32;
+    private static final int GAP = 2;
+    private static final Color COLOR_VACIO = Color.rgb(40, 40, 40);
+    private static final Color COLOR_NORMAL = Color.rgb(180, 180, 180);
+    private static final Color COLOR_MAGICO = Color.rgb(80, 130, 200);
+    private static final Color COLOR_RARO = Color.rgb(200, 180, 60);
+    private static final Color COLOR_UNICO = Color.rgb(200, 100, 30);
+    private static final Color COLOR_SELECCIONADO = Color.rgb(0, 210, 210);
+
+    private Item itemSeleccionado = null;
+    private Personaje.Slot slotOrigen = null;
+
     public MazmorraView(Stage stage, Juego juego, Runnable goToEscondite, Runnable reiniciarPartida) {
         this.goToEscondite = goToEscondite;
         this.reiniciarPartida = reiniciarPartida;
@@ -51,11 +71,17 @@ public class MazmorraView {
         this.barraStatus = createStatusBar();
         root.setTop(barraStatus);
 
+        this.panelInventarioDerecho = new VBox(20);
+        this.panelInventarioDerecho.setAlignment(Pos.TOP_CENTER);
+        this.panelInventarioDerecho.setPadding(new Insets(0, 20, 0, 0));
+
         HBox centerContainer = new HBox(20);
         centerContainer.setAlignment(Pos.CENTER);
         centerContainer.setBackground(new Background(new BackgroundFill(Color.DARKSLATEGRAY, CornerRadii.EMPTY, Insets.EMPTY)));
+        
         VBox glossary = crearGlosario();
-        centerContainer.getChildren().addAll(glossary, panel);
+        
+        centerContainer.getChildren().addAll(glossary, panel, panelInventarioDerecho);
         root.setCenter(centerContainer);
 
         this.sceneRoot = new StackPane(root);
@@ -63,7 +89,6 @@ public class MazmorraView {
         actualizarAreaDeAtaque();
         actualizarVista();
     }
-
 
     public Scene createScene() {
         Scene scene = new Scene(sceneRoot);
@@ -113,7 +138,6 @@ public class MazmorraView {
                         try {
                             jugador.getInventario().colocarItem(jugador.getCasilleroActual().getLoot());
                             jugador.getCasilleroActual().setLoot(null);
-                            System.out.println(jugador.getInventario());
                         } catch (Exception e) {
                             System.out.println("No hay espacio disponible en el inventario");
                         }
@@ -130,31 +154,27 @@ public class MazmorraView {
 
     private void animarAtaque() {
         Personaje jugador = juego.getJugador();
+        if(jugador.getArmaEquipada() == null) return;
+        
         if(jugador.getArmaEquipada().getTipoArma() != TipoArma.VARITA) {
             mostrarSpriteAtaque = true;
             actualizarVista();
-
             PauseTransition pausa = new PauseTransition(Duration.seconds(0.3));
-
             pausa.setOnFinished(e -> {
                 mostrarSpriteAtaque = false;
                 actualizarVista();
             });
-
             pausa.play();
         } else if (jugador.getArmaEquipada().getTipoArma() == TipoArma.VARITA && jugador.getManaActual() >= 3 ) {
             mostrarSpriteAtaque = true;
             actualizarVista();
-
             PauseTransition pausa = new PauseTransition(Duration.seconds(0.3));
-
             pausa.setOnFinished(e -> {
                 mostrarSpriteAtaque = false;
                 actualizarVista();
             });
             pausa.play();
         }
-
     }
 
     private HBox createStatusBar() {
@@ -169,15 +189,11 @@ public class MazmorraView {
         barraStatus.getChildren().clear();
         Personaje jugador = juego.getJugador();
 
-        // Level
         Label etiquetaNivel = new Label("Nivel: " + jugador.getNivel());
         etiquetaNivel.setFont(new Font("Arial", 18));
         etiquetaNivel.setTextFill(Color.WHITE);
 
-        // Health Bar
         VBox healthBox = createStatBar("Vida", jugador.getVidaActual(), jugador.getVidaMaxima(), Color.RED);
-
-        // Mana Bar
         VBox manaBox = createStatBar("Maná", jugador.getManaActual(), jugador.getManaMaximo(), Color.BLUE);
 
         Button btnEscondite = new Button("Ir al escondite");
@@ -197,7 +213,7 @@ public class MazmorraView {
         etiqueta.setFont(new Font("Arial", 16));
         etiqueta.setTextFill(Color.WHITE);
 
-        ProgressBar progressBar = new ProgressBar((double) currentValue / maxValue);
+        ProgressBar progressBar = new ProgressBar(maxValue > 0 ? (double) currentValue / maxValue : 0);
         progressBar.setStyle("-fx-accent: " + toHex(color) + ";");
         progressBar.setPrefWidth(200);
 
@@ -237,10 +253,6 @@ public class MazmorraView {
         teclado.setHgap(5);
         teclado.setVgap(5);
         teclado.setAlignment(Pos.CENTER_LEFT);
-
-        Label MovimientoTitulo = new Label("Movimiento");
-        MovimientoTitulo.setFont(new Font("Arial", 12));
-        MovimientoTitulo.setTextFill(Color.GRAY);
 
         teclado.add(crearCajaTecla("W", "Arriba"), 1, 0);
         teclado.add(crearCajaTecla("A", "Izq"), 0, 1);
@@ -283,7 +295,6 @@ public class MazmorraView {
         return entrada;
     }
 
-
     private VBox crearCajaTecla(String key, String desc) {
         VBox caja = new VBox(3);
         caja.setAlignment(Pos.CENTER);
@@ -293,25 +304,16 @@ public class MazmorraView {
         etiquetaTecla.setAlignment(Pos.CENTER);
         etiquetaTecla.setFont(new Font("Arial", 14));
         etiquetaTecla.setTextFill(Color.WHITE);
-        etiquetaTecla.setBackground(new Background(
-                new BackgroundFill(Color.DARKGRAY, new CornerRadii(5), Insets.EMPTY)
-        ));
-        etiquetaTecla.setBorder(new Border(new BorderStroke(
-                Color.BLACK,
-                BorderStrokeStyle.SOLID,
-                new CornerRadii(5),
-                BorderWidths.DEFAULT
-        )));
+        etiquetaTecla.setBackground(new Background(new BackgroundFill(Color.DARKGRAY, new CornerRadii(5), Insets.EMPTY)));
+        etiquetaTecla.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, new CornerRadii(5), BorderWidths.DEFAULT)));
 
         Label etiquetaDescripcion = new Label(desc);
         etiquetaDescripcion.setFont(new Font("Arial", 10));
         etiquetaDescripcion.setTextFill(Color.WHITE);
 
         caja.getChildren().addAll(etiquetaTecla, etiquetaDescripcion);
-
         return caja;
     }
-
 
     private void actualizarAreaDeAtaque() {
         Personaje jugador = juego.getJugador();
@@ -348,8 +350,9 @@ public class MazmorraView {
     }
 
     private void actualizarVista() {
-
         actualizarStatusBar();
+        actualizarPanelInventarioDerecho();
+        
         panel.getChildren().clear();
         Mazmorra mazmorra = juego.getMazmorraActual();
         for (int i = 0; i < 20; i++) {
@@ -386,41 +389,25 @@ public class MazmorraView {
                     }
                 }
 
-                if (casillero.getOcupante() instanceof Personaje) {
-
+                if (casillero.getOcupante() instanceof Personaje && juego.getJugador().getArmaEquipada() != null) {
                     ImageView imageView = new ImageView(
                             SpriteManager.obtenerSprite(
-                                    juego.getJugador()
-                                            .getArmaEquipada()
-                                            .getTipoArma(),
+                                    juego.getJugador().getArmaEquipada().getTipoArma(),
                                     mostrarSpriteAtaque
                             )
                     );
-
                     imageView.setFitWidth(TAMANIO_BALDOSA);
                     imageView.setFitHeight(TAMANIO_BALDOSA);
-                    
 
                     StackPane baldosa = new StackPane();
                     baldosa.setMinSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
                     baldosa.setMaxSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
                     baldosa.setPrefSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
-
-                    baldosa.setBackground(new Background(
-                            new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
-
-                    baldosa.setBorder(new Border(
-                            new BorderStroke(Color.BLACK,
-                                    BorderStrokeStyle.SOLID,
-                                    CornerRadii.EMPTY,
-                                    BorderWidths.DEFAULT)));
-
+                    baldosa.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
+                    baldosa.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
                     baldosa.getChildren().add(imageView);
-
                     panel.add(baldosa, j, i);
-
                 } else {
-
                     Label etiquetaBaldosa = new Label(casillero.toString());
                     etiquetaBaldosa.setMinSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
                     etiquetaBaldosa.setMaxSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
@@ -430,7 +417,6 @@ public class MazmorraView {
                     etiquetaBaldosa.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
                     etiquetaBaldosa.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
                     etiquetaBaldosa.setTextFill(Color.BLACK);
-
                     panel.add(etiquetaBaldosa, j, i);
                 }
             }
@@ -439,5 +425,245 @@ public class MazmorraView {
         if (!juego.getJugador().estaVivo()) {
             mostrarOverlayMuerte();
         }
+    }
+
+    private void actualizarPanelInventarioDerecho() {
+        panelInventarioDerecho.getChildren().clear();
+        Personaje jugador = juego.getJugador();
+
+        Label lblEquipados = new Label("Equipados");
+        lblEquipados.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        lblEquipados.setTextFill(Color.WHITE);
+
+        Label lblMochila = new Label("Inventario");
+        lblMochila.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        lblMochila.setTextFill(Color.WHITE);
+
+        panelInventarioDerecho.getChildren().addAll(
+                lblEquipados,
+                buildSilueta(jugador),
+                lblMochila,
+                buildGrid(jugador.getInventario())
+        );
+    }
+
+    private void clearSelection() {
+        itemSeleccionado = null;
+        slotOrigen = null;
+    }
+
+    private void onItemClick(Item item) {
+        if (itemSeleccionado == item) {
+            clearSelection();
+        } else {
+            clearSelection();
+            itemSeleccionado = item;
+        }
+        actualizarVista();
+    }
+
+    private void onSlotClick(Personaje.Slot slot, Item item) {
+        if (itemSeleccionado == item) {
+            clearSelection();
+        } else {
+            clearSelection();
+            itemSeleccionado = item;
+            slotOrigen = slot;
+        }
+        actualizarVista();
+    }
+
+    private void onSlotDobleClick(Personaje.Slot slot) {
+        int resultado = juego.moverDesdeEquipados(true, slot);
+        if (resultado == 0) clearSelection();
+        actualizarVista();
+    }
+
+    private void onSlotVacioClick(Personaje.Slot slot) {
+        if (itemSeleccionado == null || slotOrigen != null) return;
+        int resultado = juego.moverDesdeInvAEquipados(true, slot, itemSeleccionado);
+        if (resultado == 0) clearSelection();
+        actualizarVista();
+    }
+
+    private void onCeldaVaciaClick(int x, int y) {
+        if (itemSeleccionado == null) return;
+
+        int resultado;
+        if (slotOrigen != null) {
+            resultado = juego.moverDesdeEquipados(true, slotOrigen);
+        } else {
+            try {
+                juego.getJugador().getInventario().moverItem(itemSeleccionado.getId(), x, y);
+                resultado = 0;
+            } catch (Exception e) {
+                resultado = -1;
+            }
+        }
+        if (resultado == 0) clearSelection();
+        actualizarVista();
+    }
+
+    private GridPane buildSilueta(Personaje jugador) {
+        GridPane grid = new GridPane();
+        grid.setHgap(GAP);
+        grid.setVgap(GAP);
+        grid.setAlignment(Pos.CENTER);
+
+        for (int i = 0; i < 5; i++) grid.getColumnConstraints().add(new ColumnConstraints(CELL_SIZE));
+        for (int i = 0; i < 8; i++) grid.getRowConstraints().add(new RowConstraints(CELL_SIZE));
+
+        agregarSlot(grid, "Casco",      Personaje.Slot.CASCO,      jugador.getCasco(),        1, 0, 2, 1);
+        agregarSlot(grid, "Arma",       Personaje.Slot.ARMA,       jugador.getArmaEquipada(), 0, 1, 1, 2);
+        agregarSlot(grid, "Peto",       Personaje.Slot.PETO,       jugador.getPeto(),         1, 1, 2, 2);
+        agregarSlot(grid, "Guantes",    Personaje.Slot.GUANTES,    jugador.getGuantes(),      3, 1, 2, 1);
+        agregarSlot(grid, "Pantalones", Personaje.Slot.PANTALONES, jugador.getPantalones(),   1, 3, 2, 4);
+        agregarSlot(grid, "Botas",      Personaje.Slot.BOTAS,      jugador.getBotas(),        1, 7, 2, 1);
+
+        return grid;
+    }
+
+    private void agregarSlot(GridPane grid, String nombre, Personaje.Slot slot, Item item, int col, int row, int colSpan, int rowSpan) {
+        boolean seleccionado = item != null && item == itemSeleccionado;
+        Color color = seleccionado ? COLOR_SELECCIONADO : item != null ? colorPorRareza(item.getRareza()) : COLOR_VACIO;
+        String texto = item != null ? nombreItem(item) : nombre;
+        Color txtColor = item != null ? Color.WHITE : Color.rgb(120, 120, 120);
+
+        Label box = new Label(texto);
+        if (item != null) box.setTooltip(crearTooltip(item));
+        box.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        box.setAlignment(Pos.CENTER);
+        box.setFont(new Font("Arial", 9));
+        box.setWrapText(true);
+        box.setBackground(new Background(new BackgroundFill(color, new CornerRadii(3), Insets.EMPTY)));
+        box.setBorder(new Border(new BorderStroke(Color.rgb(100, 100, 100), BorderStrokeStyle.SOLID, new CornerRadii(3), BorderWidths.DEFAULT)));
+        box.setTextFill(txtColor);
+
+        if (item != null) {
+            final Item itemRef = item;
+            box.setOnMouseClicked(e -> {
+                if (e.getClickCount() >= 2) onSlotDobleClick(slot);
+                else                        onSlotClick(slot, itemRef);
+            });
+        } else {
+            box.setOnMouseClicked(e -> onSlotVacioClick(slot));
+        }
+
+        GridPane.setColumnSpan(box, colSpan);
+        GridPane.setRowSpan(box, rowSpan);
+        grid.add(box, col, row);
+    }
+
+    private GridPane buildGrid(Inventario inventario) {
+        GridPane grid = new GridPane();
+        grid.setHgap(GAP);
+        grid.setVgap(GAP);
+        grid.setAlignment(Pos.CENTER);
+
+        int ancho = inventario.getAncho();
+        int alto = inventario.getAlto();
+
+        for (int i = 0; i < ancho; i++) grid.getColumnConstraints().add(new ColumnConstraints(CELL_SIZE));
+        for (int i = 0; i < alto; i++)  grid.getRowConstraints().add(new RowConstraints(CELL_SIZE));
+
+        boolean[][] renderizado = new boolean[ancho][alto];
+
+        for (int y = 0; y < alto; y++) {
+            for (int x = 0; x < ancho; x++) {
+                final int cellX = x, cellY = y;
+                Item item = inventario.obtenerItem(x, y);
+
+                if (item == null) {
+                    Label cell = createCell(COLOR_VACIO, "");
+                    cell.setOnMouseClicked(e -> onCeldaVaciaClick(cellX, cellY));
+                    grid.add(cell, x, y);
+                } else if (!renderizado[x][y]) {
+                    final Item itemRef = item;
+                    boolean seleccionado = item == itemSeleccionado;
+                    Color color = seleccionado ? COLOR_SELECCIONADO : colorPorRareza(item.getRareza());
+
+                    Label cell = createCell(color, nombreItem(item));
+                    cell.setTooltip(crearTooltip(item));
+                    cell.setOnMouseClicked(e -> onItemClick(itemRef));
+
+                    GridPane.setColumnSpan(cell, item.getAncho());
+                    GridPane.setRowSpan(cell, item.getAlto());
+                    grid.add(cell, x, y);
+
+                    for (int dx = 0; dx < item.getAncho(); dx++) {
+                        for (int dy = 0; dy < item.getAlto(); dy++) {
+                            renderizado[x + dx][y + dy] = true;
+                        }
+                    }
+                }
+            }
+        }
+        return grid;
+    }
+
+    private Label createCell(Color color, String text) {
+        Label cell = new Label(text);
+        cell.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        cell.setAlignment(Pos.CENTER);
+        cell.setFont(new Font("Arial", 10));
+        cell.setBackground(new Background(new BackgroundFill(color, new CornerRadii(2), Insets.EMPTY)));
+        cell.setBorder(new Border(new BorderStroke(Color.rgb(60, 60, 60), BorderStrokeStyle.SOLID, new CornerRadii(2), BorderWidths.DEFAULT)));
+        cell.setTextFill(Color.WHITE);
+        return cell;
+    }
+
+    private String nombreItem(Item item) {
+        if (item instanceof Arma arma) {
+            return switch (arma.getTipoArma()) {
+                case ESPADA_LARGA -> "Espada";
+                case MAZA         -> "Maza";
+                case ARCO         -> "Arco";
+                case VARITA       -> "Varita";
+            };
+        } else if (item instanceof Armadura armadura) {
+            return switch (armadura.getTipoArmadura()) {
+                case CASCO      -> "Casco";
+                case PETO       -> "Peto";
+                case GUANTES    -> "Guantes";
+                case PANTALONES -> "Pant.";
+                case BOTAS      -> "Botas";
+            };
+        }
+        return "Item";
+    }
+
+    private String nombreRareza(int rareza) {
+        return switch (rareza) {
+            case 0  -> "Normal";
+            case 1  -> "Mágico";
+            case 2  -> "Raro";
+            case 3  -> "Único";
+            default -> "?";
+        };
+    }
+
+    private Tooltip crearTooltip(Item item) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(nombreItem(item)).append("\n");
+        if (item instanceof Arma arma) {
+            sb.append("Daño: ").append(arma.getDanio()).append("\n");
+        } else if (item instanceof Armadura armadura) {
+            sb.append("Protección: ").append(armadura.getDefensa()).append("\n");
+        }
+        sb.append("Rareza: ").append(nombreRareza(item.getRareza()));
+
+        Tooltip tooltip = new Tooltip(sb.toString());
+        tooltip.setFont(new Font("Arial", 12));
+        return tooltip;
+    }
+
+    private Color colorPorRareza(int rareza) {
+        return switch (rareza) {
+            case 0  -> COLOR_NORMAL;
+            case 1  -> COLOR_MAGICO;
+            case 2  -> COLOR_RARO;
+            case 3  -> COLOR_UNICO;
+            default -> COLOR_NORMAL;
+        };
     }
 }
