@@ -4,7 +4,8 @@ import org.ayed.poe.ArbolDeHabilidades;
 import org.ayed.poe.ContextoDeAtaque;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Pasiva;
-import org.ayed.poe.armadura.Armadura;
+import org.ayed.poe.objetos.Armadura;
+import org.ayed.poe.objetos.TipoArmadura;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.objetos.Arma;
@@ -14,6 +15,7 @@ import org.ayed.poe.pasivas.TipoModificador;
 import org.ayed.tda.conjunto.Conjunto;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;
+import org.ayed.poe.Item;
 
 
 public class Personaje extends Entidad {
@@ -43,15 +45,20 @@ public class Personaje extends Entidad {
     private Armadura pantalones;
     private Armadura botas;
 
+    public enum Slot {
+        ARMA, CASCO, PETO, GUANTES, PANTALONES, BOTAS
+    }
+
     /**
      * Constructor de Personaje.
-     * @param nivel nivel del personaje.
-     * @param vidaMaxima vida maxima del personaje.
-     * @param manaMaximo mana maxima del personaje.
-     * @param casilleroInicial casillero inicial del personaje.
-     * @param experienciaActual experiencia actual del personaje.
+     *
+     * @param nivel                   nivel del personaje.
+     * @param vidaMaxima              vida maxima del personaje.
+     * @param manaMaximo              mana maxima del personaje.
+     * @param casilleroInicial        casillero inicial del personaje.
+     * @param experienciaActual       experiencia actual del personaje.
      * @param experienciaProximoNivel experiencia necesaria para subir de nivel.
-     * @param puntosHabilidad puntos de habilidad del personaje.
+     * @param puntosHabilidad         puntos de habilidad del personaje.
      */
     public Personaje(int nivel, int vidaMaxima, int manaMaximo, Casillero casilleroInicial, int experienciaActual, int experienciaProximoNivel, int puntosHabilidad, int oro) {
         super(vidaMaxima, casilleroInicial);
@@ -73,7 +80,7 @@ public class Personaje extends Entidad {
         this.arbolDeHabilidades = new ArbolDeHabilidades();
         this.arbolDeHabilidades.setPuntosDisponibles(puntosHabilidad);
 
-        this.armaEquipada = Arma.generarArmaNormal(1);
+        this.armaEquipada = Arma.generarArmaNormal(0);
         this.danioArma = this.armaEquipada.getDanio();
         this.casco = null;
         this.peto = null;
@@ -85,12 +92,13 @@ public class Personaje extends Entidad {
 
     /**
      * Constructor de Personaje con nivel 1.
-     * @param vidaMaxima vida maxima del personaje.
-     * @param manaMaximo mana maximo del personaje.
+     *
+     * @param vidaMaxima       vida maxima del personaje.
+     * @param manaMaximo       mana maximo del personaje.
      * @param casilleroInicial casillero inicial del personaje.
      */
     public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
-        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 50, 0, 0);
+        this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0);
     }
 
     public void aprenderHabilidad(int pasivaId) {
@@ -113,25 +121,12 @@ public class Personaje extends Entidad {
         this.danioArma = this.armaEquipada.getDanio();
 
         Conjunto<Pasiva> pasivas = arbolDeHabilidades.getPasivasAdquiridas();
-
+        System.out.println("pasivas: " + pasivas.tamanio());
         for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
             Pasiva pasiva = it.dato();
-            if (pasiva.getTipoModificador() == TipoModificador.PORCENTAJE) {
                 aplicarPasiva(pasiva);
-            }
         }
 
-
-        for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
-            Pasiva pasiva = it.dato();
-            if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
-                aplicarPasiva(pasiva);
-            }
-        }
-
-
-        setVidaActual(getVidaMaxima());
-        setManaActual(getManaMaximo());
     }
 
     private void aplicarPasiva(Pasiva pasiva) {
@@ -154,7 +149,7 @@ public class Personaje extends Entidad {
                 }
                 break;
             case PROTECCION:
-                 setProteccion(getProteccion() + (int) valor);
+                setProteccion(getProteccion() + (int) valor);
                 break;
             case DANIO:
                 if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
@@ -170,6 +165,7 @@ public class Personaje extends Entidad {
 
     /**
      * Aumenta la experiencia del personaje y sube de nivel si es necesario.
+     *
      * @param cantidadXP cantidad de experiencia a aumentar
      */
     public void ganarExperiencia(int cantidadXP) {
@@ -189,13 +185,12 @@ public class Personaje extends Entidad {
         this.nivel++;
         arbolDeHabilidades.setPuntosDisponibles(arbolDeHabilidades.getPuntosDisponibles() + 1);
         this.vidaMaximaBase += 10;
-        this.vidaActual = vidaMaximaBase;
+        setVidaActual(vidaMaximaBase);
         this.manaMaximoBase += 5;
         this.manaActual = manaMaximoBase;
         this.experienciaProximoNivel += 50;
         recalcularAtributos();
     }
-
 
 
     public void atacar() {
@@ -214,7 +209,8 @@ public class Personaje extends Entidad {
             danio = (int) (danio * 0.8);
         }
 
-        for (Iterador<Casillero> it = casillerosAfectados.iterador(); it.haySiguiente(); it.siguiente()) {
+        Iterador<Casillero> it = casillerosAfectados.iterador();
+        while (it.haySiguiente()) {
             Casillero c = it.dato();
 
             if (c != null && c.estaOcupado()) {
@@ -223,16 +219,167 @@ public class Personaje extends Entidad {
                     ocupante.recibirDanio(danio);
                 }
             }
+            it.siguiente();
+        }
+    }
+
+    @Override
+    public void recibirDanio(int cantidad) {
+        double reduccion = Math.min(proteccion / 100.0, 1.0);
+        int danioEfectivo = (int) Math.max(1, cantidad * (1.0 - reduccion));
+        super.recibirDanio(danioEfectivo);
+    }
+
+    /**
+     * Valida que el item pasado por parametro sea Armadura.
+     *
+     * @param item item a validar.
+     */
+    private void validarArmadura(Item item, TipoArmadura tipoEsperado) {
+        if (!(item instanceof Armadura armadura)) {
+            throw new IllegalArgumentException("El item no es una armadura.");
+        }
+        if (armadura.getTipoArmadura() != tipoEsperado) {
+            throw new IllegalArgumentException(
+                    "Ranura equivocada: se esperaba " + tipoEsperado + " pero el item es " + armadura.getTipoArmadura() + "."
+            );
+        }
+    }
+
+    /**
+     * Valida que se quiera equipar el item en la ranura correcta y lo equipa.
+     *
+     * @param slot Ranura del personaje donde se quiere colocar el item.
+     * @param item Item a colocar. No puede ser nulo.
+     * @return Item que estaba previamente equipado.
+     */
+    public Item equiparItem(Slot slot, Item item) {
+        Item itemViejo = null;
+        switch (slot) {
+            case ARMA:
+                if (!(item instanceof Arma))
+                    throw new IllegalArgumentException("No se puede colocar este item como arma.");
+                itemViejo = this.armaEquipada;
+                this.armaEquipada = (Arma) item;
+                break;
+            case CASCO:
+                validarArmadura(item, TipoArmadura.CASCO);
+                itemViejo = this.casco;
+                this.casco = (Armadura) item;
+                this.proteccion += this.casco.getDefensa();
+                break;
+            case PETO:
+                validarArmadura(item, TipoArmadura.PETO);
+                itemViejo = this.peto;
+                this.peto = (Armadura) item;
+                this.proteccion += this.peto.getDefensa();
+                break;
+            case GUANTES:
+                validarArmadura(item, TipoArmadura.GUANTES);
+                itemViejo = this.guantes;
+                this.guantes = (Armadura) item;
+                this.proteccion += this.guantes.getDefensa();
+                break;
+            case PANTALONES:
+                validarArmadura(item, TipoArmadura.PANTALONES);
+                itemViejo = this.pantalones;
+                this.pantalones = (Armadura) item;
+                this.proteccion += this.pantalones.getDefensa();
+                break;
+            case BOTAS:
+                validarArmadura(item, TipoArmadura.BOTAS);
+                itemViejo = this.botas;
+                this.botas = (Armadura) item;
+                this.proteccion += this.botas.getDefensa();
+                break;
+        }
+        return itemViejo;
+    }
+
+    /**
+     * Quita un item equipado y lo coloca en el inventario destino.
+     *
+     * @param slot    Pieza equipada que se quiera remover.
+     * @param destino inventario donde va a ser movido el item si hay lugar.
+     */
+    public void desequiparItem(Slot slot, Inventario destino) {
+        Item item = null;
+        switch (slot) {
+            case ARMA:
+                item = this.armaEquipada;
+                break;
+            case CASCO:
+                item = this.casco;
+                this.proteccion -= this.casco.getDefensa();
+                break;
+            case PETO:
+                item = this.peto;
+                this.proteccion -= this.peto.getDefensa();
+                break;
+            case GUANTES:
+                item = this.guantes;
+                this.proteccion -= this.guantes.getDefensa();
+                break;
+            case PANTALONES:
+                item = this.pantalones;
+                this.proteccion -= this.pantalones.getDefensa();
+                break;
+            case BOTAS:
+                item = this.botas;
+                this.proteccion -= this.botas.getDefensa();
+                break;
+        }
+        if (item == null) return;
+        destino.colocarItem(item);
+        switch (slot) {
+            case ARMA:
+                this.armaEquipada = null;
+                break;
+            case CASCO:
+                this.casco = null;
+                break;
+            case PETO:
+                this.peto = null;
+                break;
+            case GUANTES:
+                this.guantes = null;
+                break;
+            case PANTALONES:
+                this.pantalones = null;
+                break;
+            case BOTAS:
+                this.botas = null;
+                break;
         }
     }
 
 
-    public void gastarMana(int manaGastado){
+    public void gastarMana(int manaGastado) {
         setManaActual(getManaActual() - manaGastado);
+    }
+
+    public void sumarMana(int manaSumada) {
+        if (this.manaActual + manaSumada > this.manaMaximoBase) {
+            this.manaActual = this.manaMaximoBase;
+        } else {
+            this.manaActual += manaSumada;
+        }
     }
 
     public int getNivel() {
         return nivel;
+    }
+
+    public int getExperienciaActual() {
+        return this.experienciaActual;
+    }
+
+    public int getExperienciaProximoNivel() {
+        return this.experienciaProximoNivel;
+    }
+
+    public int getPuntosHabilidad() {
+        return this.arbolDeHabilidades.getPuntosDisponibles();
     }
 
     public void setNivel(int nivel) {
@@ -312,7 +459,7 @@ public class Personaje extends Entidad {
     public void setBotas(Armadura botas) {
         this.botas = botas;
     }
-    
+
     public void setContexto(ContextoDeAtaque contexto) {
         this.contexto = contexto;
     }
@@ -321,16 +468,27 @@ public class Personaje extends Entidad {
         return direccion;
     }
 
-    public void setDireccion(Direccion direccion) { this.direccion = direccion; }
+    public void setInventario(Inventario inv) {
+        this.inventario = inv;
+    }
 
-    public Inventario getInventario() { return this.inventario; }
+    public void setDireccion(Direccion direccion) {
+        this.direccion = direccion;
+    }
 
-    public int getOro() { return this.oro; }
+    public Inventario getInventario() {
+        return this.inventario;
+    }
 
-    public void setOro(int oro) { this.oro = oro; }
-    
-    public ArbolDeHabilidades getArbolDeHabilidades()
-    {
-    	return this.arbolDeHabilidades;
+    public int getOro() {
+        return this.oro;
+    }
+
+    public void setOro(int oro) {
+        this.oro = oro;
+    }
+
+    public ArbolDeHabilidades getArbolDeHabilidades() {
+        return this.arbolDeHabilidades;
     }
 }
