@@ -29,6 +29,19 @@ public class Mazmorra implements ContextoDeAtaque {
         this.entradas = new Casillero[2];
         this.salidas = new Casillero[2];
     }
+    
+    /**
+     * Constructor de la mazmorra para el test
+     * @param seed
+     */
+    private Mazmorra(long seed)
+    {
+    	this.mapa = new Matriz<>(20, 20);
+    	this.visitables = new Grafo<>();
+    	this.rand = new Random(seed);
+    	this.entradas = new Casillero[2];
+    	this.salidas = new Casillero[2];
+    }
 
     /**
      * Generador para el nivel inicial. Con las puertas de entrada al sur y salida aleatoria.
@@ -42,6 +55,21 @@ public class Mazmorra implements ContextoDeAtaque {
         return nueva;
     }
 
+    /**
+     * Generador para la mazmorra de test
+     * 
+     * @param seed
+     * @return
+     */
+    public static Mazmorra generarMazmorraTest(long seed) {
+        Mazmorra nueva = new Mazmorra(seed);
+        nueva.generarNivel();
+        nueva.asignarPuertas(nueva.entradas, Direccion.SUR, true);
+        nueva.generarSalidaAleatoria();
+        nueva.cargarVisitables();
+        return nueva;
+    }
+    
     /**
      * Generador para los siguientes niveles.
      * @param salidasAnteriores salidas de la mazmorra anterior (utilizadas para la generación de puertas de entrada)
