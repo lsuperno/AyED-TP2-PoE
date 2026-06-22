@@ -16,8 +16,10 @@ import org.ayed.poe.objetos.TipoArma;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.poe.Rareza;
+import org.ayed.poe.ArbolDeHabilidades;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.stream.JsonReader;
 
 public class GestorPartida {
@@ -36,7 +38,7 @@ public class GestorPartida {
     private record ItemT(int id, int anclaX, int anclaY, int ancho, int altura, Rareza rareza, boolean esArma, ArmaT datosArma, ArmaduraT datosArmadura) {};
     private record InventarioT(ItemT[] items) {};
     private record EquipamientoT(ItemT armaEquipada, ItemT casco, ItemT peto, ItemT guantes, ItemT pantalones, ItemT botas) {};
-    private record PersonajeT(InventarioT invJugador, EquipamientoT equipados, int nivel, int vidaMax, int manaMax, int exp, int expProxNivel, int puntosHabilidad, int proteccion, int oro) {};
+    private record PersonajeT(InventarioT invJugador, EquipamientoT equipados, int nivel, int vidaMax, int manaMax, int exp, int expProxNivel, int puntosHabilidad, int proteccion, int oro, int[] idsPasivas) {};
     private record EsconditeT(InventarioT[] alijo, int pestaniasCompradas) {};
     private record EstadoPartidaT(PersonajeT personaje, EsconditeT escondite, int cantidadItems) {};
 
@@ -63,7 +65,7 @@ public class GestorPartida {
      * @param cantidadItems cantidad de items generados.
      */
     public void guardarPartida(String ruta, Personaje jugador, Escondite escondite, int cantidadItems){
-        Gson gson = new Gson();
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ruta))) {
 
             PersonajeT jugadorT = mapearAPersonajeT(jugador);
@@ -127,6 +129,22 @@ public class GestorPartida {
     }
 
     /**
+     * Pasa las ids de las pasivas adquiridas a un vector estandar
+     * para posteriormente ser guardado en un archivo JSON.
+     * 
+     * @param arbol arbol de habilidades del juego.
+     * @return vector con las ids adquiridas por el jugador.
+     */
+    public int[] mapearIdsArbol(ArbolDeHabilidades arbol){
+        VectorDinamico<Integer> idsPasivas = arbol.getIdsPasivasAdquiridas();
+        int[] idsPasivasMapeadas = new int[idsPasivas.tamanio()];
+        for (int i = 0; i < idsPasivas.tamanio(); i++){
+            idsPasivasMapeadas[i] = idsPasivas.obtener(i);
+        }
+        return idsPasivasMapeadas;
+    }
+
+    /**
      * Transforma el objeto Personaje a PersonajeT.
      * 
      * @param jugador personaje principal. Debe estar correctamente inicializado.
@@ -149,10 +167,11 @@ public class GestorPartida {
         int expProxNivel = jugador.getExperienciaProximoNivel();
         int puntosHabilidad = jugador.getArbolDeHabilidades().getPuntosDisponibles();
         int proteccion = jugador.getProteccion();
+        int[] idsPasivas = mapearIdsArbol(jugador.getArbolDeHabilidades());
         int oro = jugador.getOro();
         InventarioT invT = mapearInventario(jugador.getInventario());
 
-        return new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, proteccion, oro);
+        return new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, proteccion, oro, idsPasivas);
     }
     
     /**
@@ -164,8 +183,11 @@ public class GestorPartida {
     private Personaje reconstruirPersonaje(PersonajeT personajeT){
         Inventario inv = reconstruirInventario(personajeT.invJugador.items, ANCHO_INV_PJ, ALTO_INV_PJ);
         Personaje personaje = new Personaje(personajeT.nivel, personajeT.vidaMax, personajeT.manaMax, null, personajeT.exp, personajeT.expProxNivel, personajeT.puntosHabilidad, personajeT.proteccion, personajeT.oro);
+        ArbolDeHabilidades arbol = reconstruirArbolDeHabilidades(personajeT.idsPasivas, personajeT.puntosHabilidad);
         equiparPersonaje(personajeT.equipados, personaje);
         personaje.setInventario(inv);
+        personaje.setArbolDeHabilidades(arbol);
+
         return personaje;
     }
 
@@ -182,6 +204,22 @@ public class GestorPartida {
         personaje.setPantalones((Armadura)reconstruirItem(equipamiento.pantalones));
         personaje.setGuantes((Armadura)reconstruirItem(equipamiento.guantes));
         personaje.setBotas((Armadura)reconstruirItem(equipamiento.botas));
+    }
+
+    /**
+     * Reconstruye el arbol de habilidades a partir de las ids de las pasivas. 
+     * 
+     * @param idsPasivas ids provenientes del archivo de guardado.
+     * @param puntosHabilidad puntos de habilidad adquiridos por el personaje.
+     * @return arbol de habilidades al momento de ser guardado por el jugador.
+     */
+    public ArbolDeHabilidades reconstruirArbolDeHabilidades(int[] idsPasivas, int puntosHabilidad){
+        ArbolDeHabilidades arbol = new ArbolDeHabilidades();
+        arbol.setPuntosDisponibles(puntosHabilidad + idsPasivas.length);
+        for (int i = 0; i < idsPasivas.length; i++) {
+            arbol.asignarPasiva(idsPasivas[i]);
+        }
+        return arbol;
     }
 
     /**

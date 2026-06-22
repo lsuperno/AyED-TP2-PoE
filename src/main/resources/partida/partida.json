@@ -1,1 +1,348 @@
-{"personaje":{"invJugador":{"items":[{"id":0,"anclaX":0,"anclaY":0,"ancho":1,"altura":2,"rareza":"NORMAL","esArma":true,"datosArma":{"tipoArma":"VARITA","danio":5}},{"id":1,"anclaX":0,"anclaY":2,"ancho":1,"altura":2,"rareza":"NORMAL","esArma":true,"datosArma":{"tipoArma":"MAZA","danio":6}},{"id":4,"anclaX":0,"anclaY":4,"ancho":1,"altura":2,"rareza":"NORMAL","esArma":true,"datosArma":{"tipoArma":"VARITA","danio":7}}]},"equipados":{"armaEquipada":{"id":5,"anclaX":-1,"anclaY":-1,"ancho":1,"altura":2,"rareza":"NORMAL","esArma":true,"datosArma":{"tipoArma":"ESPADA_LARGA","danio":9}},"peto":{"id":2,"anclaX":-1,"anclaY":-1,"ancho":2,"altura":2,"rareza":"NORMAL","esArma":false,"datosArmadura":{"defensa":1,"tipoArmadura":"PETO"}}},"nivel":2,"vidaMax":110,"manaMax":55,"exp":20,"expProxNivel":80,"puntosHabilidad":1,"proteccion":1,"oro":48},"escondite":{"alijo":[{"items":[]}],"pestaniasCompradas":1},"cantidadItems":5}
+{
+  "personaje": {
+    "invJugador": {
+      "items": [
+        {
+          "id": 3,
+          "anclaX": 0,
+          "anclaY": 0,
+          "ancho": 2,
+          "altura": 1,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "CASCO"
+          }
+        },
+        {
+          "id": 20,
+          "anclaX": 3,
+          "anclaY": 0,
+          "ancho": 2,
+          "altura": 4,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "PANTALONES"
+          }
+        },
+        {
+          "id": 1,
+          "anclaX": 0,
+          "anclaY": 1,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "ARCO",
+            "danio": 2
+          }
+        },
+        {
+          "id": 7,
+          "anclaX": 1,
+          "anclaY": 1,
+          "ancho": 2,
+          "altura": 1,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "CASCO"
+          }
+        },
+        {
+          "id": 16,
+          "anclaX": 1,
+          "anclaY": 2,
+          "ancho": 2,
+          "altura": 1,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "BOTAS"
+          }
+        },
+        {
+          "id": 2,
+          "anclaX": 0,
+          "anclaY": 3,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "ARCO",
+            "danio": 9
+          }
+        },
+        {
+          "id": 9,
+          "anclaX": 1,
+          "anclaY": 3,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "MAZA",
+            "danio": 5
+          }
+        },
+        {
+          "id": 17,
+          "anclaX": 2,
+          "anclaY": 3,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "VARITA",
+            "danio": 9
+          }
+        },
+        {
+          "id": 22,
+          "anclaX": 3,
+          "anclaY": 4,
+          "ancho": 2,
+          "altura": 4,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "PANTALONES"
+          }
+        },
+        {
+          "id": 4,
+          "anclaX": 0,
+          "anclaY": 5,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "ESPADA_LARGA",
+            "danio": 8
+          }
+        },
+        {
+          "id": 19,
+          "anclaX": 1,
+          "anclaY": 5,
+          "ancho": 2,
+          "altura": 1,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "BOTAS"
+          }
+        },
+        {
+          "id": 11,
+          "anclaX": 1,
+          "anclaY": 6,
+          "ancho": 2,
+          "altura": 1,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "BOTAS"
+          }
+        },
+        {
+          "id": 12,
+          "anclaX": 0,
+          "anclaY": 7,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "ARCO",
+            "danio": 9
+          }
+        },
+        {
+          "id": 14,
+          "anclaX": 1,
+          "anclaY": 7,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "MAZA",
+            "danio": 10
+          }
+        },
+        {
+          "id": 18,
+          "anclaX": 2,
+          "anclaY": 7,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "ARCO",
+            "danio": 6
+          }
+        },
+        {
+          "id": 13,
+          "anclaX": 0,
+          "anclaY": 9,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "ESPADA_LARGA",
+            "danio": 1
+          }
+        },
+        {
+          "id": 15,
+          "anclaX": 1,
+          "anclaY": 9,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "ESPADA_LARGA",
+            "danio": 2
+          }
+        },
+        {
+          "id": 23,
+          "anclaX": 2,
+          "anclaY": 9,
+          "ancho": 2,
+          "altura": 1,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "CASCO"
+          }
+        },
+        {
+          "id": 24,
+          "anclaX": 2,
+          "anclaY": 10,
+          "ancho": 1,
+          "altura": 2,
+          "rareza": "NORMAL",
+          "esArma": true,
+          "datosArma": {
+            "tipoArma": "VARITA",
+            "danio": 1
+          }
+        },
+        {
+          "id": 6,
+          "anclaX": 0,
+          "anclaY": 11,
+          "ancho": 2,
+          "altura": 1,
+          "rareza": "NORMAL",
+          "esArma": false,
+          "datosArmadura": {
+            "defensa": 1,
+            "tipoArmadura": "BOTAS"
+          }
+        }
+      ]
+    },
+    "equipados": {
+      "armaEquipada": {
+        "id": 0,
+        "anclaX": -1,
+        "anclaY": -1,
+        "ancho": 1,
+        "altura": 2,
+        "rareza": "NORMAL",
+        "esArma": true,
+        "datosArma": {
+          "tipoArma": "ESPADA_LARGA",
+          "danio": 9
+        }
+      },
+      "casco": {
+        "id": 8,
+        "anclaX": -1,
+        "anclaY": -1,
+        "ancho": 2,
+        "altura": 1,
+        "rareza": "NORMAL",
+        "esArma": false,
+        "datosArmadura": {
+          "defensa": 1,
+          "tipoArmadura": "CASCO"
+        }
+      },
+      "pantalones": {
+        "id": 5,
+        "anclaX": -1,
+        "anclaY": -1,
+        "ancho": 2,
+        "altura": 4,
+        "rareza": "NORMAL",
+        "esArma": false,
+        "datosArmadura": {
+          "defensa": 1,
+          "tipoArmadura": "PANTALONES"
+        }
+      },
+      "botas": {
+        "id": 10,
+        "anclaX": -1,
+        "anclaY": -1,
+        "ancho": 2,
+        "altura": 1,
+        "rareza": "NORMAL",
+        "esArma": false,
+        "datosArmadura": {
+          "defensa": 1,
+          "tipoArmadura": "BOTAS"
+        }
+      }
+    },
+    "nivel": 4,
+    "vidaMax": 530,
+    "manaMax": 170,
+    "exp": 0,
+    "expProxNivel": 180,
+    "puntosHabilidad": 1,
+    "proteccion": 3,
+    "oro": 143,
+    "idsPasivas": [
+      3,
+      7,
+      11,
+      14
+    ]
+  },
+  "escondite": {
+    "alijo": [
+      {
+        "items": []
+      },
+      {
+        "items": []
+      }
+    ],
+    "pestaniasCompradas": 2
+  },
+  "cantidadItems": 24
+}
