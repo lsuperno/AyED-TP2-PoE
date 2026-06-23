@@ -100,7 +100,10 @@ public class Personaje extends Entidad {
     public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
         this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0);
     }
-
+    /**
+     * Adquiere una nueva habilidad pasiva del árbol de habilidades y la asigna al personaje.
+     * @param pasivaId Identificador numérico único de la habilidad pasiva que se asigna.
+     */
     public void aprenderHabilidad(int pasivaId) {
         arbolDeHabilidades.asignarPasiva(pasivaId);
         recalcularAtributos();
@@ -353,11 +356,17 @@ public class Personaje extends Entidad {
         }
     }
 
-
+    /**
+     * Reduce la reserva de energía del personaje tras lanzar una habilidad.
+     * @param manaGastado Cantidad de puntos de maná gastado.
+     */
     public void gastarMana(int manaGastado) {
         setManaActual(getManaActual() - manaGastado);
     }
-
+    /**
+     * Restaura maná al personaje sin exceder el tope máximo.
+     * @param manaSumada Cantidad de puntos de maná a restaurar.
+     */
     public void sumarMana(int manaSumada) {
         if (this.manaActual + manaSumada > this.manaMaximoBase) {
             this.manaActual = this.manaMaximoBase;
@@ -365,19 +374,31 @@ public class Personaje extends Entidad {
             this.manaActual += manaSumada;
         }
     }
-
+    /**
+     * Obtiene el nivel del personaje.
+     * @return el valor del nivel.
+     */
     public int getNivel() {
         return nivel;
     }
-
+    /**
+     * Obtiene la experiencia actual del personaje.
+     * @return el valor de la xperiencia actual.
+     */
     public int getExperienciaActual() {
         return this.experienciaActual;
     }
-
+    /**
+     * Obtiene la meta total de experiencia (XP) requerida para saltar al siguiente nivel.
+     * @return Los puntos de experiencia totales necesarios para el próximo nivel.
+     */
     public int getExperienciaProximoNivel() {
         return this.experienciaProximoNivel;
     }
-
+    /**
+     * Devuelve la cantidad de puntos de habilidad disponibles posee el personaje en su árbol.
+     * @return cantidad de puntos disponibles para canjear por pasivas.
+     */
     public int getPuntosHabilidad() {
         return this.arbolDeHabilidades.getPuntosDisponibles();
     }
@@ -385,109 +406,185 @@ public class Personaje extends Entidad {
     public void setNivel(int nivel) {
         this.nivel = nivel;
     }
-
+    /**
+     * Obtiene el valor de mitigación de daño físico del personaje.
+     * @return Los puntos de armadura o protección acumulados.
+     */
     public int getProteccion() {
         return proteccion;
     }
-
+    /**
+     * Modifica el valor de la armadura o protección del personaje.
+     * @param proteccion Los nuevos puntos de protección.
+     */
     public void setProteccion(int proteccion) {
         this.proteccion = proteccion;
     }
-
+    /**
+     * Obtiene el tope máximo de energía base que puede almacenar el personaje.
+     * @return El maná máximo de base.
+     */
     public int getManaMaximo() {
         return this.manaMaximoBase;
     }
-
+    /**
+     * Establece el tope de energía base del personaje.
+     * @param manaMaximo El nuevo valor para el maná máximo base.
+     */
     public void setManaMaximo(int manaMaximo) {
         this.manaMaximoBase = manaMaximo;
     }
-
+    /**
+     * Obtiene la reserva de energía disponible en tiempo real.
+     * @return Puntos de maná actuales.
+     */
     public int getManaActual() {
         return manaActual;
     }
-
+    /**
+     * Establece el volumen de energía disponible en el momento.
+     * @param manaActual El nuevo valor de maná en tiempo real.
+     */
     public void setManaActual(int manaActual) {
         this.manaActual = manaActual;
     }
-
+    /**
+     * Obtiene el arma que el personaje sostiene activamente.
+     * @return La arma equipada.
+     */
     public Arma getArmaEquipada() {
         return armaEquipada;
     }
-
+    /**
+     * Establece el equipamiento de una nueva arma en el slot del personaje actualizando
+     * la estadística con los valores del nuevo objeto. 
+     * @param armaEquipada La nueva arma a equipar.
+     */
     public void setArmaEquipada(Arma armaEquipada) {
         this.armaEquipada = armaEquipada;
         this.danioArma = armaEquipada.getDanio();
         recalcularAtributos();
     }
-
+    /**
+     * Obtiene la pieza de armadura equipada casco.
+     * @return la Armadura casco o null si está desequipado.
+     */
     public Armadura getCasco() {
         return casco;
     }
-
+    /**
+     * Asigna un objeto de armadura al slot de la cabeza.
+     * @param casco La pieza de tipo casco a equipar.
+     */
     public void setCasco(Armadura casco) {
         this.casco = casco;
     }
-
+    /**
+     * Obtiene la pieza de armadura equipada en la ranura del torso.
+     * @return peto de Armadura o null si está desequipado.
+     */
     public Armadura getPeto() {
         return peto;
     }
-
+    /**
+     * Asigna un objeto de armadura al slot del torso o pechera.
+     * @param peto La pieza de tipo peto a equipar.
+     */
     public void setPeto(Armadura peto) {
         this.peto = peto;
     }
-
+    /**
+     * Obtiene la pieza de armadura equipada en la ranura de las manos.
+     * @return  guantes de Armadura o null si está desequipado.
+     */
     public Armadura getGuantes() {
         return guantes;
     }
-
+    /**
+     * Asigna un objeto de armadura al slot de los guantes o manos.
+     * @param guantes La pieza de tipo guantes a equipar.
+     */
     public void setGuantes(Armadura guantes) {
         this.guantes = guantes;
     }
-
+    /**
+     * Obtiene la pieza de armadura equipada en la ranura de las piernas.
+     * @return pantalones de Armadura o null si está desequipado.
+     */
     public Armadura getPantalones() {
         return pantalones;
     }
-
+    /**
+     * Asigna un objeto de armadura al slot de los pantalones.
+     * @param pantalones La pieza de tipo pantalones a equipar.
+     */
     public void setPantalones(Armadura pantalones) {
         this.pantalones = pantalones;
     }
-
+    /**
+     * Obtiene la pieza de armadura equipada en la ranura de los pies.
+     * @return botas null si está desequipado.
+     */
     public Armadura getBotas() {
         return botas;
     }
-
+    /**
+     * Asigna un objeto de armadura al slot de las botas o pies.
+     * @param botas La pieza de tipo botas a equipar.
+     */
     public void setBotas(Armadura botas) {
         this.botas = botas;
     }
-
+    /**
+     * Establece el entorno espacial y las reglas geográficas que validarán los impactos del personaje.
+     * @param contexto del mapa del nivel actual.
+     */
     public void setContexto(ContextoDeAtaque contexto) {
         this.contexto = contexto;
     }
-
+    /**
+     * Obtiene la dirección hacia el cual está mirando el personaje en la grilla.
+     * @return dirección.
+     */
     public Direccion getDireccion() {
         return direccion;
     }
-
+    /**
+     * Establece el contenedor de almacenamiento del personaje por uno nuevo.
+     * @param inv a indexar.
+     */
     public void setInventario(Inventario inv) {
         this.inventario = inv;
     }
-
+    /**
+     * Modifica la dirección del frente de acción del personaje.
+     * @param direccion El nuevo rumbo cardinal a mirar.
+     */
     public void setDireccion(Direccion direccion) {
         this.direccion = direccion;
     }
-
+    /**
+     * Obtiene el contenedor de almacenamiento de ítems que posee el personaje.
+     * @return inventario.
+     */
     public Inventario getInventario() {
         return this.inventario;
     }
-
+    /**
+     * Obtiene los fondos monetarios acumulados del personaje.
+     * @return Cantidad de oro.
+     */
     public int getOro() {
         return this.oro;
     }
-
+    /**
+     * Modifica el balance de oro del personaje.
+     * @param oro El nuevo monto total de monedas a asignar.
+     */
     public void setOro(int oro) {
         this.oro = oro;
     }
-
+    
     public ArbolDeHabilidades getArbolDeHabilidades() {
         return this.arbolDeHabilidades;
     }

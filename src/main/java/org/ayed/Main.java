@@ -87,20 +87,27 @@ public class Main extends Application {
         layout.getChildren().add(btnEmpezar);
         return new Scene(layout);
     }
-
+    /**
+     * Reinicia la mazmorra actualizandola en cada partida y 
+     * presenta las opciones de IrAEscondite o reiniciarPartida.
+     */
     private void irAMazmorra() {
         juego.reiniciarMazmorra();
         primaryStage.setFullScreen(true);
         MazmorraView mazmorraView = new MazmorraView(primaryStage, juego, this::irAEscondite, this::reiniciarPartida);
         primaryStage.setScene(mazmorraView.createScene());
     }
-
+    /**
+     * Reinicia la partida mostrando la escena inicial.
+     */
     private void reiniciarPartida() {
         this.juego = null;
         primaryStage.setFullScreen(false);
         primaryStage.setScene(createStartScene());
     }
-
+    /**
+     * Muestra el escondite y muestra la opción de ir a la mazmorra.
+     */
     private void irAEscondite() {
         primaryStage.setFullScreen(true);
         EsconditeView esconditeView = new EsconditeView(primaryStage, juego, this::irAMazmorra);

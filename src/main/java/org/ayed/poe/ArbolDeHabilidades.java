@@ -235,29 +235,53 @@ public class ArbolDeHabilidades {
 		
 		return nuevoConjunto;
 	}
-
+	
+	/**
+     * Devuelve una pasiva en base a su clave ID.
+     * @param id identificador numérico.
+     * @return La instancia de la pasiva asociada.
+     */
 	public Pasiva getPasivaPorId(int id) {
 		return pasivasPorId.obtenerValor(id);
 	}
-
+	
+	/**
+     * Obtiene el saldo de puntos del Árbol de Habilidades del jugador.
+     * @return Entero con los puntos de habilidad libres.
+     */
 	public int getPuntosDisponibles()
 	{
 		return puntosDisponibles;
 	}
+	
+	/**
+     * Actualiza una nueva cantidad de puntos disponibles al árbol.
+     * @param puntosDisponibles El nuevo entero de puntos de reserva.
+     */
 	public void setPuntosDisponibles(int puntosDisponibles)
 	{
 		this.puntosDisponibles = puntosDisponibles;
 	}
-
+	/**
+     * Obtiene el conjunto completo de pasivas compradas por la entidad jugador.
+     * @return Conjunto con las pasivas adquiridas.
+     */
 	public Conjunto<Pasiva> getPasivasAdquiridas() {
 		return adquiridas;
 	}
-
+	
+	/**
+     * Devuelve el vector con los IDs de las pasivas adquiridas.
+     * @return VectorDinamico con los enteros de identificación.
+     */
 	public VectorDinamico<Integer> getIdsPasivasAdquiridas()
 	{
 		return IdsPasivasAdquiridas;
 	}
-	
+	/**
+     * Devuelve la estructura interna de Grafo principal del árbol.
+     * @return El Grafo de pasivas.
+     */
 	public Grafo<Pasiva> getGrafo()
 	{
 		return this.grafo;

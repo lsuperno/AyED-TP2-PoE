@@ -38,7 +38,15 @@ public class MazmorraView {
     private HBox barraStatus;
     private final Runnable goToEscondite;
     private final Runnable reiniciarPartida;
-
+    /**
+     * Constructor.Inicializa una nueva vista para la Mazmorra.
+     * Configura la disposición de los contenedores y diseño del escenario base.
+     *
+     * @param stage Ventana principal de JavaFX.
+     * @param juego Instancia lógica del motor del juego.
+     * @param goToEscondite navega al escondite.
+     * @param reiniciarPartida Vuelve al inicio del juego.
+     */
     public MazmorraView(Stage stage, Juego juego, Runnable goToEscondite, Runnable reiniciarPartida) {
         this.goToEscondite = goToEscondite;
         this.reiniciarPartida = reiniciarPartida;
@@ -64,7 +72,15 @@ public class MazmorraView {
         actualizarVista();
     }
 
-
+    /**
+     * Presenta la escena de la mazmorra junto con el control de eventos de teclado.
+     * W, A, S, D:Mueven al personaje y evalúan las condiciones de salida.
+     * I, K, J, L: Rotan la dirección de la mirada del jugador (Norte, Sur, Oeste, Este)
+     * F:Ejecuta el ataque del personaje e inicia la animación visual.
+     * E: Recoge el botín o loot disponible en el suelo si hay espacio disponible en el inventario.
+     *
+     * @return La escena configurada.
+     */
     public Scene createScene() {
         Scene scene = new Scene(sceneRoot);
         scene.setOnKeyPressed(event -> {
@@ -127,7 +143,9 @@ public class MazmorraView {
 
         return scene;
     }
-
+    /**
+     * Simula visualmente la acción de ataque.
+     */
     private void animarAtaque() {
         Personaje jugador = juego.getJugador();
         if(jugador.getArmaEquipada().getTipoArma() != TipoArma.VARITA) {
@@ -164,7 +182,10 @@ public class MazmorraView {
         barraStatus.setBackground(new Background(new BackgroundFill(Color.rgb(20, 20, 20), CornerRadii.EMPTY, Insets.EMPTY)));
         return barraStatus;
     }
-
+    /**
+     * Actualiza las barras del estado de Vida, Maná, Nivel actual
+     * junto a los botones de la navegación de escenas.
+     */
     private void actualizarStatusBar() {
         barraStatus.getChildren().clear();
         Personaje jugador = juego.getJugador();
@@ -188,7 +209,15 @@ public class MazmorraView {
 
         barraStatus.getChildren().addAll(etiquetaNivel, healthBox, manaBox, btnEscondite, btnSalir);
     }
-
+    /**
+     * Fabrica una barra de progreso genérico con texto.
+     *
+     * @param name Nombre de la estadística a mostrar.
+     * @param currentValue Valor numérico actual de la entidad.
+     * @param maxValue Valor de tope máximo para calcular el porcentaje.
+     * @param color Tonalidad que tomará el componente visual.
+     * @return Contenedor vertical VBox armado con la barra de progreso.
+     */
     private VBox createStatBar(String name, int currentValue, int maxValue, Color color) {
         VBox cajaEstadisticas = new VBox(5);
         cajaEstadisticas.setAlignment(Pos.CENTER_LEFT);
@@ -204,14 +233,24 @@ public class MazmorraView {
         cajaEstadisticas.getChildren().addAll(etiqueta, progressBar);
         return cajaEstadisticas;
     }
-
+    /**
+     * Convierte un objeto color a su codificación Web Hexadecimal (formato #RRGGBB).
+     *
+     * @param color El color de entrada.
+     * @return String con el código hexadecimal representativo.
+     */
     private String toHex(Color color) {
         return String.format("#%02X%02X%02X",
                 (int) (color.getRed() * 255),
                 (int) (color.getGreen() * 255),
                 (int) (color.getBlue() * 255));
     }
-
+    /**
+     * Construye el panel informativo en el lateral izquierdo (Glosario y Guía de Controles).
+     * Mapea simbologías cromáticas del mapa y el layout visual de las teclas asignadas.
+     *
+     * @return El panel estructurado para acoplarse al lateral de la pantalla.
+     */
     private VBox crearGlosario() {
         VBox glosario = new VBox(10);
         glosario.setAlignment(Pos.CENTER_LEFT);
@@ -262,7 +301,14 @@ public class MazmorraView {
         glosario.getChildren().addAll(controlesTitulo, teclado, acciones);
         return glosario;
     }
-
+    /**
+     * Construye una fila identificadora para el glosario gráfico de la mazmorra.
+     *
+     * @param symbol Carácter identificatorio que se dibuja en la baldosa del glosario.
+     * @param description Texto explicativo del significado del casillero.
+     * @param color Color de fondo representativo.
+     * @return El contenedor horizontal HBox configurado.
+     */
     private HBox crearEntradaGlosario(String symbol, String description, Color color) {
         HBox entrada = new HBox(10);
         entrada.setAlignment(Pos.CENTER_LEFT);
@@ -283,7 +329,13 @@ public class MazmorraView {
         return entrada;
     }
 
-
+    /**
+     * Genera una representación gráfica emulando una tecla de la computadora.
+     *
+     * @param key La letra o carácter de la tecla (ej. "W").
+     * @param desc Breve descripción de la acción asociada (ej. "Arriba").
+     * @return El componente visual VBox estructurado.
+     */
     private VBox crearCajaTecla(String key, String desc) {
         VBox caja = new VBox(3);
         caja.setAlignment(Pos.CENTER);
@@ -312,7 +364,10 @@ public class MazmorraView {
         return caja;
     }
 
-
+    /**
+     * Actualiza el areaDeAtaque con los casilleros del inventario que se ven influenciados 
+     * por la orientación del jugador y su tipo de armamento equipado.
+     */
     private void actualizarAreaDeAtaque() {
         Personaje jugador = juego.getJugador();
         if (jugador.getArmaEquipada() != null) {
@@ -323,7 +378,10 @@ public class MazmorraView {
             );
         }
     }
-
+    /**
+     * Presenta el fin del juego cuando los puntos de vida del personaje disminuyen a 0 o menos. 
+     * Ofrece las opciones directas de reinicio de partida o salida definitiva.
+     */
     private void mostrarOverlayMuerte() {
         if (sceneRoot.getChildren().size() > 1) return;
 
@@ -346,7 +404,12 @@ public class MazmorraView {
         overlay.getChildren().addAll(titulo, btnReiniciar, btnSalir);
         sceneRoot.getChildren().add(overlay);
     }
-
+    /**
+     * Grafica la interfaz de la mazmorra actualizando baldosas y barras.
+     * Recorre la matriz bidimensional fija de 20x20 calculando los estados cromáticos de:
+     * El terreno base (Paredes vs Suelos), efectos elementales (Incendiado, Electrificado, Congelado),
+     * entidades (personaje y monstruos), proyección de alcance del área de peligro para atacar.
+     */
     private void actualizarVista() {
 
         actualizarStatusBar();

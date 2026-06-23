@@ -187,23 +187,54 @@ public class Monstruo extends Entidad {
     	jugador.recibirDanio(this.getDanioBase());
     }
     
+    /**
+     * Consulta el buscador de caminos para trazar la ruta de casilleros entre la ubicación del monstruo 
+     * y el casillero del jugador.
+     * @param visitables estructura de Grafo que contiene los nodos.
+     * @param jugador objetivo a alcanzar.
+     * @return Lista secuencial ordenada con los casilleros que componen la ruta calculada.
+     */
     private Lista<Casillero> calcularDistanciaJugador(Grafo<Casillero> visitables, Personaje jugador)
     {
     	Heuristica<Casillero> h = new HeuristicaPosicionables();
     	BuscadorCamino<Casillero> buscador = new BuscadorCamino<>(h);
     	return buscador.buscarCamino(this.getCasilleroActual(), jugador.getCasilleroActual(), visitables);
     }
-
+    
+    /**
+     * Obtiene el daño base de ataque del monstruo.
+     * @return Puntos de daño del enemigo.
+     */
     public int getDanioBase() { return danioBase; }
     
+    /**
+     * Obtiene el rango de visión en celdas del monstruo.
+     * @return Rango de visión.
+     */
     public int getRangoVision() { return rangoVision; }
-
+    
+    /**
+     * Obtiene el grado de dificultad asignado al monstruo.
+     * @return La dificultad del monstruo.
+     */
     public DificultadMonstruo getDificultad() { return dificultad; }
-
+    
+    /**
+     * Informa si el monstruo se encuentra actualmente alertado y persiguiendo activamente al jugador.
+     * @return true si está alertado, false de lo contrario.
+     */
     public boolean isAlertado() { return alertado; }
-
+    
+    /**
+     * Cambia el estado de alerta del monstruo.
+     * @param alertado nuevo estado.
+     */
     public void setAlertado(boolean alertado) { this.alertado = alertado; }
-
+    
+    /**
+     * Obtiene el total de puntos de experiencia que otorga la muerte de este monstruo.
+     * @return Cantidad de experiencia.
+     */
     public int getXpOtorgada() {return xpOtorgada;}
 
 }

@@ -51,7 +51,6 @@ public abstract class Entidad {
         }
     }
 
-
     /**
      * Mueve la entidad a un nuevo casillero.
      * Si la entidad se mueve a un casillero incendiado recibe 5 de danio
@@ -70,14 +69,34 @@ public abstract class Entidad {
         }
     }
     
+    /**
+     * Obtiene el valor máximo de puntos de vida de la entidad.
+     * @return La vida máxima permitida.
+     */
     public int getVidaMaxima() { return vidaMaxima; }
-
+    
+    /**
+     * Otorga un nuevo tope máximo de puntos de vida a la entidad.
+     * @param vidaMaxima La nueva vida máxima.
+     */
     public void setVidaMaxima(int vidaMaxima) { this.vidaMaxima = vidaMaxima; }
-
+    
+    /**
+     * Obtiene los puntos de vida que posee la entidad en el turno actual.
+     * @return La vida actual.
+     */
     public int getVidaActual() { return vidaActual; }
-
+    
+    /**
+     * Actualiza el valor de los puntos de vida actuales de la entidad.
+     * @param vidaActual El nuevo valor de vida actual.
+     */
     public void setVidaActual(int vidaActual) { this.vidaActual = vidaActual; }
-
+    
+    /**
+     * Devuelve el casillero de la mazmorra donde está posicionada la entidad.
+     * @return El casillero actual.
+     */
     public Casillero getCasilleroActual() { return casilleroActual; }
 
 

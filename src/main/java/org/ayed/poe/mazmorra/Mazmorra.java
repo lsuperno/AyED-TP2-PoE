@@ -64,7 +64,14 @@ public class Mazmorra implements ContextoDeAtaque {
         jugador.moverseACasillero(inicio);
         generarMonstruos(jugador, listaMonstruos);
     }
-
+    /**
+     * Genera una cantidad aleatoria de monstruos (entre 1 y 3).
+     * Los casilleros en los que se ubiquen los monstruos deben ser: transitables, no estar ocupados,
+     * carecer de trampas o efectos elementales iniciales y encontrarse 
+     * a una distancia de Manhattan mínima de 8 casilleros respecto de la posición inicial del jugador.
+     * @param jugador referencia de la ubicacion para el cálculo.
+     * @param listaMonstruos Colección a ubicar las instancias resultantes.
+     */
     private void generarMonstruos(Personaje jugador, Lista<Monstruo> listaMonstruos) {
         int cantidadMonstruos = rand.nextInt(3) + 1;
         int monstruosCreados = 0;
@@ -88,7 +95,10 @@ public class Mazmorra implements ContextoDeAtaque {
             }
         }
     }
-
+    
+    /**
+     * Diseña la estructura del mapa combinando celdas estáticas y dinámicas.
+     */
     private void generarNivel() {
         for (int i = 0; i < 20; i++) {
             mapa.asignar(0, i, new Casillero(0, i, TipoTerreno.PARED));
@@ -110,7 +120,14 @@ public class Mazmorra implements ContextoDeAtaque {
         colocarChunk(11, 1, obtenerChunkAleatorio(plantillas));
         colocarChunk(11, 11, obtenerChunkAleatorio(plantillas));
     }
-
+    /**
+     * Vuelca la matriz de enteros de una plantilla dentro de las coordenadas de la matriz general.
+     * Mapea los enteros del chunk a su representación física (0 para piso, 1 para pared). 
+     * Si el valor de la plantilla es igual a 2, la celda tiene un efecto elemental.
+     * @param filaInicio fila donde se ancla la esquina superior izquierda del bloque.
+     * @param colInicio columna donde se ancla la esquina superior izquierda del bloque.
+     * @param chunk matriz de enteros que contiene el mapa del bloque.
+     */
     private void colocarChunk(int filaInicio, int colInicio, int[][] chunk) {
         EfectoElemental efectoRandom = obtenerEfectoElementalAleatorio();
         for (int i = 0; i < chunk.length; i++) {
@@ -192,7 +209,11 @@ public class Mazmorra implements ContextoDeAtaque {
     {
     	return visitables;
     }
-
+    /**
+     * Define la celda de piso transitable adyacente a la entrada del mapa para 
+     * el ingreso del jugador al aparecer.
+     * @return Casillero libre para posicionamiento.
+     */
     private Casillero obtenerCasilleroInicio() {
         Casillero entrada = this.entradas[0];
         int fila = entrada.getFila();
@@ -206,16 +227,26 @@ public class Mazmorra implements ContextoDeAtaque {
         }
         return mapa.elemento(fila, columna);
     }
-
+    /**
+     * Devuelve un efecto nocivo para imbuir los peligros de las salas.
+     * @return Un EfectoElemental aleatorio.
+     */
     private EfectoElemental obtenerEfectoElementalAleatorio() {
         EfectoElemental[] efectosPosibles = {EfectoElemental.ELECTRIFICADA, EfectoElemental.CONGELADA, EfectoElemental.INCENDIADA};
         return efectosPosibles[rand.nextInt(efectosPosibles.length)];
     }
-
+    /**
+     * Extrae un patrón matricial aleatorio.
+     * @param plantillas Lista de matrices de enteros de chunks disponibles.
+     * @return matriz de enteros.
+     */
     private int[][] obtenerChunkAleatorio(Lista<int[][]> plantillas) {
         return plantillas.dato(rand.nextInt(plantillas.tamanio()));
     }
-
+    /**
+     * Sincroniza la entrada del nuevo mapa con la salida del mapa anterior. 
+     * @param salidasAnteriores Arreglo de casilleros de la salida de escape del nivel anterior.
+     */
     private void conectarConHabitacionAnterior(Casillero[] salidasAnteriores) {
         Direccion direccionAnterior = obtenerDireccion(salidasAnteriores[0]);
         switch (direccionAnterior) {
@@ -225,7 +256,9 @@ public class Mazmorra implements ContextoDeAtaque {
             case OESTE -> asignarPuertas(this.entradas, Direccion.ESTE, true);
         }
     }
-
+    /**
+     * Elige una direccion aleatoria para fijar la salida del mapa actual.
+     */
     private void generarSalidaAleatoria() {
         Direccion direccionSalida;
         Direccion direccionEntrada = obtenerDireccion(this.entradas[0]);
@@ -234,7 +267,13 @@ public class Mazmorra implements ContextoDeAtaque {
         } while (direccionSalida == direccionEntrada);
         asignarPuertas(this.salidas, direccionSalida, false);
     }
-
+    /**
+     * Modifica casilleros específicos localizados en los bordes 
+     * del mapa para transformarlos en una entrada o salida.
+     * @param arregloDePuertas almacena los dos casilleros modificados.
+     * @param direccion donde empotrar las puertas.
+     * @param esEntrada si es true define portales de inicio, sino portales de escape.
+     */
     private void asignarPuertas(Casillero[] arregloDePuertas, Direccion direccion, boolean esEntrada) {
         switch (direccion) {
             case NORTE -> { arregloDePuertas[0] = mapa.elemento(1, 9); arregloDePuertas[1] = mapa.elemento(1, 10); }
@@ -277,7 +316,10 @@ public class Mazmorra implements ContextoDeAtaque {
         }
         return null;
     }
-
+    /**
+     * Obtiene las celdas que componen las salidas.
+     * @return Arreglo de tamaño 2 con los casilleros de escape.
+     */
     public Casillero[] getSalidas() {
         return this.salidas;
     }
@@ -285,12 +327,24 @@ public class Mazmorra implements ContextoDeAtaque {
     public String toString() {
         return mapa.toString();
     }
-
+    /**
+     * Añade un casillero a la lista si la coordenada se encuentra en rango y el casillero instanciado no es nulo.
+     * @param fila coordenada de fila evaluada.
+     * @param col coordenada de columna evaluada.
+     * @param lista colección donde agregar..
+     */
     private void agregarCasilleroSiValido(int fila, int col, Lista<Casillero> lista) {
         Casillero c = obtenerCasillero(fila, col);
         if (c != null) lista.agregar(c);
     }
-
+    /**
+     * Calcula el listado de casilleros afectados por la acción ofensiva 
+     * de un personaje basándose en su ubicación, dirección de mirada y tipo de arma portada.
+     * @param origen casillero donde está parado el atacante.
+     * @param direccion orientación del atacante que determina el eje de rotación del ataque.
+     * @param tipoArma arma que define el patrón geométrico del impacto.
+     * @return Una Lista conteniendo las casillas de colisión resultantes bajo el área de ataque.
+     */
     @Override
     public Lista<Casillero> obtenerCasillerosAfectados(Casillero origen, Direccion direccion, TipoArma tipoArma) {
         Lista<Casillero> afectados = new Lista<>();
@@ -343,7 +397,15 @@ public class Mazmorra implements ContextoDeAtaque {
         }
         return afectados;
     }
-
+    /**
+    * Rota un vector de coordenadas relativas en función de la dirección. 
+    * Permite codificar los patrones de ataque orientados siempre al Norte y traducirlos instantáneamente 
+    * al Sur, Este u Oeste.
+    * @param filaRel desplazamiento local de filas respecto al origen.
+    * @param colRel desplazamiento local de columnas respecto al origen.
+    * @param direccion del ataque que actúa como ángulo de rotación
+    * @return Un arreglo de tamaño 2 conteniendo fila y columna transformados.
+    */
     private int[] rotarCoordenadas(int filaRel, int colRel, Direccion direccion) {
         return switch (direccion) {
             case NORTE -> new int[]{-filaRel, colRel};
