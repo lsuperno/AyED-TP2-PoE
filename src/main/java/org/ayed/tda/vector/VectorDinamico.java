@@ -138,6 +138,25 @@ public class VectorDinamico<T> {
         return elementoEliminado;
     }
 
+
+    /**
+    *Elimina un dato si es que está en el vector y lo devuelve, si no retorna null
+    * @param dato a eliminar
+     */
+    public T eliminarDato(T dato) {
+        if (cantidadElementos == 0) {
+            throw new VectorVacioException("El vector no debe estar vacío para eliminar un elemento.");
+        }
+
+        for(int i = 0; i < cantidadElementos; i++){
+            if(datos[i].equals(dato)){
+                return eliminar(i);
+            }
+
+        }
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
     private void reducirCapacidad() {
         int nuevaCapacidad = datos.length / 2;
@@ -207,6 +226,8 @@ public class VectorDinamico<T> {
         validarIndice(indice);
         datos[indice] = dato;
     }
+
+
 
     /**
      * Obtiene el tamaño lógico del vector (cantidad de elementos almacenados).

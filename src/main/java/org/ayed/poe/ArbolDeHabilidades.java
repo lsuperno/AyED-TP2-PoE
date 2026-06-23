@@ -79,6 +79,7 @@ public class ArbolDeHabilidades {
 		if(!pasiva.equals(this.primera))
 		{
 			this.adquiridas.eliminar(pasiva);
+			this.IdsPasivasAdquiridas.eliminarDato(pasiva.getId());
 			Conjunto<Pasiva> nuevoConjunto = encontrarPasivasConectadas();
 			this.puntosDisponibles += 1 + (this.adquiridas.tamanio() - nuevoConjunto.tamanio());
 			this.adquiridas = nuevoConjunto;

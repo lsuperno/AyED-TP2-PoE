@@ -41,4 +41,5 @@ build/
 .idea/
 
 ### Archivos ###
+*.json
 /bin/
