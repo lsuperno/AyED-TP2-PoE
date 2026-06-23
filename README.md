@@ -16,7 +16,7 @@
 ## Entregables:
 
 1. [Informe de complejidad algorítmica](https://drive.google.com/drive/folders/1t_Pw-hUv1HdzcQa3PcUxOLmbogxIoOew?usp=drive_link)
-2. [Video de demostración del programa](https://www.enlaceaca.com/)
+2. [Video de demostración del programa](https://youtu.be/IJ-yDUousRQ)
 
 ## Configuración del proyecto
 
