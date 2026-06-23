@@ -66,7 +66,10 @@ public class GestorPartida {
      */
     public void guardarPartida(String ruta, Personaje jugador, Escondite escondite, int cantidadItems){
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(ruta))) {
+        java.io.File destino = new java.io.File(ruta);
+        java.io.File contenedora = destino.getParentFile();
+        if(contenedora != null && !contenedora.exists()) contenedora.mkdirs();
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(destino))) {
 
             PersonajeT jugadorT = mapearAPersonajeT(jugador);
             InventarioT[] alijo = new InventarioT[escondite.getPestaniasCompradas()];
@@ -80,7 +83,7 @@ public class GestorPartida {
             gson.toJson(guardado, writer);
 
         } catch (IOException e) {
-            throw new RuntimeException("Error al guardar partida", e);
+            throw new RuntimeException("Error al guardar partida" + e.toString());
         }
     }
 
