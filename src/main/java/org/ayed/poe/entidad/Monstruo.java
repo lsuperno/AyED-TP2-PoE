@@ -2,6 +2,7 @@ package org.ayed.poe.entidad;
 
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
+import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.objetos.Arma;
 import org.ayed.tda.grafo.BuscadorCamino;
@@ -182,9 +183,12 @@ public class Monstruo extends Entidad {
      * 
      * @param jugador Jugador
      */
-    private void atacar(Personaje jugador)
-    {
-    	jugador.recibirDanio(this.getDanioBase());
+    private void atacar(Personaje jugador) {
+        int danio = this.getDanioBase();
+    	if (this.getCasilleroActual().getEfecto() == EfectoElemental.CONGELADA) {
+            danio = (int) (danio * 0.8);
+        }
+        jugador.recibirDanio(danio);
     }
     
     private Lista<Casillero> calcularDistanciaJugador(Grafo<Casillero> visitables, Personaje jugador)

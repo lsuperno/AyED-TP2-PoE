@@ -222,7 +222,7 @@ public class Personaje extends Entidad {
                 this.armaEquipada.getTipoArma()
         );
 
-        int danio = this.armaEquipada.getDanio();
+        int danio = this.danioArma;
         if (this.getCasilleroActual().getEfecto() == EfectoElemental.CONGELADA) {
             danio = (int) (danio * 0.8);
         }
