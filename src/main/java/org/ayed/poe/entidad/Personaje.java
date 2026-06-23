@@ -34,7 +34,7 @@ public class Personaje extends Entidad {
     private int vidaActual;
     private int manaMaximoBase;
     private int manaActual;
-    private int danioArma;
+    private int danio;
     private int proteccion;
 
 
@@ -81,7 +81,7 @@ public class Personaje extends Entidad {
         this.arbolDeHabilidades.setPuntosDisponibles(puntosHabilidad);
 
         this.armaEquipada = Arma.generarArmaNormal(0);
-        this.danioArma = this.armaEquipada.getDanio();
+        this.danio = this.armaEquipada.getDanio();
         this.casco = null;
         this.peto = null;
         this.guantes = null;
@@ -99,6 +99,7 @@ public class Personaje extends Entidad {
      */
     public Personaje(int vidaMaxima, int manaMaximo, Casillero casilleroInicial) {
         this(1, vidaMaxima, manaMaximo, casilleroInicial, 0, 30, 0, 0, 0);
+        recalcularAtributos();
     }
 
 
@@ -130,7 +131,7 @@ public class Personaje extends Entidad {
     private void recalcularAtributos() {
         setVidaMaxima(vidaMaximaBase);
         setManaMaximo(manaMaximoBase);
-        this.danioArma = this.armaEquipada.getDanio();
+        this.danio = this.armaEquipada.getDanio();
         Conjunto<Pasiva> pasivas = arbolDeHabilidades.getPasivasAdquiridas();
         for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
             Pasiva pasiva = it.dato();
@@ -168,9 +169,9 @@ public class Personaje extends Entidad {
                 break;
             case DANIO:
                 if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
-                    this.danioArma += (int) valor;
+                    this.danio += (int) valor;
                 } else {
-                    this.danioArma += (int) (this.armaEquipada.getDanio() * (valor / 100.0));
+                    this.danio += (int) (this.armaEquipada.getDanio() * (valor / 100.0));
                 }
                 break;
 
@@ -222,7 +223,7 @@ public class Personaje extends Entidad {
                 this.armaEquipada.getTipoArma()
         );
 
-        int danio = this.danioArma;
+        int danio = this.danio;
         if (this.getCasilleroActual().getEfecto() == EfectoElemental.CONGELADA) {
             danio = (int) (danio * 0.8);
         }
@@ -282,7 +283,7 @@ public class Personaje extends Entidad {
                 if (!(item instanceof Arma))
                     throw new IllegalArgumentException("No se puede colocar este item como arma.");
                 itemViejo = this.armaEquipada;
-                this.armaEquipada = (Arma) item;
+                setArmaEquipada((Arma) item);
                 break;
             case CASCO:
                 validarArmadura(item, TipoArmadura.CASCO);
@@ -418,9 +419,10 @@ public class Personaje extends Entidad {
 
     public void setArmaEquipada(Arma armaEquipada) {
         this.armaEquipada = armaEquipada;
-        this.danioArma = armaEquipada.getDanio();
+        this.danio = armaEquipada.getDanio();
         recalcularAtributos();
     }
+    public int getDanio() { return danio;}
 
     public Armadura getCasco() { return casco; }
 

@@ -36,7 +36,7 @@ public class MazmorraView {
     private Juego juego;
     private Stage stage;
     private GridPane panel;
-    private final int TAMANIO_BALDOSA = 43;
+    private final int TAMANIO_CASILLERO = 43;
     private boolean mostrarSpriteAtaque = false;
     private Lista<Casillero> areaDeAtaque;
     private BorderPane root;
@@ -58,6 +58,7 @@ public class MazmorraView {
 
     private Item itemSeleccionado = null;
     private Personaje.Slot slotOrigen = null;
+
 
     public MazmorraView(Stage stage, Juego juego, Runnable goToEscondite, Runnable reiniciarPartida) {
         this.goToEscondite = goToEscondite;
@@ -90,6 +91,10 @@ public class MazmorraView {
         actualizarVista();
     }
 
+
+    /**
+     * Crea la escena principal y procesa los inputs
+     */
     public Scene createScene() {
         Scene scene = new Scene(sceneRoot);
         scene.setOnKeyPressed(event -> {
@@ -152,6 +157,9 @@ public class MazmorraView {
         return scene;
     }
 
+    /**
+     * Cambia la imagen del personaje por la de ataque según el arma
+     */
     private void animarAtaque() {
         Personaje jugador = juego.getJugador();
         if(jugador.getArmaEquipada() == null) return;
@@ -177,6 +185,9 @@ public class MazmorraView {
         }
     }
 
+    /**
+     * Crea la barra de estadistica
+     */
     private HBox createStatusBar() {
         HBox barraStatus = new HBox(20);
         barraStatus.setPadding(new Insets(10));
@@ -185,7 +196,10 @@ public class MazmorraView {
         return barraStatus;
     }
 
-    private void actualizarStatusBar() {
+    /**
+     * Actualiza la visual de las barras de estadistica
+     */
+    private void actualizarBarraEstadisticas() {
         barraStatus.getChildren().clear();
         Personaje jugador = juego.getJugador();
 
@@ -205,6 +219,15 @@ public class MazmorraView {
         barraStatus.getChildren().addAll(etiquetaNivel, healthBox, manaBox, btnEscondite, btnSalir);
     }
 
+    /**
+     * crea la visual de las barras de estadistica.
+     *
+     * @param name nombre de la estadistica
+     * @param currentValue valor actual de la estadistica
+     * @param maxValue valor maximo de la estadistica
+     * @param color color de la barra de la estadistica
+     * @return VBox con la visual de la barra de estadistica
+     */
     private VBox createStatBar(String name, int currentValue, int maxValue, Color color) {
         VBox cajaEstadisticas = new VBox(5);
         cajaEstadisticas.setAlignment(Pos.CENTER_LEFT);
@@ -221,6 +244,12 @@ public class MazmorraView {
         return cajaEstadisticas;
     }
 
+    /**
+     * convierte un color en hexadecimal
+     *
+     * @param color color a convertir
+     * @return color en hexadecimal
+     */
     private String toHex(Color color) {
         return String.format("#%02X%02X%02X",
                 (int) (color.getRed() * 255),
@@ -228,6 +257,9 @@ public class MazmorraView {
                 (int) (color.getBlue() * 255));
     }
 
+    /**
+     * crea el glosario de las casillas del juego
+     */
     private VBox crearGlosario() {
         VBox glosario = new VBox(10);
         glosario.setAlignment(Pos.CENTER_LEFT);
@@ -275,14 +307,23 @@ public class MazmorraView {
         return glosario;
     }
 
+
+    /**
+     * Crea el glosario de inputs del jugador
+     *
+     * @param symbol simbolo del input
+     * @param description descripcion del input
+     * @param color color
+     * @return glosario de inputs del jugador
+     */
     private HBox crearEntradaGlosario(String symbol, String description, Color color) {
         HBox entrada = new HBox(10);
         entrada.setAlignment(Pos.CENTER_LEFT);
 
         Label etiquetaSimbolo = new Label(symbol);
-        etiquetaSimbolo.setPrefSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
+        etiquetaSimbolo.setPrefSize(TAMANIO_CASILLERO, TAMANIO_CASILLERO);
         etiquetaSimbolo.setAlignment(Pos.CENTER);
-        etiquetaSimbolo.setFont(new Font("Arial", TAMANIO_BALDOSA / 1.5));
+        etiquetaSimbolo.setFont(new Font("Arial", TAMANIO_CASILLERO / 1.5));
         etiquetaSimbolo.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
         etiquetaSimbolo.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
         etiquetaSimbolo.setTextFill(Color.BLACK);
@@ -295,6 +336,14 @@ public class MazmorraView {
         return entrada;
     }
 
+
+    /**
+     * Crea una caja de teclado con su diseño y descripción
+     *
+     * @param key tecla del teclado
+     * @param desc descripción de la tecla
+     * @return caja de teclado con su diseño y descripción
+     */
     private VBox crearCajaTecla(String key, String desc) {
         VBox caja = new VBox(3);
         caja.setAlignment(Pos.CENTER);
@@ -315,6 +364,10 @@ public class MazmorraView {
         return caja;
     }
 
+
+    /**
+     * Actualiza el área de ataque del jugador según el arma equipada y su dirección
+     */
     private void actualizarAreaDeAtaque() {
         Personaje jugador = juego.getJugador();
         if (jugador.getArmaEquipada() != null) {
@@ -326,6 +379,10 @@ public class MazmorraView {
         }
     }
 
+
+    /**
+     * Muestra el overlay de muerte del jugador con dos botones, salir y reiniciar
+     */
     private void mostrarOverlayMuerte() {
         if (sceneRoot.getChildren().size() > 1) return;
 
@@ -349,8 +406,12 @@ public class MazmorraView {
         sceneRoot.getChildren().add(overlay);
     }
 
+
+    /**
+     * Actualiza la vista del juego actualizando todos sus elementos y dándole su color a cada casilla
+     */
     private void actualizarVista() {
-        actualizarStatusBar();
+        actualizarBarraEstadisticas();
         actualizarPanelInventarioDerecho();
         
         panel.getChildren().clear();
@@ -396,28 +457,28 @@ public class MazmorraView {
                                     mostrarSpriteAtaque
                             )
                     );
-                    imageView.setFitWidth(TAMANIO_BALDOSA);
-                    imageView.setFitHeight(TAMANIO_BALDOSA);
+                    imageView.setFitWidth(TAMANIO_CASILLERO);
+                    imageView.setFitHeight(TAMANIO_CASILLERO);
 
                     StackPane baldosa = new StackPane();
-                    baldosa.setMinSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
-                    baldosa.setMaxSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
-                    baldosa.setPrefSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
+                    baldosa.setMinSize(TAMANIO_CASILLERO, TAMANIO_CASILLERO);
+                    baldosa.setMaxSize(TAMANIO_CASILLERO, TAMANIO_CASILLERO);
+                    baldosa.setPrefSize(TAMANIO_CASILLERO, TAMANIO_CASILLERO);
                     baldosa.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
                     baldosa.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
                     baldosa.getChildren().add(imageView);
                     panel.add(baldosa, j, i);
                 } else {
-                    Label etiquetaBaldosa = new Label(casillero.toString());
-                    etiquetaBaldosa.setMinSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
-                    etiquetaBaldosa.setMaxSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
-                    etiquetaBaldosa.setPrefSize(TAMANIO_BALDOSA, TAMANIO_BALDOSA);
-                    etiquetaBaldosa.setAlignment(Pos.CENTER);
-                    etiquetaBaldosa.setFont(new Font("Arial", TAMANIO_BALDOSA / 1.5));
-                    etiquetaBaldosa.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
-                    etiquetaBaldosa.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
-                    etiquetaBaldosa.setTextFill(Color.BLACK);
-                    panel.add(etiquetaBaldosa, j, i);
+                    Label etiquetaCasillero = new Label(casillero.toString());
+                    etiquetaCasillero.setMinSize(TAMANIO_CASILLERO, TAMANIO_CASILLERO);
+                    etiquetaCasillero.setMaxSize(TAMANIO_CASILLERO, TAMANIO_CASILLERO);
+                    etiquetaCasillero.setPrefSize(TAMANIO_CASILLERO, TAMANIO_CASILLERO);
+                    etiquetaCasillero.setAlignment(Pos.CENTER);
+                    etiquetaCasillero.setFont(new Font("Arial", TAMANIO_CASILLERO / 1.5));
+                    etiquetaCasillero.setBackground(new Background(new BackgroundFill(color, CornerRadii.EMPTY, Insets.EMPTY)));
+                    etiquetaCasillero.setBorder(new Border(new BorderStroke(Color.BLACK, BorderStrokeStyle.SOLID, CornerRadii.EMPTY, BorderWidths.DEFAULT)));
+                    etiquetaCasillero.setTextFill(Color.BLACK);
+                    panel.add(etiquetaCasillero, j, i);
                 }
             }
         }
@@ -427,6 +488,10 @@ public class MazmorraView {
         }
     }
 
+
+    /**
+     * Actualiza el panel derecho con los elementos del inventario del jugador
+     */
     private void actualizarPanelInventarioDerecho() {
         panelInventarioDerecho.getChildren().clear();
         Personaje jugador = juego.getJugador();
@@ -447,11 +512,20 @@ public class MazmorraView {
         );
     }
 
+
+    /**
+     * Limpia la selección actual del inventario del jugador
+     */
     private void clearSelection() {
         itemSeleccionado = null;
         slotOrigen = null;
     }
 
+    /**
+     * Interacción de un click con un item del inventario, selecciona el item y su origen.
+     *
+     * @param item item del inventario que se ha hecho click
+     */
     private void onItemClick(Item item) {
         if (itemSeleccionado == item) {
             clearSelection();
@@ -462,6 +536,12 @@ public class MazmorraView {
         actualizarVista();
     }
 
+    /**
+     * Interacción de un click con un slot del personaje, selecciona el item y su origen.
+     *
+     * @param slot slot del personaje que se ha hecho click
+     * @param item item del slot del personaje que se ha hecho click
+     */
     private void onSlotClick(Personaje.Slot slot, Item item) {
         if (itemSeleccionado == item) {
             clearSelection();
@@ -473,19 +553,31 @@ public class MazmorraView {
         actualizarVista();
     }
 
+    /**
+     * Interacción del doble click en un slot del personaje, mueve el item equipado al inventario si hay espacio
+     *
+     * @param slot slot del personaje que se ha hecho doble click
+     */
     private void onSlotDobleClick(Personaje.Slot slot) {
         int resultado = juego.moverDesdeEquipados(true, slot);
         if (resultado == 0) clearSelection();
         actualizarVista();
     }
 
+    /**
+     * Interacción de un click con un slot vacío del personaje, mueve el item seleccionado desde su origen al slot vacío
+     *
+     * @param slot slot del personaje que se ha hecho click
+     */
     private void onSlotVacioClick(Personaje.Slot slot) {
         if (itemSeleccionado == null || slotOrigen != null) return;
         int resultado = juego.moverDesdeInvAEquipados(true, slot, itemSeleccionado);
         if (resultado == 0) clearSelection();
         actualizarVista();
     }
-
+    /**
+     * Interacción de un click con una celda vacía del inventario, mueve el item seleccionado a la posición {x, y} de ser posible
+     */
     private void onCeldaVaciaClick(int x, int y) {
         if (itemSeleccionado == null) return;
 
@@ -504,6 +596,9 @@ public class MazmorraView {
         actualizarVista();
     }
 
+    /**
+     * Construye la silueta del personaje con sus slots ocupados
+     */
     private GridPane buildSilueta(Personaje jugador) {
         GridPane grid = new GridPane();
         grid.setHgap(GAP);
@@ -523,6 +618,9 @@ public class MazmorraView {
         return grid;
     }
 
+    /**
+     * Agrega un slot al gridPane con el nombre, slot, item, posición y dimensiones especificadas
+     */
     private void agregarSlot(GridPane grid, String nombre, Personaje.Slot slot, Item item, int col, int row, int colSpan, int rowSpan) {
         boolean seleccionado = item != null && item == itemSeleccionado;
         Color color = seleccionado ? COLOR_SELECCIONADO : item != null ? colorPorRareza(item.getRareza()) : COLOR_VACIO;
@@ -554,6 +652,11 @@ public class MazmorraView {
         grid.add(box, col, row);
     }
 
+    /**
+     *  Crea el inventario visual con sus items.
+     * @param inventario inventario que se quiere mostrar
+     * @return gridPane con el inventario visualizado
+     */
     private GridPane buildGrid(Inventario inventario) {
         GridPane grid = new GridPane();
         grid.setHgap(GAP);
@@ -601,6 +704,13 @@ public class MazmorraView {
         return grid;
     }
 
+    /**
+     *  Diseño de una celda del inventario
+     *
+     *  @param color color de la celda
+     *  @param text texto que se muestra en la celda
+     *  @return celda con el diseño especificado
+     */
     private Label createCell(Color color, String text) {
         Label cell = new Label(text);
         cell.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
@@ -612,6 +722,12 @@ public class MazmorraView {
         return cell;
     }
 
+    /**
+     * Devuelve el nombre del item pasado por parámetros
+     *
+     * @param item item del que se quiere obtener el nombre
+     * @return nombre del item
+     */
     private String nombreItem(Item item) {
         if (item instanceof Arma arma) {
             return switch (arma.getTipoArma()) {
@@ -632,6 +748,12 @@ public class MazmorraView {
         return "Item";
     }
 
+    /**
+     *  Devuelve el nombre de la rareza
+     *
+     *  @param rareza rareza del item
+     *  @return nombre de la rareza
+     */
     private String nombreRareza(int rareza) {
         return switch (rareza) {
             case 0  -> "Normal";
@@ -642,6 +764,25 @@ public class MazmorraView {
         };
     }
 
+    /**
+     * Devuelve el color de la rareza
+     * @param rareza rareza del item
+     * @return color de la rareza
+     */
+    private Color colorPorRareza(int rareza) {
+        return switch (rareza) {
+            case 0  -> COLOR_NORMAL;
+            case 1  -> COLOR_MAGICO;
+            case 2  -> COLOR_RARO;
+            case 3  -> COLOR_UNICO;
+            default -> COLOR_NORMAL;
+        };
+    }
+    /**
+     * Crea el tooltip del item pasado por parámetros
+     * @param item item del que se quiere obtener el tooltip
+     * @return tooltip del item
+     */
     private Tooltip crearTooltip(Item item) {
         StringBuilder sb = new StringBuilder();
         sb.append(nombreItem(item)).append("\n");
@@ -657,13 +798,5 @@ public class MazmorraView {
         return tooltip;
     }
 
-    private Color colorPorRareza(int rareza) {
-        return switch (rareza) {
-            case 0  -> COLOR_NORMAL;
-            case 1  -> COLOR_MAGICO;
-            case 2  -> COLOR_RARO;
-            case 3  -> COLOR_UNICO;
-            default -> COLOR_NORMAL;
-        };
-    }
+
 }
