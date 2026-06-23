@@ -218,10 +218,11 @@ public class GestorPartida {
      */
     public ArbolDeHabilidades reconstruirArbolDeHabilidades(int[] idsPasivas, int puntosHabilidad){
         ArbolDeHabilidades arbol = new ArbolDeHabilidades();
-        arbol.setPuntosDisponibles(puntosHabilidad + idsPasivas.length);
+        arbol.setPuntosDisponibles(999);
         for (int i = 0; i < idsPasivas.length; i++) {
             arbol.asignarPasiva(idsPasivas[i]);
         }
+        arbol.setPuntosDisponibles(puntosHabilidad);
         return arbol;
     }
 

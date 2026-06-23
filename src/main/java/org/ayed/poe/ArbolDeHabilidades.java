@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.Vector;
 
 import org.ayed.poe.pasivas.TipoAtributo;
 import org.ayed.poe.pasivas.TipoModificador;
@@ -83,6 +84,17 @@ public class ArbolDeHabilidades {
 			Conjunto<Pasiva> nuevoConjunto = encontrarPasivasConectadas();
 			this.puntosDisponibles += 1 + (this.adquiridas.tamanio() - nuevoConjunto.tamanio());
 			this.adquiridas = nuevoConjunto;
+
+			VectorDinamico<Integer> idsPasivasNuevo = new VectorDinamico<>();
+			Iterador<Pasiva> it = this.adquiridas.iterador();
+			while(it.haySiguiente()){
+				Pasiva actual = it.dato();
+				if(!actual.equals(primera) && actual != null){
+					idsPasivasNuevo.agregar(actual.getId());
+				}
+				it.siguiente();
+			}
+			this.IdsPasivasAdquiridas = idsPasivasNuevo;
 		}
 	}
 	
