@@ -29,14 +29,14 @@ public class Personaje extends Entidad {
     private ContextoDeAtaque contexto;
     private ArbolDeHabilidades arbolDeHabilidades;
 
-
     private int vidaMaximaBase;
-    private int vidaActual;
+
     private int manaMaximoBase;
+    private int manaMaximo;
     private int manaActual;
+
     private int danio;
     private int proteccion;
-
 
     private Arma armaEquipada;
     private Armadura casco;
@@ -65,15 +65,16 @@ public class Personaje extends Entidad {
         this.nivel = nivel;
         this.experienciaActual = experienciaActual;
         this.experienciaProximoNivel = experienciaProximoNivel;
-
         this.oro = oro;
         this.proteccion = proteccion;
-        this.vidaMaximaBase = vidaMaxima;
-        this.vidaActual = vidaMaxima;
-        this.manaMaximoBase = manaMaximo;
-        this.manaActual = manaMaximo;
-        this.contexto = null;
 
+        this.vidaMaximaBase = vidaMaxima;
+
+        this.manaMaximoBase = manaMaximo;
+        this.manaMaximo = manaMaximo;
+        this.manaActual = manaMaximo;
+
+        this.contexto = null;
         this.direccion = Direccion.NORTE;
 
         this.inventario = new Inventario(12, 12);
@@ -129,15 +130,67 @@ public class Personaje extends Entidad {
      * Recalcula los atributos del personaje, incluyendo vida, mana, danio y proteccion en base a las pasivas que tenga.
      */
     private void recalcularAtributos() {
+        int vidaMaximaVieja = getVidaMaxima();
+        int manaMaximoViejo = getManaMaximo();
         setVidaMaxima(vidaMaximaBase);
         setManaMaximo(manaMaximoBase);
-        this.danio = this.armaEquipada.getDanio();
+
+        setProteccion(calcularProteccionBase());
+
+        if (this.armaEquipada != null) {
+            this.danio = this.armaEquipada.getDanio();
+        } else {
+            this.danio = 0;
+        }
+
         Conjunto<Pasiva> pasivas = arbolDeHabilidades.getPasivasAdquiridas();
         for (Iterador<Pasiva> it = pasivas.iterador(); it.haySiguiente(); it.siguiente()) {
             Pasiva pasiva = it.dato();
-                aplicarPasiva(pasiva);
+            aplicarPasiva(pasiva);
+        }
+        actualizarManaVidaActuales(vidaMaximaVieja, manaMaximoViejo);
+    }
+
+
+    /**
+     * Calcula la proteccion base del jugador, es decir la suma de la proteccion de cada pieza
+     * de armadura equipada
+     * @return el valor de la proteccion
+     */
+    int calcularProteccionBase() {
+        int proteccionBase = 0;
+        Armadura[] armadurasEquipadas = {this.casco, this.peto, this.guantes, this.pantalones, this.botas};
+        for (Armadura armadura : armadurasEquipadas) {
+            if (armadura != null) {
+                proteccionBase += armadura.getDefensa();
+            }
+        }
+        return proteccionBase;
+    }
+
+
+    /**
+     * Ajusta la vida y el maná actuales del personaje basándose en la diferencia
+     * entre sus estadísticas máximas anteriores y las nuevas.
+     * @param vidaMaximaVieja vida maxima anterior
+     * @param manaMaximoViejo mana maximo anterior
+     */
+    private void actualizarManaVidaActuales(int vidaMaximaVieja, int manaMaximoViejo) {
+        // Vida actual
+        int difVida = getVidaMaxima() - vidaMaximaVieja;
+        if (difVida > 0) {
+            setVidaActual(getVidaActual() + difVida);
+        } else if (getVidaActual() > getVidaMaxima()) {
+            setVidaActual(getVidaMaxima());
         }
 
+        // Mana actual
+        int difMana = getManaMaximo() - manaMaximoViejo;
+        if (difMana > 0) {
+            setManaActual(getManaActual() + difMana);
+        } else if (getManaActual() > getManaMaximo()) {
+            setManaActual(getManaMaximo());
+        }
     }
 
 
@@ -154,24 +207,34 @@ public class Personaje extends Entidad {
                 if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
                     setVidaMaxima(getVidaMaxima() + (int) valor);
                 } else {
-                    setVidaMaxima(getVidaMaxima() + (int) (vidaMaximaBase * (valor / 100.0)));
+                    setVidaMaxima(getVidaMaxima() + (int) (getVidaMaxima() * valor));
                 }
                 break;
             case MANA:
                 if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
                     setManaMaximo(getManaMaximo() + (int) valor);
                 } else {
-                    setManaMaximo(getManaMaximo() + (int) (manaMaximoBase * (valor / 100.0)));
+                    setManaMaximo(getManaMaximo() + (int) (this.manaMaximoBase * valor));
                 }
                 break;
             case PROTECCION:
-                setProteccion(getProteccion() + (int) valor);
+                if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
+                    setProteccion(getProteccion() + (int) valor);
+                } else {
+                    setProteccion(getProteccion() + (int) (getProteccion() * valor));
+                }
                 break;
             case DANIO:
                 if (pasiva.getTipoModificador() == TipoModificador.PLANO) {
                     this.danio += (int) valor;
                 } else {
-                    this.danio += (int) (this.armaEquipada.getDanio() * (valor / 100.0));
+                    int danioBaseArma;
+                    if (this.armaEquipada != null) {
+                        danioBaseArma = this.armaEquipada.getDanio();
+                    } else {
+                        danioBaseArma = 0;
+                    }
+                    this.danio += (int) (danioBaseArma * valor);
                 }
                 break;
 
@@ -201,9 +264,9 @@ public class Personaje extends Entidad {
         this.nivel++;
         arbolDeHabilidades.setPuntosDisponibles(arbolDeHabilidades.getPuntosDisponibles() + 1);
         this.vidaMaximaBase += 10;
-        setVidaActual(vidaMaximaBase);
+        setVidaActual(getVidaMaxima());
         this.manaMaximoBase += 5;
-        this.manaActual = manaMaximoBase;
+        this.manaActual = manaMaximo;
         this.experienciaProximoNivel += 50;
         recalcularAtributos();
     }
@@ -283,41 +346,37 @@ public class Personaje extends Entidad {
                 if (!(item instanceof Arma))
                     throw new IllegalArgumentException("No se puede colocar este item como arma.");
                 itemViejo = this.armaEquipada;
-                setArmaEquipada((Arma) item);
+                this.armaEquipada = (Arma) item;
                 break;
             case CASCO:
                 validarArmadura(item, TipoArmadura.CASCO);
                 itemViejo = this.casco;
                 this.casco = (Armadura) item;
-                this.proteccion += this.casco.getDefensa();
                 break;
             case PETO:
                 validarArmadura(item, TipoArmadura.PETO);
                 itemViejo = this.peto;
                 this.peto = (Armadura) item;
-                this.proteccion += this.peto.getDefensa();
                 break;
             case GUANTES:
                 validarArmadura(item, TipoArmadura.GUANTES);
                 itemViejo = this.guantes;
                 this.guantes = (Armadura) item;
-                this.proteccion += this.guantes.getDefensa();
                 break;
             case PANTALONES:
                 validarArmadura(item, TipoArmadura.PANTALONES);
                 itemViejo = this.pantalones;
                 this.pantalones = (Armadura) item;
-                this.proteccion += this.pantalones.getDefensa();
                 break;
             case BOTAS:
                 validarArmadura(item, TipoArmadura.BOTAS);
                 itemViejo = this.botas;
                 this.botas = (Armadura) item;
-                this.proteccion += this.botas.getDefensa();
                 break;
         }
+        recalcularAtributos();
         return itemViejo;
-    }
+        }
 
     /**
      * Quita un item equipado y lo coloca en el inventario destino.
@@ -326,34 +385,17 @@ public class Personaje extends Entidad {
      * @param destino inventario donde va a ser movido el item si hay lugar.
      */
     public void desequiparItem(Slot slot, Inventario destino) {
-        Item item = null;
-        switch (slot) {
-            case ARMA:
-                item = this.armaEquipada;
-                break;
-            case CASCO:
-                item = this.casco;
-                this.proteccion -= this.casco.getDefensa();
-                break;
-            case PETO:
-                item = this.peto;
-                this.proteccion -= this.peto.getDefensa();
-                break;
-            case GUANTES:
-                item = this.guantes;
-                this.proteccion -= this.guantes.getDefensa();
-                break;
-            case PANTALONES:
-                item = this.pantalones;
-                this.proteccion -= this.pantalones.getDefensa();
-                break;
-            case BOTAS:
-                item = this.botas;
-                this.proteccion -= this.botas.getDefensa();
-                break;
-        }
+        Item item = switch (slot) {
+            case ARMA -> this.armaEquipada;
+            case CASCO -> this.casco;
+            case PETO -> this.peto;
+            case GUANTES -> this.guantes;
+            case PANTALONES -> this.pantalones;
+            case BOTAS -> this.botas;
+        };
         if (item == null) return;
         destino.colocarItem(item);
+
         switch (slot) {
             case ARMA:
                 this.armaEquipada = null;
@@ -374,6 +416,7 @@ public class Personaje extends Entidad {
                 this.botas = null;
                 break;
         }
+        recalcularAtributos();
     }
 
 
@@ -386,8 +429,8 @@ public class Personaje extends Entidad {
      * @param manaSumada cantidad de mana a sumar
      */
     public void sumarMana(int manaSumada) {
-        if (this.manaActual + manaSumada > this.manaMaximoBase) {
-            this.manaActual = this.manaMaximoBase;
+        if (this.manaActual + manaSumada > this.manaMaximo) {
+            this.manaActual = this.manaMaximo;
         } else {
             this.manaActual += manaSumada;
         }
@@ -407,9 +450,9 @@ public class Personaje extends Entidad {
 
     public void setProteccion(int proteccion) { this.proteccion = proteccion; }
 
-    public int getManaMaximo() { return this.manaMaximoBase; }
+    public int getManaMaximo() { return this.manaMaximo; }
 
-    public void setManaMaximo(int manaMaximo) { this.manaMaximoBase = manaMaximo; }
+    public void setManaMaximo(int manaMaximo) { this.manaMaximo = manaMaximo; }
 
     public int getManaActual() { return manaActual; }
 
@@ -419,7 +462,6 @@ public class Personaje extends Entidad {
 
     public void setArmaEquipada(Arma armaEquipada) {
         this.armaEquipada = armaEquipada;
-        this.danio = armaEquipada.getDanio();
         recalcularAtributos();
     }
     public int getDanio() { return danio;}
@@ -462,6 +504,11 @@ public class Personaje extends Entidad {
 
     public void setArbolDeHabilidades(ArbolDeHabilidades arbol){
         this.arbolDeHabilidades = arbol;
+        recalcularAtributos();
     }
+
+    public int getVidaMaximaBase() { return this.vidaMaximaBase; }
+
+    public int getManaMaximoBase() { return this.manaMaximoBase; }
 
 }

@@ -61,8 +61,9 @@ public class ArbolDeHabilidades {
 			{
 				for(int i = 2; i < camino.tamanio(); i++)
 				{
-					this.adquiridas.agregar(camino.dato(i));
-					this.IdsPasivasAdquiridas.agregar(pasivaId);
+					Pasiva nodoIntermedio = camino.dato(i);
+					this.adquiridas.agregar(nodoIntermedio);
+					this.IdsPasivasAdquiridas.agregar(nodoIntermedio.getId());
 					this.puntosDisponibles -= 1;
 				}
 			}

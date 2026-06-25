@@ -164,8 +164,8 @@ public class GestorPartida {
         EquipamientoT equipT = new EquipamientoT(arma, casco, peto, guantes, pantalones, botas);
 
         int nivel = jugador.getNivel();
-        int vidaMax = jugador.getVidaMaxima();
-        int manaMax = jugador.getManaMaximo();
+        int vidaMaxBase = jugador.getVidaMaximaBase();
+        int manaMaxBase = jugador.getManaMaximoBase();
         int exp = jugador.getExperienciaActual();
         int expProxNivel = jugador.getExperienciaProximoNivel();
         int puntosHabilidad = jugador.getArbolDeHabilidades().getPuntosDisponibles();
@@ -174,7 +174,7 @@ public class GestorPartida {
         int oro = jugador.getOro();
         InventarioT invT = mapearInventario(jugador.getInventario());
 
-        return new PersonajeT(invT, equipT, nivel, vidaMax, manaMax, exp, expProxNivel, puntosHabilidad, proteccion, oro, idsPasivas);
+        return new PersonajeT(invT, equipT, nivel, vidaMaxBase, manaMaxBase, exp, expProxNivel, puntosHabilidad, proteccion, oro, idsPasivas);
     }
     
     /**

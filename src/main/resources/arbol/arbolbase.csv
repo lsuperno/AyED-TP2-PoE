@@ -14,7 +14,7 @@ id,nombre,atributo,tipo_modificador,valor,descripcion
 13,Vitalidad Suprema,VIDA,PORCENTAJE,0.10,"Aumenta la vida máxima en un 10%"
 14,Baluarte Inquebrantable,PROTECCION,PORCENTAJE,0.15,"Aumenta la protección en un 15%"
 15,Mente Brillante,MANA,PLANO,40,"Aumenta el maná máximo en 40"
-16,Piel de Acero,PROTECCION,PLANO,20,"Aumenta la protección en 4"
+16,Piel de Acero,PROTECCION,PLANO,4,"Aumenta la protección en 4"
 17,Filo Ancestral,DANIO,PORCENTAJE,0.20,"Aumenta el daño en un 20%"
 18,Sangre de Dragón,VIDA,PLANO,150,"Aumenta la vida máxima en 150"
 19,Armadura de Titán,PROTECCION,PLANO,10,"Aumenta la protección en 10"
