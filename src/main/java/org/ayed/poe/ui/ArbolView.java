@@ -2,7 +2,6 @@ package org.ayed.poe.ui;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
@@ -10,10 +9,10 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.stage.Stage;
-import org.ayed.poe.ArbolDeHabilidades;
-import org.ayed.poe.Pasiva;
+import org.ayed.poe.arbolHabilidades.ArbolDeHabilidades;
+import org.ayed.poe.arbolHabilidades.Pasiva;
 import org.ayed.poe.entidad.Personaje;
-import org.ayed.poe.pasivas.TipoAtributo;
+import org.ayed.poe.arbolHabilidades.TipoAtributo;
 import org.ayed.tda.grafo.BuscadorCamino;
 import org.ayed.tda.grafo.Heuristica;
 import org.ayed.tda.grafo.HeuristicaArbol;
@@ -21,8 +20,6 @@ import org.ayed.tda.lista.Lista;
 
 import java.util.Map;
 import java.util.HashMap;
-
-import org.ayed.poe.Juego;
 
 public class ArbolView extends VBox {
 

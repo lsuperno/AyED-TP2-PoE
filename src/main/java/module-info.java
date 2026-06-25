@@ -13,4 +13,6 @@ module tp {
     opens org.ayed.poe.gestorPartida to com.google.gson;
     exports org.ayed;
     exports org.ayed.poe.informe;
+    exports org.ayed.poe.arbolHabilidades;
+    opens org.ayed.poe.arbolHabilidades to com.google.gson;
 }

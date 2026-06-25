@@ -1,7 +1,4 @@
-package org.ayed.poe;
-
-import org.ayed.poe.pasivas.TipoAtributo;
-import org.ayed.poe.pasivas.TipoModificador;
+package org.ayed.poe.arbolHabilidades;
 
 public class Pasiva {
 	private int id;

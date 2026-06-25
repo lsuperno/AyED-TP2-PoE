@@ -1,17 +1,17 @@
 package org.ayed.poe.entidad;
 
-import org.ayed.poe.ArbolDeHabilidades;
+import org.ayed.poe.arbolHabilidades.ArbolDeHabilidades;
 import org.ayed.poe.ContextoDeAtaque;
 import org.ayed.poe.Inventario;
-import org.ayed.poe.Pasiva;
+import org.ayed.poe.arbolHabilidades.Pasiva;
 import org.ayed.poe.objetos.Armadura;
 import org.ayed.poe.objetos.TipoArmadura;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.objetos.Arma;
 import org.ayed.poe.mazmorra.Direccion;
-import org.ayed.poe.pasivas.TipoAtributo;
-import org.ayed.poe.pasivas.TipoModificador;
+import org.ayed.poe.arbolHabilidades.TipoAtributo;
+import org.ayed.poe.arbolHabilidades.TipoModificador;
 import org.ayed.tda.conjunto.Conjunto;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;

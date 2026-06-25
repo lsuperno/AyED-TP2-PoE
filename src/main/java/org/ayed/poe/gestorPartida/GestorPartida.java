@@ -16,7 +16,7 @@ import org.ayed.poe.objetos.TipoArma;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.vector.VectorDinamico;
 import org.ayed.poe.Rareza;
-import org.ayed.poe.ArbolDeHabilidades;
+import org.ayed.poe.arbolHabilidades.ArbolDeHabilidades;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

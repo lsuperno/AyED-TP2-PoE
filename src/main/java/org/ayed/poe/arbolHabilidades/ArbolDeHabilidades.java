@@ -1,13 +1,10 @@
-package org.ayed.poe;
+package org.ayed.poe.arbolHabilidades;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Map;
 import java.util.Scanner;
-import java.util.Vector;
 
-import org.ayed.poe.pasivas.TipoAtributo;
-import org.ayed.poe.pasivas.TipoModificador;
 import org.ayed.tda.conjunto.Conjunto;
 import org.ayed.tda.diccionario.Diccionario;
 import org.ayed.tda.grafo.BuscadorCamino;

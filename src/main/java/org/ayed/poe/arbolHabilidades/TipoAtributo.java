@@ -1,4 +1,4 @@
-package org.ayed.poe.pasivas;
+package org.ayed.poe.arbolHabilidades;
 
 /**
  * Define los tipos de atributos que una habilidad pasiva puede modificar.
