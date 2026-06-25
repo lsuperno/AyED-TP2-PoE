@@ -396,7 +396,7 @@ public class Juego {
     /**
      * Cambia la pestania actual del alijo.
      * 
-     * @param Escondite true si el jugador esta en el escondite. False en caso contrario.
+     * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
      * @param nuevaPestania Debe ser un valor mayor a 0 y menor a ALIJO_MAX_PESTANIAS(5).
      */
     public void cambiarPestania(boolean esEscondite, int nuevaPestania){

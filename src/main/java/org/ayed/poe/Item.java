@@ -7,9 +7,6 @@ public class Item {
     private final int ancho;
     private final int alto;
     private final Rareza rareza;
-    /*
-//    rarezas del 0 al 5 (comun, raro, epico, legendario y unico)
-     */
 
 
     /**
