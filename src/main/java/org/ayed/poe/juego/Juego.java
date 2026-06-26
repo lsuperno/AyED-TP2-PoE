@@ -148,8 +148,8 @@ public class Juego {
      * 
      * @param ruta Donde se va a almacenar el archivo de guardado.
      * Debe tener extension .json
-     * @return Devuelve 0 si pudo guardar partida.
-     * -1 si el personaje no esta en el escondite.
+     * @return Devuelve OPERACION_EXITOSA si pudo guardar partida.
+     * ERROR_NO_ESCONDITE si el personaje no esta en el escondite.
      */
     public ResultadoOperacion guardarJuego(String ruta, boolean enEscondite){
         if(!enEscondite){
@@ -168,8 +168,8 @@ public class Juego {
      * Carga los datos del archivo en `ruta`.
      * 
      * @param ruta Archivo de guardado.
-     * @return 0 si cargo los datos correctamente.
-     * -2 si ocurrio algun error durante el cargado.
+     * @return OPERACION_EXITOSA si cargo los datos correctamente.
+     * ERROR_CARGADO si ocurrio algun error durante el cargado.
      */
     public ResultadoOperacion cargarJuego(String ruta){
         try {
@@ -195,9 +195,9 @@ public class Juego {
      * @param item item a transferir.
      * @param x coordenada en X(ancla) del lugar de destino.
      * @param y coordenada en Y(ancla) del lugar de destino.
-     * @return 0 si se transfirio correctamente a `item`.
-     * -4 si hubo algun error inesperado.
-     * -5 si no se logro la transferencia por falta de espacio.
+     * @return OPERACION_EXITOSA si se transfirio correctamente a `item`.
+     * ERROR_TRANSFERENCIA_ITEM si hubo algun error inesperado.
+     * ERROR_INV_LLENO si no se logro la transferencia por falta de espacio.
      */
     public ResultadoOperacion moverDesdeInvAAlijoCoord(boolean esEscondite, Item item, int x, int y){
         if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
@@ -221,9 +221,9 @@ public class Juego {
      * @param item item a transferir.
      * @param x coordenada en X(ancla) del lugar de destino.
      * @param y coordenada en Y(ancla) del lugar de destino.
-     * @return 0 si se transfirio correctamente a `item`.
-     * -4 si hubo algun error inesperado.
-     * -5 si no se logro la transferencia por falta de espacio.
+     * @return OPERACION_EXITOSA si se transfirio correctamente a `item`.
+     * ERROR_TRANSFERENCIA_ITEM si hubo algun error inesperado.
+     * ERROR_INV_LLENO si no se logro la transferencia por falta de espacio.
      */
     public ResultadoOperacion moverDesdeAlijoAInvCoord(boolean esEscondite, Item item, int x, int y){
         if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
@@ -245,9 +245,9 @@ public class Juego {
      * 
      * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
      * @param item item a transferir.
-     * @return 0 si se transfirio correctamente a `item`.
-     * -4 si hubo algun error inesperado.
-     * -5 si no se logro la transferencia por falta de espacio.
+     * @return OPERACION_EXITOSA si se transfirio correctamente a `item`.
+     * ERROR_TRANSFERENCIA_ITEM si hubo algun error inesperado.
+     * ERROR_INV_LLENO si no se logro la transferencia por falta de espacio.
      */
     public ResultadoOperacion moverDesdeInvAAlijoRapido(boolean esEscondite, Item item){
         if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
@@ -269,9 +269,9 @@ public class Juego {
      * 
      * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
      * @param item
-     * @return 0 si se transfirio correctamente a `item`.
-     * -4 si hubo algun error inesperado.
-     * -5 si no se logro la transferencia por falta de espacio.
+     * @return OPERACION_EXITOSA si se transfirio correctamente a `item`.
+     * ERROR_TRANSFERENCIA_ITEM si hubo algun error inesperado.
+     * ERROR_INV_LLENO si no se logro la transferencia por falta de espacio.
      */
     public ResultadoOperacion moverDesdeAlijoAInvRapido(boolean esEscondite, Item item){
         if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
@@ -292,9 +292,9 @@ public class Juego {
      * 
      * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
      * @param slot Ranura del item que se quiere desequipar.
-     * @return 0 si se transfirio correctamente a `item`.
-     * -4 si hubo algun error inesperado.
-     * -5 si no se logro la transferencia por falta de espacio.
+     * @return OPERACION_EXITOSA si se transfirio correctamente a `item`.
+     * ERROR_TRANSFERENCIA_ITEM si hubo algun error inesperado.
+     * ERROR_INV_LLENO si no se logro la transferencia por falta de espacio.
      */
     public ResultadoOperacion moverDesdeEquipados(boolean esEscondite, Personaje.Slot slot){
         if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
@@ -322,9 +322,9 @@ public class Juego {
      * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
      * @param slot Ranura del item que se quiere equipar.
      * @param item item a equipar.
-     * @return 0 si se transfirio correctamente a `item`.
-     * -4 si hubo algun error inesperado.
-     * -5 si no se logro la transferencia por falta de espacio.
+     * @return OPERACION_EXITOSA si se transfirio correctamente a `item`.
+     * ERROR_TRANSFERENCIA_ITEM si hubo algun error inesperado.
+     * ERROR_INV_LLENO si no se logro la transferencia por falta de espacio.
      */
     public ResultadoOperacion moverDesdeInvAEquipados(boolean esEscondite, Personaje.Slot slot, Item item){
         if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
@@ -347,9 +347,9 @@ public class Juego {
      * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
      * @param slot Ranura del item que se quiere equipar.
      * @param item item a equipar.
-     * @return 0 si se transfirio correctamente a `item`.
-     * -4 si hubo algun error inesperado.
-     * -5 si no se logro la transferencia por falta de espacio.
+     * @return OPERACION_EXITOSA si se transfirio correctamente a `item`.
+     * ERROR_TRANSFERENCIA_ITEM si hubo algun error inesperado.
+     * ERROR_INV_LLENO si no se logro la transferencia por falta de espacio.
      */
     public ResultadoOperacion moverDesdeAlijoAEquipados(boolean esEscondite, Personaje.Slot slot, Item item){
         if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
@@ -369,9 +369,9 @@ public class Juego {
      * Compra una nueva pestania para el alijo.
      * 
      * @param esEscondite true si el jugador esta en el escondite. False en caso contrario.
-     * @return 0 si se compro exitosamente la pestania.
-     * -6 si el jugador no tiene oro suficiente.
-     * -7 si ya se tenia el limite de pestanias.
+     * @return OPERACION_EXITOSA si se compro exitosamente la pestania.
+     * ERROR_ORO_INSUFICIENTE si el jugador no tiene oro suficiente.
+     * ERROR_PESTANIAS_MAX_ALCANZADAS si ya se tenia el limite de pestanias.
      */
     public ResultadoOperacion comprarPestaniaNueva(boolean esEscondite){
         if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
