@@ -6,7 +6,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import org.ayed.poe.Juego;
+import org.ayed.poe.juego.Juego;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 

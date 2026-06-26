@@ -1,12 +1,13 @@
-package org.ayed.poe;
+package org.ayed.poe.juego;
 
+import org.ayed.poe.InventarioLlenoException;
+import org.ayed.poe.Item;
 import org.ayed.poe.entidad.Monstruo;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.escondite.Escondite;
 import org.ayed.poe.gestorPartida.GestorPartida;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
-import org.ayed.poe.mazmorra.EfectoElemental;
 import org.ayed.poe.mazmorra.Mazmorra;
 import org.ayed.poe.objetos.TipoArma;
 import org.ayed.tda.iterador.Iterador;
@@ -21,14 +22,6 @@ import java.util.Random;
 public class Juego {
     private final int PRECIO_PESTANIA = 100;
     private final int ALIJO_MAX_PESTANIAS = 10;
-    private final int OPERACION_EXITOSA = 0;
-    private final int ERROR_NO_ESCONDITE = -1;
-    private final int ERROR_CARGADO = -2;
-    private final int ERROR_GUARDADO = -3;
-    private final int ERROR_TRANSFERENCIA_ITEM = -4;
-    private final int ERROR_INV_LLENO = -5;
-    private final int ERROR_ORO_INSUFICIENTE = -6;
-    private final int ERROR_PESTANIAS_MAX_ALCANZADAS = -7;
 
     private Mazmorra mazmorraActual;
     private Personaje jugador;
@@ -158,16 +151,16 @@ public class Juego {
      * @return Devuelve 0 si pudo guardar partida.
      * -1 si el personaje no esta en el escondite.
      */
-    public int guardarJuego(String ruta, boolean enEscondite){
+    public ResultadoOperacion guardarJuego(String ruta, boolean enEscondite){
         if(!enEscondite){
-            return ERROR_NO_ESCONDITE;
+            return ResultadoOperacion.ERROR_NO_ESCONDITE;
         }
         try {
             this.gestor.guardarPartida(ruta, this.jugador, this.escondite, this.cantidadItems);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (Exception e) {
             System.err.println(e.toString());
-            return ERROR_GUARDADO;
+            return ResultadoOperacion.ERROR_GUARDADO;
         }
     }
 
@@ -178,7 +171,7 @@ public class Juego {
      * @return 0 si cargo los datos correctamente.
      * -2 si ocurrio algun error durante el cargado.
      */
-    public int cargarJuego(String ruta){
+    public ResultadoOperacion cargarJuego(String ruta){
         try {
             GestorPartida nuevo = this.gestor.cargarPartida(ruta);
             this.gestor = nuevo;
@@ -186,10 +179,10 @@ public class Juego {
             this.escondite = this.gestor.getEscondite();
             this.cantidadItems = this.gestor.getCantidadItems();
             this.jugador.setContexto(mazmorraActual);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (Exception e) {
             System.err.println(e.toString());
-            return ERROR_CARGADO;
+            return ResultadoOperacion.ERROR_CARGADO;
         }
     }
 
@@ -206,17 +199,17 @@ public class Juego {
      * -4 si hubo algun error inesperado.
      * -5 si no se logro la transferencia por falta de espacio.
      */
-    public int moverDesdeInvAAlijoCoord(boolean esEscondite, Item item, int x, int y){
-        if(!esEscondite) return ERROR_NO_ESCONDITE;
+    public ResultadoOperacion moverDesdeInvAAlijoCoord(boolean esEscondite, Item item, int x, int y){
+        if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
         try {
             this.escondite.transferirCoordDesdeInv(this.jugador.getInventario(), this.escondite.getPestaniaActual(), item, x, y);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (InventarioLlenoException e) {
             System.err.println(e.toString());
-            return ERROR_INV_LLENO;
+            return ResultadoOperacion.ERROR_INV_LLENO;
         } catch(Exception e2){
             System.err.println(e2.toString());
-            return ERROR_TRANSFERENCIA_ITEM;
+            return ResultadoOperacion.ERROR_TRANSFERENCIA_ITEM;
         }
     }
 
@@ -232,17 +225,17 @@ public class Juego {
      * -4 si hubo algun error inesperado.
      * -5 si no se logro la transferencia por falta de espacio.
      */
-    public int moverDesdeAlijoAInvCoord(boolean esEscondite, Item item, int x, int y){
-        if(!esEscondite) return ERROR_NO_ESCONDITE;
+    public ResultadoOperacion moverDesdeAlijoAInvCoord(boolean esEscondite, Item item, int x, int y){
+        if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
         try {
             this.escondite.transferirCoordDesdeInv(this.escondite.getPestaniaActual(), this.jugador.getInventario(), item, x, y);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (InventarioLlenoException e) {
             System.err.println(e.toString());
-            return ERROR_INV_LLENO;
+            return ResultadoOperacion.ERROR_INV_LLENO;
         } catch(Exception e2){
             System.err.println(e2.toString());
-            return ERROR_TRANSFERENCIA_ITEM;
+            return ResultadoOperacion.ERROR_TRANSFERENCIA_ITEM;
         }
     }
 
@@ -256,17 +249,17 @@ public class Juego {
      * -4 si hubo algun error inesperado.
      * -5 si no se logro la transferencia por falta de espacio.
      */
-    public int moverDesdeInvAAlijoRapido(boolean esEscondite, Item item){
-        if(!esEscondite) return ERROR_NO_ESCONDITE;
+    public ResultadoOperacion moverDesdeInvAAlijoRapido(boolean esEscondite, Item item){
+        if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
         try {
             this.escondite.transferirRapidoDesdeInv(this.jugador.getInventario(), this.escondite.getPestaniaActual(), item);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (InventarioLlenoException e) {
             System.err.println(e.toString());
-            return ERROR_INV_LLENO;
+            return ResultadoOperacion.ERROR_INV_LLENO;
         } catch(Exception e2){
             System.err.println(e2.toString());
-            return ERROR_TRANSFERENCIA_ITEM;
+            return ResultadoOperacion.ERROR_TRANSFERENCIA_ITEM;
         }
     }
 
@@ -280,17 +273,17 @@ public class Juego {
      * -4 si hubo algun error inesperado.
      * -5 si no se logro la transferencia por falta de espacio.
      */
-    public int moverDesdeAlijoAInvRapido(boolean esEscondite, Item item){
-        if(!esEscondite) return ERROR_NO_ESCONDITE;
+    public ResultadoOperacion moverDesdeAlijoAInvRapido(boolean esEscondite, Item item){
+        if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
         try {
             this.escondite.transferirRapidoDesdeInv(this.escondite.getPestaniaActual(), this.jugador.getInventario(), item);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (InventarioLlenoException e) {
             System.err.println(e.toString());
-            return ERROR_INV_LLENO;
+            return ResultadoOperacion.ERROR_INV_LLENO;
         } catch(Exception e2){
             System.err.println(e2.toString());
-            return ERROR_TRANSFERENCIA_ITEM;
+            return ResultadoOperacion.ERROR_TRANSFERENCIA_ITEM;
         }
     }
 
@@ -303,22 +296,22 @@ public class Juego {
      * -4 si hubo algun error inesperado.
      * -5 si no se logro la transferencia por falta de espacio.
      */
-    public int moverDesdeEquipados(boolean esEscondite, Personaje.Slot slot){
-        if(!esEscondite) return ERROR_NO_ESCONDITE;
+    public ResultadoOperacion moverDesdeEquipados(boolean esEscondite, Personaje.Slot slot){
+        if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
         try {
             this.escondite.transferirRapidoDesdeEquipados(this.jugador, this.jugador.getInventario(), slot);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (InventarioLlenoException e) {
             try{
                 this.escondite.transferirRapidoDesdeEquipados(this.jugador, this.escondite.getPestaniaActual(), slot);
-                return OPERACION_EXITOSA;
+                return ResultadoOperacion.OPERACION_EXITOSA;
             }catch(InventarioLlenoException e2){
                 System.err.println(e2.toString());
-                return ERROR_INV_LLENO;
+                return ResultadoOperacion.ERROR_INV_LLENO;
             }
         } catch(Exception e2){
             System.err.println(e2.toString());
-            return ERROR_TRANSFERENCIA_ITEM;
+            return ResultadoOperacion.ERROR_TRANSFERENCIA_ITEM;
         }
     }
 
@@ -333,17 +326,17 @@ public class Juego {
      * -4 si hubo algun error inesperado.
      * -5 si no se logro la transferencia por falta de espacio.
      */
-    public int moverDesdeInvAEquipados(boolean esEscondite, Personaje.Slot slot, Item item){
-        if(!esEscondite) return ERROR_NO_ESCONDITE;
+    public ResultadoOperacion moverDesdeInvAEquipados(boolean esEscondite, Personaje.Slot slot, Item item){
+        if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
         try {
             this.escondite.equiparItemDesdeInv(this.jugador, this.jugador.getInventario(), slot, item);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (InventarioLlenoException e) {
             System.err.println(e.toString());
-            return ERROR_INV_LLENO;
+            return ResultadoOperacion.ERROR_INV_LLENO;
         } catch(Exception e2){
             System.err.println(e2.toString());
-            return ERROR_TRANSFERENCIA_ITEM;
+            return ResultadoOperacion.ERROR_TRANSFERENCIA_ITEM;
         }
     }
 
@@ -358,17 +351,17 @@ public class Juego {
      * -4 si hubo algun error inesperado.
      * -5 si no se logro la transferencia por falta de espacio.
      */
-    public int moverDesdeAlijoAEquipados(boolean esEscondite, Personaje.Slot slot, Item item){
-        if(!esEscondite) return ERROR_NO_ESCONDITE;
+    public ResultadoOperacion moverDesdeAlijoAEquipados(boolean esEscondite, Personaje.Slot slot, Item item){
+        if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
         try {
             this.escondite.equiparItemDesdeInv(this.jugador, this.escondite.getPestaniaActual(), slot, item);
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         } catch (InventarioLlenoException e) {
             System.err.println(e.toString());
-            return ERROR_INV_LLENO;
+            return ResultadoOperacion.ERROR_INV_LLENO;
         } catch(Exception e2){
             System.err.println(e2.toString());
-            return ERROR_TRANSFERENCIA_ITEM;
+            return ResultadoOperacion.ERROR_TRANSFERENCIA_ITEM;
         }
     }
 
@@ -380,17 +373,17 @@ public class Juego {
      * -6 si el jugador no tiene oro suficiente.
      * -7 si ya se tenia el limite de pestanias.
      */
-    public int comprarPestaniaNueva(boolean esEscondite){
-        if(!esEscondite) return ERROR_NO_ESCONDITE;
+    public ResultadoOperacion comprarPestaniaNueva(boolean esEscondite){
+        if(!esEscondite) return ResultadoOperacion.ERROR_NO_ESCONDITE;
         if(this.escondite.getPestaniasCompradas() >= ALIJO_MAX_PESTANIAS) 
-            return ERROR_PESTANIAS_MAX_ALCANZADAS;
+            return ResultadoOperacion.ERROR_PESTANIAS_MAX_ALCANZADAS;
         int oro = this.jugador.getOro();
         if(oro >= PRECIO_PESTANIA){
             this.escondite.comprarPestania();
             this.jugador.setOro((oro-=PRECIO_PESTANIA));
-            return OPERACION_EXITOSA;
+            return ResultadoOperacion.OPERACION_EXITOSA;
         }
-        return ERROR_ORO_INSUFICIENTE;
+        return ResultadoOperacion.ERROR_ORO_INSUFICIENTE;
     }
 
     /**

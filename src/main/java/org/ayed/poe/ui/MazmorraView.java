@@ -15,9 +15,10 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import org.ayed.poe.Juego;
+import org.ayed.poe.juego.Juego;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
+import org.ayed.poe.juego.ResultadoOperacion;
 import org.ayed.poe.mazmorra.Casillero;
 import org.ayed.poe.mazmorra.Direccion;
 import org.ayed.poe.mazmorra.Mazmorra;
@@ -559,8 +560,8 @@ public class MazmorraView {
      * @param slot slot del personaje que se ha hecho doble click
      */
     private void onSlotDobleClick(Personaje.Slot slot) {
-        int resultado = juego.moverDesdeEquipados(true, slot);
-        if (resultado == 0) clearSelection();
+        ResultadoOperacion resultado = juego.moverDesdeEquipados(true, slot);
+        if (resultado == ResultadoOperacion.OPERACION_EXITOSA) clearSelection();
         actualizarVista();
     }
 
@@ -571,8 +572,8 @@ public class MazmorraView {
      */
     private void onSlotVacioClick(Personaje.Slot slot) {
         if (itemSeleccionado == null || slotOrigen != null) return;
-        int resultado = juego.moverDesdeInvAEquipados(true, slot, itemSeleccionado);
-        if (resultado == 0) clearSelection();
+        ResultadoOperacion resultado = juego.moverDesdeInvAEquipados(true, slot, itemSeleccionado);
+        if (resultado == ResultadoOperacion.OPERACION_EXITOSA) clearSelection();
         actualizarVista();
     }
     /**
@@ -581,18 +582,18 @@ public class MazmorraView {
     private void onCeldaVaciaClick(int x, int y) {
         if (itemSeleccionado == null) return;
 
-        int resultado;
+        ResultadoOperacion resultado;
         if (slotOrigen != null) {
             resultado = juego.moverDesdeEquipados(true, slotOrigen);
         } else {
             try {
                 juego.getJugador().getInventario().moverItem(itemSeleccionado.getId(), x, y);
-                resultado = 0;
+                resultado = ResultadoOperacion.OPERACION_EXITOSA;
             } catch (Exception e) {
-                resultado = -1;
+                resultado = ResultadoOperacion.ERROR_NO_ESCONDITE;
             }
         }
-        if (resultado == 0) clearSelection();
+        if (resultado == ResultadoOperacion.OPERACION_EXITOSA) clearSelection();
         actualizarVista();
     }
 

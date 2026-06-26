@@ -15,4 +15,6 @@ module tp {
     exports org.ayed.poe.informe;
     exports org.ayed.poe.arbolHabilidades;
     opens org.ayed.poe.arbolHabilidades to com.google.gson;
+    exports org.ayed.poe.juego;
+    opens org.ayed.poe.juego to com.google.gson;
 }

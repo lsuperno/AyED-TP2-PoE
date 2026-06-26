@@ -1,0 +1,12 @@
+package org.ayed.poe.juego;
+
+public enum ResultadoOperacion {
+    OPERACION_EXITOSA,
+    ERROR_NO_ESCONDITE,
+    ERROR_CARGADO,
+    ERROR_GUARDADO,
+    ERROR_TRANSFERENCIA_ITEM,
+    ERROR_INV_LLENO,
+    ERROR_ORO_INSUFICIENTE,
+    ERROR_PESTANIAS_MAX_ALCANZADAS
+}

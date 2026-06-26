@@ -7,6 +7,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.Tooltip;
+import org.ayed.poe.juego.ResultadoOperacion;
 import org.ayed.poe.objetos.Armadura;
 import org.ayed.poe.objetos.Arma;
 import javafx.scene.layout.*;
@@ -16,7 +17,7 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 import org.ayed.poe.Inventario;
 import org.ayed.poe.Item;
-import org.ayed.poe.Juego;
+import org.ayed.poe.juego.Juego;
 import org.ayed.poe.entidad.Personaje;
 import org.ayed.poe.ui.resourceManagers.AudioManager;
 
@@ -109,11 +110,11 @@ public class EsconditeView {
      */
     private void onItemDobleClick(Inventario inventario, Item item) {
         boolean esAlijo = inventario == juego.getEscondite().getPestaniaActual();
-        int resultado = esAlijo
+        ResultadoOperacion resultado = esAlijo
                 ? juego.moverDesdeAlijoAInvRapido(true, item)
                 : juego.moverDesdeInvAAlijoRapido(true, item);
 
-        if (resultado == 0) clearSelection();
+        if (resultado == ResultadoOperacion.OPERACION_EXITOSA) clearSelection();
         actualizarVista();
     }
 
@@ -135,8 +136,8 @@ public class EsconditeView {
      * Interacción del doble click en un slot del personaje, mueve el item equipado al inventario si hay espacio
      */
     private void onSlotDobleClick(Personaje.Slot slot) {
-        int resultado = juego.moverDesdeEquipados(true, slot);
-        if (resultado == 0) clearSelection();
+        ResultadoOperacion resultado = juego.moverDesdeEquipados(true, slot);
+        if (resultado == ResultadoOperacion.OPERACION_EXITOSA) clearSelection();
         actualizarVista();
     }
 
@@ -147,11 +148,11 @@ public class EsconditeView {
         if (itemSeleccionado == null || inventarioOrigen == null) return;
 
         boolean esAlijo = inventarioOrigen == juego.getEscondite().getPestaniaActual();
-        int resultado = esAlijo
+        ResultadoOperacion resultado = esAlijo
                 ? juego.moverDesdeAlijoAEquipados(true, slot, itemSeleccionado)
                 : juego.moverDesdeInvAEquipados(true, slot, itemSeleccionado);
 
-        if (resultado == 0) clearSelection();
+        if (resultado == ResultadoOperacion.OPERACION_EXITOSA) clearSelection();
         actualizarVista();
     }
 
@@ -161,7 +162,7 @@ public class EsconditeView {
     private void onCeldaVaciaClick(Inventario destino, int x, int y) {
         if (itemSeleccionado == null) return;
 
-        int resultado;
+        ResultadoOperacion resultado;
 
         if (slotOrigen != null) {
             resultado = juego.moverDesdeEquipados(true, slotOrigen);
@@ -176,14 +177,14 @@ public class EsconditeView {
             } else {
                 try {
                     inventarioOrigen.moverItem(itemSeleccionado.getId(), x, y);
-                    resultado = 0;
+                    resultado = ResultadoOperacion.OPERACION_EXITOSA;
                 } catch (Exception e) {
-                    resultado = -1;
+                    resultado = ResultadoOperacion.ERROR_NO_ESCONDITE;
                 }
             }
         }
 
-        if (resultado == 0) clearSelection();
+        if (resultado == ResultadoOperacion.OPERACION_EXITOSA) clearSelection();
         actualizarVista();
     }
 
